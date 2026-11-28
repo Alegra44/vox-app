@@ -31,6 +31,15 @@ require('../runguard').auto();
 if (process.env.VOX_BACKEND !== 'local' && !/^https:\/\//.test(process.env.DV_URL || '')) { console.error('outoforder.js: VOX_BACKEND=local, or DV_URL=<the deployed site>'); process.exit(2); }
 const C = require('../design-verify/common'), { db } = require('../choir-verify/testAccounts');
 const ri = process.argv.indexOf('--ref'), REF = ri > 0 ? process.argv[ri + 1] : null;
+// On the deployed site (DV_URL), the progress row is read, and moved on by "another writer", through the api with the
+// test account's own token (about 0.3 s), not the CLI (--linked: 5-6 s a query). A 6 s read outlasts release A's
+// first back-off (2 s), so the retry went before the newer save (retry: 3 PATCH), and six 6 s bumps inside the route
+// overran conflicts' 60 s (production, 2026-11-28). The local stack keeps the database reads.
+const { execFileSync } = require('child_process');
+const REMOTE_API = process.env.DV_URL && !REF ? 'https://ccharikhpeqtzpobarxi.supabase.co/functions/v1/api' : null, KEY = 'sb_publishable_hHDLaxAN4e9Yxg1jCfq8NA_V5WuBBwn';
+let tok = null;
+const api = (method, body) => JSON.parse(execFileSync('curl', ['-sf', '-X', method, REMOTE_API + '/me/progress', '-H', `apikey: ${KEY}`, '-H', `Authorization: Bearer ${tok}`,
+  '-H', 'Content-Type: application/json', ...(body ? ['-d', JSON.stringify(body)] : [])], { encoding: 'utf8', timeout: 15000 }));
 let pass = 0, fail = 0;
 const check = (name, ok, detail) => { console.log(`  ${ok ? '✓' : '✗'} ${name}${detail ? ` — ${detail}` : ''}`); ok ? pass++ : fail++; };
 const waitFor = async (fn, ms) => { const t = Date.now() + ms; for (;;) { const v = await fn(); if (v || Date.now() > t) return v; await C.sleep(100); } };
@@ -45,7 +54,7 @@ const waitFor = async (fn, ms) => { const t = Date.now() + ms; for (;;) { const 
     const { ctx, page } = await C.openPage(b, { dir: C.buildDir(REF), prepare: c => c.route(/\/api\/me(\/progress|\/vocal-load)?(\?.*)?$/, async r => {
       const k = key(r.request().url(), r.request().method());
       if (fail503[k]) { fail503[k]--; return r.fulfill({ status: 503, contentType: 'application/json', body: '{"error":"Service Unavailable"}' }); }
-      if (bump[k] && bumpUid) { bump[k]--; db(`update public.user_progress set boss_victories = boss_victories where user_id = '${bumpUid}'`); } // another writer: the version moves on
+      if (bump[k] && bumpUid) { bump[k]--; if (REMOTE_API) api('PATCH', { boss_victories: api('GET').boss_victories }); else db(`update public.user_progress set boss_victories = boss_victories where user_id = '${bumpUid}'`); } // another writer: the version moves on
       if (!hold[k]) return r.continue();
       hold[k] = false;
       const fetched = r.fetch(); // sent on to the server at once (through the local stack's slow proxy, only its answer waits)
@@ -62,10 +71,12 @@ const waitFor = async (fn, ms) => { const t = Date.now() + ms; for (;;) { const 
 
     await C.signUp(page, 'hsave', 'Order Check'); await C.clearOverlays(page);
     const uid = await page.evaluate(() => profile.id);
+    if (REMOTE_API) tok = await page.evaluate(async () => (await sb.auth.getSession()).data.session.access_token);
     await page.evaluate(() => Promise.allSettled([...progressSaving])); await C.sleep(1500);
 
     const patches = []; page.on('request', r => { if (/\/me\/progress$/.test(r.url()) && r.method() === 'PATCH') patches.push(JSON.parse(r.postData() || '{}')); });
-    const srv = () => db(`select xp, warmups_completed from public.user_progress where user_id = '${uid}'`)[0];
+    const srv = () => { if (REMOTE_API) { const r = api('GET'); return { xp: r.xp, warmups_completed: r.warmups_completed }; }
+      return db(`select xp, warmups_completed from public.user_progress where user_id = '${uid}'`)[0]; };
     const idle = () => waitFor(() => page.evaluate(() => !progressInFlight && !progressRetry.timer && progressSaving.size === 0), 20000);
 
     await C.G.step('progress', 40, async () => {

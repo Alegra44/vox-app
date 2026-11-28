@@ -3,7 +3,9 @@
 // writes its pre-erase copy back). LOCAL stack, through the slow proxy; a throwaway account, deleted at exit.
 // Usage: node scripts/release-j/erase.js [--ref <git ref>]   (default: the working copy's deploy/)
 require('../runguard').auto();
-if (process.env.VOX_BACKEND !== 'local') { console.error('erase.js: VOX_BACKEND=local only'); process.exit(2); }
+// The local stack (VOX_BACKEND=local), or the deployed site with DV_URL=https://… (the production checks after a deploy,
+// production backend, the account deleted at exit); never production from a local build.
+if (process.env.VOX_BACKEND !== 'local' && !/^https:\/\//.test(process.env.DV_URL || '')) { console.error('erase.js: VOX_BACKEND=local, or DV_URL=<the deployed site>'); process.exit(2); }
 const C = require('../design-verify/common'), { db } = require('../choir-verify/testAccounts');
 const ri = process.argv.indexOf('--ref'), REF = ri > 0 ? process.argv[ri + 1] : null, DIR = C.buildDir(REF);
 let pass = 0, fail = 0;

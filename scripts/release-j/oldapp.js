@@ -3,7 +3,9 @@
 // overwriting it. LOCAL stack (0012 and J's api), through the slow proxy; a throwaway account, deleted at exit.
 // Usage: node scripts/release-j/oldapp.js [--old <git ref>]   (default master; the J page: the working copy's deploy/)
 require('../runguard').auto();
-if (process.env.VOX_BACKEND !== 'local') { console.error('oldapp.js: VOX_BACKEND=local only'); process.exit(2); }
+// The local stack (VOX_BACKEND=local), or the deployed site with DV_URL=https://… (the production checks after a deploy,
+// production backend, the account deleted at exit); never production from a local build.
+if (process.env.VOX_BACKEND !== 'local' && !/^https:\/\//.test(process.env.DV_URL || '')) { console.error('oldapp.js: VOX_BACKEND=local, or DV_URL=<the deployed site>'); process.exit(2); }
 const C = require('../design-verify/common'), { db } = require('../choir-verify/testAccounts');
 const oi = process.argv.indexOf('--old'), OLD = oi > 0 ? process.argv[oi + 1] : 'master';
 let pass = 0, fail = 0;

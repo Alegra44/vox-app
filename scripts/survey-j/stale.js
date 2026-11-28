@@ -17,6 +17,9 @@
 // were lost. Usage: node scripts/survey-j/stale.js [--ref <git ref>] [--out <dir>] [a b c]   (default: the working copy's deploy/)
 // Release J (RELEASE_J.md): a check of J's, master losing (the old row write), the branch not.
 require('../runguard').auto();
+// The local stack (VOX_BACKEND=local), or the deployed site with DV_URL=https://… (the production checks after a deploy,
+// production backend, the account deleted at exit); never production from a local build.
+if (process.env.VOX_BACKEND !== 'local' && !/^https:\/\//.test(process.env.DV_URL || '')) { console.error('stale.js: VOX_BACKEND=local, or DV_URL=<the deployed site>'); process.exit(2); }
 const fs = require('fs'), path = require('path');
 const C = require('../design-verify/common'), { db } = require('../choir-verify/testAccounts');
 const argv = process.argv.slice(2), opt = n => { const i = argv.indexOf(n); if (i < 0) return null; const v = argv[i + 1]; argv.splice(i, 2); return v; };

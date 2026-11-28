@@ -21,7 +21,7 @@
 #   (also 46 in checks6), contrast 42 min, so their limit is 1.5× that (house 69, contrast 63), 75 min at most; prod.sh's
 #   old 45 / 30 min limits cut both off on the phase 6 deploy. youstates (phase 7's gate): SCORES_BASE served locally vs the site.
 cd "$(dirname "$0")/../.."
-P=https://deploy-alegra1122.vercel.app/
+P=${PROD_SITE:-https://deploy-alegra1122.vercel.app/} # PROD_SITE: another deployment (the rollback rule, same-run comparison)
 STAMP=$(date -u +%Y-%m-%dT%H-%M-%S); OUT=scripts/design-verify/logs/prod-$STAMP; mkdir -p "$OUT"
 SHOTS=${1:-${TMPDIR:-/tmp}/voxcoach-shots-prod}
 SB=https://ccharikhpeqtzpobarxi.supabase.co
