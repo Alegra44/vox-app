@@ -11,9 +11,31 @@ const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
  */
 export function userClient(authHeader: string) {
   return createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-    global: { headers: { Authorization: authHeader } },
+    global: { headers: { Authorization: authHeader }, fetch: fetchSkewRetry },
     auth: { persistSession: false },
   });
+}
+
+/**
+ * ME404 (design/reliability/ME404.md): a token the auth server has just issued
+ * can reach the database API (PostgREST) while that server's clock is behind
+ * the auth server's by more than PostgREST's 30 s allowance. PostgREST then
+ * refuses it, 401 PGRST303 "JWT issued at future", before running anything,
+ * and the route answered 404: a new user's first GET /me failed and the page
+ * showed them signed out. Only that refusal is retried, after short waits, so
+ * it never repeats a request that ran (a PATCH can't apply twice). Other
+ * answers pass through at once, unchanged.
+ */
+const SKEW_WAITS_MS = [250, 500, 1000, 1500, 2000, 2500]; // 7.75 s in all
+async function fetchSkewRetry(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
+  for (let i = 0; ; i++) {
+    const res = await fetch(input, init);
+    if (res.status !== 401 || i >= SKEW_WAITS_MS.length) return res;
+    const text = await res.clone().text().catch(() => "");
+    if (!/issued at future/i.test(text)) return res; // only this PGRST303: an expired token is PGRST303 too, and stays refused
+    console.warn(`PostgREST: JWT issued at future; retry ${i + 1} in ${SKEW_WAITS_MS[i]} ms`);
+    await new Promise((r) => setTimeout(r, SKEW_WAITS_MS[i]));
+  }
 }
 
 /**
