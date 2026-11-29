@@ -63,3 +63,21 @@ Test accounts: 0 `voxcoach-%@example.com` left, locally and on production. Nothi
 1. The api Edge Function: `npx supabase functions deploy api --project-ref ccharikhpeqtzpobarxi` (no migration).
 2. Merge fix/k --no-ff, push master; the user runs the Vercel line for the page.
 Rollback: the page to J (dpl_4gvARESCEVUC1QYcLcWqAkTvHSyv), then the api from master before the merge.
+
+## Review and deploy (2026-11-29, the user's step, verbatim)
+
+Release K approved: I've read authUser, dbErrorStatus, the routes and the page's pending state on GitHub (saves are held while the rows are missing; onboarding only opens on sign-up, so an existing user won't see it). Add this message to design/reliability/RELEASE_K.md under "Review and deploy" and commit it first on fix/k. AC power, the run lock and time limits on.
+
+Function logs: I'll read them in the Supabase dashboard myself. Never ask for the token.
+
+1. WAIT FOR "deploy". Say you're ready and wait for me to type it.
+
+2. AFTER I TYPE "deploy", in this order
+a) Deploy the api Edge Function from fix/k. Confirm on production: /me and /me/progress answer 200 for a good sign-in and 401 for an expired one, and the live app (J) behaves as today.
+b) Merge fix/k into master with --no-ff, run the secret check, push master, and tell me it's pushed. I run the Vercel line myself.
+c) Confirm that deploy-alegra1122.vercel.app serves the new deployment; otherwise give me the exact vercel promote line with the real dpl id.
+Rollback: the app goes back to J (dpl_4gvARESCEVUC1QYcLcWqAkTvHSyv), and the api is redeployed from master as it was before K's merge (an older app treats every error alike).
+
+3. PRODUCTION CHECKS: prod.sh (core), 30 sign-ups through the page, signUp via common.js, onboard, the kcheck cases that can run on production (a dropped connection and a 503 injected in the page on the first /me, after sign-in and after sign-up), progresssave, roundtrip, outoforder, bootcheck, home, youstates, house. Rollback rule as before. Delete the test accounts; push the results to review/k-prod. When everything passes: delete fix/k, fix/me404, review/me404-prod and review/saveJ-prod. HANDOFF: K live, its dpl id the app's rollback target, and the api version.
+
+4. THEN, silent and low priority: Survey I2, the octave "first strong peak" rule. Branch survey/octave2 from master; save this step as design/accuracy/SURVEY_I2.md and commit it first. On Survey I's VocalSet noise set, measure the rule "take the first peak within 85% of the highest" (and 80% and 90%): wrong-octave frames at 10 and 20 dB, and every clean frame it changes (which tools, by how many points). Scratch branch only, no app change. Push survey/octave2. REPORT, then stop.
