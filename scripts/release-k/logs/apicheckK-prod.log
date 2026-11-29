@@ -1,0 +1,11 @@
+  ✓ a good sign-in: GET /me                                  200 (want 200) in 4416 ms 
+  ✓ a good sign-in: GET /me/progress                         200 (want 200) in 1599 ms 
+  ✓ exp in the past: GET /me                                 401 (want 401) in 826 ms {"error":"invalid JWT: unable to parse or verify signature, token signature is invalid: cr
+  ✓ exp in the past: GET /me/progress                        401 (want 401) in 305 ms {"error":"invalid JWT: unable to parse or verify signature, token signature is invalid: cr
+  (signed out, scope global: 204)
+  ✓ the session ended: GET /me                               401 (want 401) in 320 ms {"error":"Auth session missing!"}
+  ✓ the session ended: GET /me/progress                      401 (want 401) in 776 ms {"error":"Auth session missing!"}
+
+[cleanup] deleted 1 test account(s) this run created; 0 left of voxcoach-kprodapi-1795952532639@example.com
+
+APICHECKK: PASS (6 passed, 0 failed)
