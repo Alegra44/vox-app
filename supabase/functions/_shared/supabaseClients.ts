@@ -68,3 +68,31 @@ export async function getUserId(authHeader: string | null): Promise<string | nul
   if (error || !data.user) return null;
   return data.user.id;
 }
+
+/**
+ * Release K (design/reliability/RELEASE_K.md): the caller's user id, or why there is none, as its real status.
+ * 401 when the sign-in itself is refused (no header; the auth server's 4xx: an expired or invalid token); 503 when the
+ * auth server couldn't answer (a 5xx, a dropped connection), which says nothing about the sign-in.
+ */
+export async function authUser(
+  authHeader: string | null,
+): Promise<{ userId: string } | { status: 401 | 503; error: string }> {
+  if (!authHeader) return { status: 401, error: "Unauthorized" };
+  const { data, error } = await userClient(authHeader).auth.getUser();
+  if (data?.user) return { userId: data.user.id };
+  const st = (error as { status?: number } | null)?.status;
+  if (error && (!st || st >= 500)) return { status: 503, error: error.message || "Auth unavailable" };
+  return { status: 401, error: error?.message || "Unauthorized" };
+}
+
+/**
+ * Release K: the status for a PostgREST error reading the caller's own row. 401 when PostgREST refused the token
+ * (401, PGRST30x: expired, invalid); 503 for everything else, a database-side failure (a 5xx, a dropped connection,
+ * a refusal of the query). "JWT issued at future" is 503 too: the token is good, the database's clock is behind auth's
+ * (ME404; what fetchSkewRetry's 7.75 s didn't outlast), so the page keeps the person signed in and tries again.
+ */
+export function dbErrorStatus(error: { code?: string; message?: string }, status: number): 401 | 503 {
+  if (/issued at future/i.test(error.message || "")) return 503;
+  if (status === 401 || /^PGRST30/.test(error.code || "")) return 401;
+  return 503;
+}

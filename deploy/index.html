@@ -1858,13 +1858,20 @@ try{var t=localStorage.getItem('theme');if(t==='cyberpunk'||t==='aurora'||t==='v
     display:flex;flex-direction:column;align-items:center;gap:8px;
     padding:0 16px;pointer-events:none;
   }
-  .app-toast{
+  .app-toast,.account-notice{
     max-width:420px;width:100%;background:var(--hl-ink);color:var(--hl-bg);border:0;border-radius:var(--hl-r2);
     padding:var(--hl-s3) var(--hl-s4);display:flex;align-items:flex-start;gap:var(--hl-s2);
     font-family:var(--hl-font);font-size:var(--hl-t-small);line-height:1.45;box-shadow:0 8px 24px rgba(0,0,0,0.25);
     pointer-events:auto;animation:toastIn 0.25s ease-out;
   }
-  .app-toast .hl-icon{margin-top:-1px;}
+  .app-toast .hl-icon,.account-notice .hl-icon{margin-top:-1px;}
+  /* release K: the account didn't load; stays until it does */
+  .account-notice[hidden]{display:none;}
+  .account-notice{align-items:center;animation:none;}
+  .account-notice span{flex:1;}
+  .account-notice-retry{background:none;border:0;color:inherit;font:inherit;font-weight:600;text-decoration:underline;
+    padding:var(--hl-s1) var(--hl-s2);margin:calc(-1 * var(--hl-s1)) calc(-1 * var(--hl-s2));min-height:32px;cursor:pointer;}
+  .account-notice-retry:focus-visible{outline:2px solid var(--hl-bg);outline-offset:2px;border-radius:var(--hl-r1);}
   @keyframes toastIn{ from{opacity:0;transform:translateY(-10px);} to{opacity:1;transform:translateY(0);} }
   @media (prefers-reduced-motion: reduce){ .app-toast{animation:none;} }
 
@@ -2627,7 +2634,7 @@ try{var t=localStorage.getItem('theme');if(t==='cyberpunk'||t==='aurora'||t==='v
   <div class="splash-wordmark vc-brand" id="splashWordmark"><svg class="vc-mark" viewBox="0 0 28 20" aria-hidden="true"><use href="#hl-mark"/></svg><span class="vc-word">VoxCoach</span></div>
 </div>
 
-<div class="app-toast-wrap" id="appToastWrap" role="status" aria-live="polite"></div>
+<div class="app-toast-wrap" id="appToastWrap" role="status" aria-live="polite"><div class="account-notice" id="accountLoadNotice" hidden><svg class="hl-icon hl-icon--s" aria-hidden="true"><use href="#hl-info"/></svg><span data-i18n="account_load_failed">Couldn't load your account.</span><button type="button" class="account-notice-retry" id="accountLoadRetryBtn" data-i18n="account_load_retry">Retry</button></div></div>
 <!-- phase 9 (PHASE9.md 2.8): one "moment" sheet for level up, new record and breakthrough -->
 <div class="levelup-overlay" id="levelupOverlay" role="status" aria-live="assertive">
   <div class="levelup-card moment-sheet">
@@ -7052,6 +7059,7 @@ const TRANSLATIONS = {
     auth_err_email_taken:'An account with this email already exists — try signing in instead.', auth_err_weak_password:'Password should be at least 6 characters.',
     auth_err_invalid_email:"That email address doesn't look valid.",
     err_save_profile_failed:'Could not save your profile — check your connection.',
+    account_load_failed:"Couldn't load your account.", account_load_retry:'Retry',
     signin_required_sub:'Create a free account to unlock this — 21 days of full access, no payment required today.', signin_required_cancel_btn:'Not now',
     ob_welcome_title:'Welcome to VoxCoach',
     ob_welcome_sub:"Five quick questions, then your Day 1 assessment.",
@@ -8842,6 +8850,7 @@ const TRANSLATIONS = {
     auth_err_email_taken:'Un compte existe déjà avec cet e-mail — essayez de vous connecter à la place.', auth_err_weak_password:'Le mot de passe doit contenir au moins 6 caractères.',
     auth_err_invalid_email:'Cette adresse e-mail ne semble pas valide.',
     err_save_profile_failed:"Impossible d'enregistrer votre profil — vérifiez votre connexion.",
+    account_load_failed:'Impossible de charger votre compte.', account_load_retry:'Réessayer',
     signin_required_sub:"Créez un compte gratuit pour débloquer ceci — 21 jours d'accès complet, aucun paiement requis aujourd'hui.", signin_required_cancel_btn:'Pas maintenant',
     ob_welcome_title:'Bienvenue sur VoxCoach',
     ob_welcome_sub:"Cinq questions rapides, puis votre évaluation du Jour 1.",
@@ -10632,6 +10641,7 @@ const TRANSLATIONS = {
     auth_err_email_taken:'Ya existe una cuenta con este correo electrónico — prueba a iniciar sesión.', auth_err_weak_password:'La contraseña debe tener al menos 6 caracteres.',
     auth_err_invalid_email:'Ese correo electrónico no parece válido.',
     err_save_profile_failed:'No se pudo guardar tu perfil — verifica tu conexión.',
+    account_load_failed:'No se pudo cargar tu cuenta.', account_load_retry:'Reintentar',
     signin_required_sub:'Crea una cuenta gratis para desbloquear esto — 21 días de acceso completo, sin necesidad de pago hoy.', signin_required_cancel_btn:'Ahora no',
     ob_welcome_title:'Bienvenido a VoxCoach',
     ob_welcome_sub:"Cinco preguntas rápidas y luego tu evaluación del Día 1.",
@@ -12422,6 +12432,7 @@ const TRANSLATIONS = {
     auth_err_email_taken:'Bu e-posta ile zaten bir hesap var — bunun yerine oturum açmayı deneyin.', auth_err_weak_password:'Şifre en az 6 karakter olmalıdır.',
     auth_err_invalid_email:'Bu e-posta adresi geçerli görünmüyor.',
     err_save_profile_failed:'Profiliniz kaydedilemedi — bağlantınızı kontrol edin.',
+    account_load_failed:'Hesabınız yüklenemedi.', account_load_retry:'Yeniden dene',
     signin_required_sub:'Bunun kilidini açmak için ücretsiz bir hesap oluşturun — 21 gün tam erişim, bugün ödeme gerekmez.', signin_required_cancel_btn:'Şimdi değil',
     ob_welcome_title:"VoxCoach'a Hoş Geldiniz",
     ob_welcome_sub:"Beş kısa soru, ardından 1. Gün değerlendirmen.",
@@ -14332,13 +14343,20 @@ async function loadProfile(){
     // the teacher dashboard and audio-clip UI don't break.
     profile = { teacherRoster: [], teacherAssignments: [], todayAudioClip: null, day1AudioClip: null,
       ...profile, ...objSnakeToCamel(row) };
-  }catch(e){ console.error('profile load error', e); profile = null; }
+    accountPending.profile = false;
+  }catch(e){
+    console.error('profile load error', e);
+    const session = accountKeepSignedIn(e) && await accountSession();
+    if(session){ profile = accountPlaceholder(session, profile); accountPending.profile = true; accountPendingBase.profile = pjClone(profile); }
+    else { profile = null; accountPending.profile = false; }
+  }
 }
 // Release H: each save is numbered; an answer is merged only if it answers the newest save sent (an older one landing
 // late would put its values back, and the next save would store them)
 let profileSeq = 0;
 async function saveProfile(p){
   profile = p;
+  if(accountPending.profile) return; // release K: kept on this page; merged into the row when it loads (accountRetry)
   const seq = ++profileSeq;
   try{
     const row = await apiFetch('/me', { method:'PATCH', body: JSON.stringify(objCamelToSnake(p)) });
@@ -14367,11 +14385,127 @@ async function loadProgress(){
       levelupSnapshotUpgrade();
       if(typeof studioMigrate==='function') studioMigrate(); // Studio's takes move to this device once (phase 6)
       if(Array.isArray(progress.history)) progress.history = {}; // defends against pre-migration rows
+      accountPending.progress = false;
       return;
     }
-  }catch(e){ console.error('progress load error', e); }
+  }catch(e){
+    console.error('progress load error', e);
+    if(accountKeepSignedIn(e) && await accountSession()){ // release K: the row is there; this page starts from empty and waits for it
+      progress = {highestMidi:null, lowestMidi:null, totalSessions:0, lastPracticeDate:null, streak:0, history:{}};
+      accountPending.progress = true; accountPendingBase.progress = pjClone(progress);
+      return;
+    }
+  }
+  accountPending.progress = false;
   progress = {highestMidi:null, lowestMidi:null, totalSessions:0, lastPracticeDate:null, streak:0, history:{}};
 }
+// Release K (design/reliability/RELEASE_K.md): loading the account. A 401 (the sign-in refused) and a 404 (no row) are
+// as before: signed out. Anything else (a 5xx, a dropped connection, the api's 503 for a database-side failure) keeps
+// the person signed in: the profile is filled from the session (name, email; the trial from the account's creation
+// day, as the sign-up trigger sets it), progress starts from empty, a small notice says "Couldn't load your account.
+// Retry", and the page tries again by itself (2, 5, 15, 30 s, then every 60 s; ±20 %; at once on Retry or when the
+// device comes back online). Nothing is saved meanwhile: what the person does is kept on the page and, once the rows
+// load, merged into them (progress three ways, as release J; a profile field changed here wins) and saved.
+const accountPending = {profile:false, progress:false}, accountPendingBase = {profile:null, progress:null};
+const ACCOUNT_RETRY = {BACKOFF_MS:[2000, 5000, 15000, 30000], EVERY_MS:60000, JITTER:0.2};
+const accountRetryState = {n:0, timer:null, running:null};
+function accountKeepSignedIn(e){ return !(e && (e.status===401 || e.status===404 || e.message==='Not signed in')); }
+async function accountSession(){ try{ const { data:{ session } } = await sb.auth.getSession(); return session || null; }catch(e){ return null; } }
+function accountIsPending(){ return accountPending.profile || accountPending.progress; }
+function accountPlaceholder(session, prev){
+  const u = session.user || {}, meta = u.user_metadata || {};
+  return { teacherRoster: [], teacherAssignments: [], todayAudioClip: null, day1AudioClip: null, ...(prev||{}),
+    id: u.id, email: u.email || '', name: meta.name || (u.email||'').split('@')[0] || '',
+    trialStartDate: (u.created_at || new Date().toISOString()).slice(0, 10), subscriptionPlan: null };
+}
+function accountNoticeSync(){
+  const el = document.getElementById('accountLoadNotice'); if(!el) return;
+  el.hidden = !accountIsPending();
+}
+function accountRetryClear(){
+  if(accountRetryState.timer){ clearTimeout(accountRetryState.timer); accountRetryState.timer = null; }
+  accountRetryState.n = 0;
+}
+function accountRetryLater(){
+  if(!profile){ accountPending.progress = false; accountPendingBase.progress = null; } // signed out (a 401 or 404 on /me): nothing to wait for
+  accountNoticeSync();
+  if(!accountIsPending() || accountRetryState.timer) return;
+  const n = accountRetryState.n++, base = n < ACCOUNT_RETRY.BACKOFF_MS.length ? ACCOUNT_RETRY.BACKOFF_MS[n] : ACCOUNT_RETRY.EVERY_MS;
+  accountRetryState.timer = setTimeout(()=>{ accountRetryState.timer = null; accountRetry(); },
+    Math.round(base * (1 + (Math.random()*2-1) * ACCOUNT_RETRY.JITTER)));
+}
+// one attempt at what's still missing; on a 401 or a 404, signed out as before; otherwise the next attempt is scheduled
+function accountRetry(){
+  if(accountRetryState.running) return accountRetryState.running;
+  accountRetryState.running = (async ()=>{
+    let out = null; // null: still pending; 'loaded'; 'signedout'
+    try{
+      if(accountPending.profile){
+        const row = await apiFetch('/me');
+        if(!accountPending.profile) return; // signed out meanwhile
+        const mine = profile || {}, base = accountPendingBase.profile || {};
+        const loaded = { teacherRoster: [], teacherAssignments: [], todayAudioClip: null, day1AudioClip: null, ...objSnakeToCamel(row) };
+        const changed = Object.keys(mine).filter(k=>!pjSame(mine[k], base[k]));
+        for(const k of changed) loaded[k] = mine[k];
+        profile = loaded; accountPending.profile = false; accountPendingBase.profile = null;
+        if(changed.length) saveProfile(profile);
+      }
+      if(accountPending.progress){
+        const row = await apiFetch('/me/progress');
+        if(!accountPending.progress || !profile) return;
+        const theirs = normalizeJsonbScoreDefaults(objSnakeToCamel(pjClone(row)));
+        const wasLevel = lastKnownLevel;
+        progress = normalizeJsonbScoreDefaults(progressMerge3(accountPendingBase.progress || {}, progress, theirs));
+        progressUnacked = []; progressSeen(row);
+        accountPending.progress = false; accountPendingBase.progress = null;
+        if(typeof levelForXp==='function') lastKnownLevel = Math.max(wasLevel||0, levelForXp(theirs.xp||0).level); // J5: reached on the server, announced there
+        levelupSnapshotUpgrade();
+        if(typeof studioMigrate==='function') studioMigrate();
+        if(Array.isArray(progress.history)) progress.history = {};
+        if(progressDirty()) saveProgress();
+      }
+      out = 'loaded';
+    }catch(e){
+      console.error('account load retry error', e);
+      if(!accountKeepSignedIn(e)){ // as a first load answered so
+        if(e.status===404 && !accountPending.profile){ // only the progress row is missing: as loadProgress, progress empty
+          accountPending.progress = false; accountPendingBase.progress = null; out = 'loaded';
+        } else {
+          profile = null; accountPending.profile = false; accountPending.progress = false;
+          accountPendingBase.profile = accountPendingBase.progress = null;
+          progress = {highestMidi:null, lowestMidi:null, totalSessions:0, lastPracticeDate:null, streak:0, history:{}};
+          out = 'signedout';
+        }
+      }
+    }
+    if(out){ accountRetryClear(); accountNoticeSync(); accountRerender(); }
+    else accountRetryLater();
+  })().finally(()=>{ accountRetryState.running = null; });
+  return accountRetryState.running;
+}
+function accountRerender(){
+  renderAccountBar();
+  renderDashboard();
+  applyChoirGateUI();
+  renderPricingState();
+  updateExCapNote();
+  setExerciseLevel(profile && profile.exerciseLevel && LEVEL_CONFIG[profile.exerciseLevel] ? profile.exerciseLevel : exerciseLevel);
+  if(typeof updateBestBridgeLabel==='function') updateBestBridgeLabel();
+  if(typeof renderWarmupContext==='function') renderWarmupContext();
+  if(typeof renderVoiceHealth==='function') renderVoiceHealth();
+  if(typeof renderSongDifficulty==='function') renderSongDifficulty();
+  if(typeof renderJourney==='function') renderJourney();
+  if(typeof renderReadiness==='function') renderReadiness();
+  if(typeof updateShellTopbar==='function') updateShellTopbar();
+  if(typeof renderReweightCard==='function') renderReweightCard();
+  if(typeof updateArcadeBestLabels==='function') updateArcadeBestLabels();
+  if(typeof renderArcadeLocks==='function') renderArcadeLocks();
+  if(typeof renderHomeScreen==='function') renderHomeScreen();
+  if(typeof renderCoachHub==='function') renderCoachHub();
+  if(profile && typeof loadVocalLoadToday==='function') loadVocalLoadToday();
+}
+window.addEventListener('online', ()=>{ if(accountIsPending()){ accountRetryClear(); accountRetry(); } });
+document.getElementById('accountLoadRetryBtn').addEventListener('click', ()=>{ accountRetryClear(); accountRetry(); });
 // (d) Level-up explanation: at each level-up, what happened since the last one, from counters that already exist on
 // the server, then a snapshot of them (user_progress.levelup_snapshot) for the next one. A null snapshot (the first
 // level-up after this shipped) counts from the start of the account.
@@ -14624,6 +14758,7 @@ async function progressSendOnce(){
 }
 async function saveProgress(){
   ensureDayBasis();
+  if(accountPending.progress) return; // release K: the row isn't loaded; this page's changes are merged into it when it is
   if(progressInFlight){ progressAgain = true; return progressInFlight; }
   progressInFlight = (async ()=>{
     try{
@@ -14814,7 +14949,9 @@ document.getElementById('authModeToggle').addEventListener('click', (e)=>{
 });
 
 async function onSignedIn(){
+  accountRetryClear();
   await Promise.all([loadProfile(), loadProgress()]); // independent: each its own getSession and a plain select
+  accountRetryLater(); // release K: what didn't load is tried again, with the notice
   if(typeof levelForXp==='function'){ lastKnownLevel = levelForXp(progress.xp||0).level; }
   if(typeof ensureSessionSnapshot==='function') ensureSessionSnapshot();
   closeAuthModal();
@@ -14878,6 +15015,8 @@ document.getElementById('dashSignOutBtn').addEventListener('click', async ()=>{
   if(typeof vlEnd==='function') vlEnd(); // saved while still signed in
   try{ await sb.auth.signOut(); }catch(e){ console.error('sign out error', e); }
   profile = null;
+  accountPending.profile = accountPending.progress = false; accountPendingBase.profile = accountPendingBase.progress = null;
+  accountRetryClear(); accountNoticeSync(); // release K
   progressRetryClear(true); // a retry waiting for this account's save stops
   if(typeof renderVocalLoadGauge==='function') renderVocalLoadGauge();
   lastKnownLevel = null;
@@ -14993,6 +15132,7 @@ _origCaptureHigh.addEventListener('click', ()=>{
 // while session rehydration + the profile fetch are still in flight.
 let appInitPromise = (async function initAccountAndDashboard(){
   await Promise.all([loadProfile(), loadProgress()]); // independent: each its own getSession and a plain select
+  accountRetryLater(); // release K: what didn't load is tried again, with the notice
   if(typeof ensureSessionSnapshot==='function') ensureSessionSnapshot();
   if(profile && typeof levelForXp==='function'){ lastKnownLevel = levelForXp(progress.xp||0).level; }
   renderAccountBar();
@@ -21766,6 +21906,7 @@ function warmupGate(){
 // the row doesn't (none usually: every change is saved as it's made) and no save is out, they're saved now.
 async function wuServerSync(ms){
   if(!profile || !progress) return false;
+  if(accountPending.progress) return !!progress && progress.lastWarmupDay===todayStr(); // release K: accountRetry loads it
   const uid = profile.id;
   try{
     const row = await Promise.race([apiFetch('/me/progress'), new Promise((_, no)=>setTimeout(()=>no(new Error('slow')), ms))]);

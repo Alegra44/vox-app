@@ -8,6 +8,7 @@
 import { Hono } from "npm:hono@4";
 import type { AppVariables } from "../types.ts";
 import { pickAllowed, PROGRESS_PATCHABLE_COLUMNS } from "../../_shared/patchableColumns.ts";
+import { dbErrorStatus } from "../../_shared/supabaseClients.ts";
 
 const app = new Hono<{ Variables: AppVariables }>();
 
@@ -15,13 +16,15 @@ app.get("/", async (c) => {
   const supabase = c.get("supabase");
   const userId = c.get("userId");
 
-  const { data, error } = await supabase
+  // Release K: 404 only when the row really isn't there; any other error its real status (as GET /me)
+  const { data, error, status } = await supabase
     .from("user_progress")
     .select("*")
     .eq("user_id", userId)
-    .single();
+    .maybeSingle();
 
-  if (error) return c.json({ error: error.message }, 404);
+  if (error) return c.json({ error: error.message }, dbErrorStatus(error, status));
+  if (!data) return c.json({ error: "No progress row for this user" }, 404);
   return c.json(data);
 });
 
@@ -47,8 +50,9 @@ app.patch("/", async (c) => {
 
   if (error) return c.json({ error: error.message }, 400);
   if (!data) {
-    const { data: row, error: e2 } = await supabase.from("user_progress").select("*").eq("user_id", userId).single();
-    if (e2) return c.json({ error: e2.message }, 404);
+    const { data: row, error: e2, status: s2 } = await supabase.from("user_progress").select("*").eq("user_id", userId).maybeSingle();
+    if (e2) return c.json({ error: e2.message }, dbErrorStatus(e2, s2));
+    if (!row) return c.json({ error: "No progress row for this user" }, 404);
     return c.json({ error: "version conflict", row }, 409);
   }
   return c.json(data);
