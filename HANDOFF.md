@@ -4,12 +4,16 @@ State of the project when it moved machines. The detailed history of every featu
 and the commit messages carry deploy IDs and check results. This file covers what's in flight, what's waiting
 on a decision, and how to set the machine up again. It contains no secrets.
 
-## Branches on GitHub (2026-11-28)
+## Branches on GitHub (2026-11-29)
 
 | Branch | What it is |
 |---|---|
 | `master` | Everything, through release J, a version on the progress row (merge 38cecd9), live as dpl_4gvARESCEVUC1QYcLcWqAkTvHSyv |
-| `review/saveJ-prod` | Release J's production checks (design/reliability/review-j-prod/: logs, NOTES.md) and the test-only changes they needed (J's scripts on DV_URL, outoforder's api reads there, prod.sh PROD_SITE, prodJ.sh): not on master yet |
+| `master` (2026-11-29) | Also the ME404 fix (merge 1d7abf5): the api retries PostgREST's "JWT issued at future"; the api function is live as version 11, the app unchanged |
+| `review/saveJ-prod` | Release J's production checks (design/reliability/review-j-prod/: logs, NOTES.md); its test-only changes are on master since 9c353e7 |
+| `review/me404-prod` | The ME404 fix's production checks (design/reliability/review-me404-prod/NOTES.md, all pass), prodME.sh, funclogs.sh |
+| `fix/me404` | The ME404 fix (merged, 1d7abf5) |
+| `fix/k` | Release K (design/reliability/RELEASE_K.md): the api's real statuses for /me, the page kept signed in with a notice; built, waiting for the user's review |
 | `survey/octave` | Survey I, octave slips in noisy rooms (design/accuracy/SURVEY_I.md, scripts/survey-i/): kept as its record |
 | `accuracy/g` | Release G, the octave hold in Pitch Dragon and the Rift: failed its gate, not shipping (design/accuracy/RELEASE_G.md); kept as a record, never to merge |
 | `survey/guard` | The speaker-guard survey (design/accuracy/GUARD.md), parked before part c (a real voice from a phone) |
@@ -901,6 +905,17 @@ Spec, results and the user's review: design/warmup/RELEASE_F.md (the survey: des
   different checks: each passed on a rerun, J and H2 alternating in the same run. outoforder needed a test-only fix on
   production (its CLI reads, 5-6 s, outlasted the app's 2 s back-off), then 30/30 twice. The test-only changes are on
   review/saveJ-prod, not on master yet. 0 test accounts left.
+- **The ME404 fix (2026-11-29), live: the api Edge Function version 11** (no migration, no app change; the app's
+  rollback target stays J, dpl_4gvARESCEVUC1QYcLcWqAkTvHSyv). GET /me answered 404 right after sign-up on some days:
+  PostgREST refuses a token issued more than 30 s ahead of its own clock ("JWT issued at future", PGRST303) and the
+  api mapped every error to 404, so a new user looked signed out (design/reliability/ME404.md). The api's userClient
+  now waits and asks again on that refusal only (0.25-2.5 s, 7.75 s in all; supabaseClients.ts fetchSkewRetry).
+  Deployed from fix/me404, merged --no-ff (1d7abf5). Production checks (review/me404-prod) all pass on the first run;
+  no skew episode happened during them, so the retry wasn't exercised there. **Not covered:** an episode where the
+  clocks are more than 30 s plus the 7.75 s window apart; then the user sees what they saw before (signed out until a
+  reload). Release K (fix/k) answers that case with 503 and keeps the person signed in. Rollback: deploy the api from
+  master before the merge (db945ab). The function logs' "JWT issued at future; retry" lines (each a user it saved):
+  scripts/me404/funclogs.sh on review/me404-prod, with a personal access token.
 - Queue: Octave slips, part 2: the continuity rule gains only 13–19% at 10 dB (most wrong frames come where there's
   no steady pitch). Next idea: take the first peak within 85% of the highest (babble 15.5% → 8.5%), but it changes
   clean frames, so it needs its own survey. Low priority. (Survey I: design/accuracy/SURVEY_I.md on `survey/octave`.)
