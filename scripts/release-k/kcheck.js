@@ -15,11 +15,14 @@
 // for every error.
 // Accounts deleted at exit. Usage: VOX_BACKEND=local node scripts/release-k/kcheck.js [only: signin|signup|merge|retry|old]
 require('../runguard').auto();
-if (process.env.VOX_BACKEND !== 'local') { console.error('kcheck.js: VOX_BACKEND=local only'); process.exit(2); }
+// On the deployed site (DV_URL=https://…, production) only the cases the page alone can make happen: the first GET /me
+// answered 503 or dropped, after sign-in and after sign-up (the others need the stack changed).
+const PROD = /^https:\/\//.test(process.env.DV_URL || '');
+if (process.env.VOX_BACKEND !== 'local' && !PROD) { console.error('kcheck.js: VOX_BACKEND=local, or DV_URL=<the deployed site>'); process.exit(2); }
 const C = require('../design-verify/common');
 const ONLY = process.argv[2] || '';
 const ME = /\/functions\/v1\/api\/me(\?.*)?$/, PROG = /\/functions\/v1\/api\/me\/progress(\?.*)?$/;
-const ANSWERS = ['401', '404', '500', '503', 'drop'];
+const ANSWERS = PROD ? ['503', 'drop'] : ['401', '404', '500', '503', 'drop'];
 let pass = 0, fail = 0;
 const check = (l, ok, d = '') => { ok ? pass++ : fail++; console.log(`  ${ok ? '✓' : '✗'} ${l.padEnd(84)} ${d}`); };
 const state = page => page.evaluate(() => ({
@@ -163,9 +166,9 @@ async function oldApp(b) {
       if (ONLY && ONLY !== mode) continue;
       for (const a of ANSWERS) await firstMe(b, mode, a);
     }
-    if (!ONLY || ONLY === 'merge') await mergeCases(b);
-    if (!ONLY || ONLY === 'retry') await retryButton(b);
-    if (!ONLY || ONLY === 'old') await oldApp(b);
+    if (!PROD && (!ONLY || ONLY === 'merge')) await mergeCases(b);
+    if (!PROD && (!ONLY || ONLY === 'retry')) await retryButton(b);
+    if (!PROD && (!ONLY || ONLY === 'old')) await oldApp(b);
   } finally { await b.close(); C.cleanup(); }
   console.log(`\nKCHECK: ${fail ? 'FAIL' : 'PASS'} (${pass} passed, ${fail} failed)`);
   process.exit(fail ? 1 : 0);

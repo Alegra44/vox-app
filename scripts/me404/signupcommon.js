@@ -1,8 +1,9 @@
 // ME404 (design/reliability/ME404.md): the checks' own sign-up (common.js signUp) N times on fresh pages, the LOCAL stack
-// through the slow proxy: each must end signed in (profile and progress loaded, the modal closed) within its 30 s.
-// Accounts deleted at exit. Usage: VOX_BACKEND=local node scripts/me404/signupcommon.js [N=10]
+// through the slow proxy, or the deployed site (DV_URL=https://…): each must end signed in (profile and progress loaded,
+// the modal closed) within its 30 s. Accounts deleted at exit.
+// Usage: VOX_BACKEND=local | DV_URL=https://… node scripts/me404/signupcommon.js [N=10]
 require('../runguard').auto();
-if (process.env.VOX_BACKEND !== 'local') { console.error('signupcommon.js: VOX_BACKEND=local only'); process.exit(2); }
+if (process.env.VOX_BACKEND !== 'local' && !/^https:\/\//.test(process.env.DV_URL || '')) { console.error('signupcommon.js: VOX_BACKEND=local, or DV_URL=<the deployed site>'); process.exit(2); }
 const C = require('../design-verify/common');
 const N = Number(process.argv[2]) || 10; let pass = 0, fail = 0;
 (async () => {
