@@ -4,16 +4,12 @@ State of the project when it moved machines. The detailed history of every featu
 and the commit messages carry deploy IDs and check results. This file covers what's in flight, what's waiting
 on a decision, and how to set the machine up again. It contains no secrets.
 
-## Branches on GitHub (2026-11-29)
+## Branches on GitHub (2026-11-30)
 
 | Branch | What it is |
 |---|---|
-| `master` | Everything, through release J, a version on the progress row (merge 38cecd9), live as dpl_4gvARESCEVUC1QYcLcWqAkTvHSyv |
-| `master` (2026-11-29) | Also the ME404 fix (merge 1d7abf5): the api retries PostgREST's "JWT issued at future"; the api function is live as version 11, the app unchanged |
-| `review/saveJ-prod` | Release J's production checks (design/reliability/review-j-prod/: logs, NOTES.md); its test-only changes are on master since 9c353e7 |
-| `review/me404-prod` | The ME404 fix's production checks (design/reliability/review-me404-prod/NOTES.md, all pass), prodME.sh, funclogs.sh |
-| `fix/me404` | The ME404 fix (merged, 1d7abf5) |
-| `fix/k` | Release K (design/reliability/RELEASE_K.md): the api's real statuses for /me, the page kept signed in with a notice; built, waiting for the user's review |
+| `master` | Everything, through release K, /me's real statuses and the page kept signed in (merge 16759c4), live as dpl_FVSxDQz1TrRWonDPV7tiQS3gHp62 with the api Edge Function version 12 |
+| `review/k-prod` | Release K's production checks (design/reliability/review-k-prod/NOTES.md), prodK.sh, kcheck on DV_URL; not on master |
 | `survey/octave` | Survey I, octave slips in noisy rooms (design/accuracy/SURVEY_I.md, scripts/survey-i/): kept as its record |
 | `accuracy/g` | Release G, the octave hold in Pitch Dragon and the Rift: failed its gate, not shipping (design/accuracy/RELEASE_G.md); kept as a record, never to merge |
 | `survey/guard` | The speaker-guard survey (design/accuracy/GUARD.md), parked before part c (a real voice from a phone) |
@@ -33,12 +29,19 @@ production checks: warmup/f (merged), review/warmupF, survey/warmup (its WARMUP.
 master's design/warmup/, c46ca45) and review/accuracyE-prod. On 2026-11-25, after release H2's production checks:
 save/h, save/h2 (merged) and review/saveH-prod. On 2026-11-28, after release J's production checks: save/j (merged),
 survey/stale (its SURVEY_J.md, survey-j-scratch.patch and scratch check logs copied to master's design/reliability/ and
-scripts/survey-j/out/scratch/), review/saveH2-prod (batch3c's seed fix is on master, 0b851c6) and review/warmupF-prod. Local only: `scratch/survey-d` (Survey D's trial fixes, never pushed) and `scratch/scoring-fix` (the survey's scratch build, never pushed;
+scripts/survey-j/out/scratch/), review/saveH2-prod (batch3c's seed fix is on master, 0b851c6) and review/warmupF-prod. On 2026-11-30, after release K's production
+checks: fix/k (69eacd5, merged), fix/me404 (e72f83e, merged), review/me404-prod (834f9ab: the ME404 fix's production
+results, prodME.sh, funclogs.sh) and review/saveJ-prod (66631b7: release J's production results; its test-only changes
+are on master, 9c353e7); the last two were never merged, their tips are recorded here. Local only: `scratch/survey-d` (Survey D's trial fixes, never pushed) and `scratch/scoring-fix` (the survey's scratch build, never pushed;
 its worktree removed).
 
 **The House Lights redesign is complete (phases 1–10, HOUSE_LIGHTS.md v3.0).**
 
-Production: https://deploy-alegra1122.vercel.app (Vercel project `deploy`, scope `alegra1122`). Live since 2026-11-28:
+Production: https://deploy-alegra1122.vercel.app (Vercel project `deploy`, scope `alegra1122`). Live since 2026-11-29:
+release K, **dpl_FVSxDQz1TrRWonDPV7tiQS3gHp62** (master's merge 16759c4; deploy-mqco91pvj-alegra1122.vercel.app), **the
+app's rollback target from now on**, with the api Edge Function **version 12** (K's statuses; no migration). Rollback:
+the app to J (dpl_4gvARESCEVUC1QYcLcWqAkTvHSyv) and the api from master before K's merge (05a4500); an older app treats
+every error from /me alike. Before K, from 2026-11-28:
 release J, a version on the progress row, **dpl_4gvARESCEVUC1QYcLcWqAkTvHSyv** (master's merge 38cecd9), with migration
 0012 (`version`, `last_save_id`, `recent_save_ids`, the trigger) and the api Edge Function's `if_version` / 409 (function
 version 10), **the rollback target from now on**. Production checks pass after reruns (review/saveJ-prod, NOTES.md). A
@@ -916,6 +919,17 @@ Spec, results and the user's review: design/warmup/RELEASE_F.md (the survey: des
   reload). Release K (fix/k) answers that case with 503 and keeps the person signed in. Rollback: deploy the api from
   master before the merge (db945ab). The function logs' "JWT issued at future; retry" lines (each a user it saved):
   scripts/me404/funclogs.sh on review/me404-prod, with a personal access token.
+- **Release K (2026-11-29), live: dpl_FVSxDQz1TrRWonDPV7tiQS3gHp62, the app's rollback target; api version 12.**
+  /me and /me/progress answer 404 only for a missing row, 401 for a refused sign-in, 503 for a database-side failure,
+  the auth server not answering, or "JWT issued at future" past fetchSkewRetry's window; the page keeps the person
+  signed in on anything but 401/404, with "Couldn't load your account. Retry" and its own retry, merging what was done
+  meanwhile (design/reliability/RELEASE_K.md). Api deployed and checked first (apicheckK 6/6; J unchanged with it),
+  merged --no-ff (16759c4), deployed by the user, confirmed with `vercel inspect` and a byte comparison. Production
+  checks (review/k-prod, NOTES.md): kcheck's 503 and dropped cases 22/22, 30 sign-ups, common.js signUp, onboard,
+  progresssave, roundtrip, outoforder pass; core 21/25 first time, the other four passed on K on a rerun.
+  **To watch: stopcheck** failed on K in 3 of 4 runs (J 0 of 3, alternating in the same run): a vocal-load session's
+  save finishing 6-8 s late is counted after a tool left at 800 ms. K has no code on that path; not settled.
+  This closes ME404's uncovered case (an episode past 30 s + 7.75 s): now 503, signed in, retried.
 - Queue: Octave slips, part 2: the continuity rule gains only 13–19% at 10 dB (most wrong frames come where there's
   no steady pitch). Next idea: take the first peak within 85% of the highest (babble 15.5% → 8.5%), but it changes
   clean frames, so it needs its own survey. Low priority. (Survey I: design/accuracy/SURVEY_I.md on `survey/octave`.)
