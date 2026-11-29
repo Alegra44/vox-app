@@ -3,6 +3,7 @@
 import { Hono } from "npm:hono@4";
 import type { AppVariables } from "../types.ts";
 import { pickAllowed, USERS_PATCHABLE_COLUMNS } from "../../_shared/patchableColumns.ts";
+import { dbErrorStatus } from "../../_shared/supabaseClients.ts";
 
 const app = new Hono<{ Variables: AppVariables }>();
 
@@ -10,13 +11,16 @@ app.get("/", async (c) => {
   const supabase = c.get("supabase");
   const userId = c.get("userId");
 
-  const { data, error } = await supabase
+  // Release K (design/reliability/RELEASE_K.md): 404 only when the row really isn't there; any other error its real
+  // status (dbErrorStatus: 401 a refused sign-in, 503 a database-side failure) with the error text
+  const { data, error, status } = await supabase
     .from("users")
     .select("*")
     .eq("id", userId)
-    .single();
+    .maybeSingle();
 
-  if (error) return c.json({ error: error.message }, 404);
+  if (error) return c.json({ error: error.message }, dbErrorStatus(error, status));
+  if (!data) return c.json({ error: "No profile row for this user" }, 404);
   return c.json(data);
 });
 

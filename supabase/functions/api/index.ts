@@ -11,7 +11,7 @@
 
 import { Hono } from "npm:hono@4";
 import { corsHeaders } from "../_shared/cors.ts";
-import { getUserId, userClient } from "../_shared/supabaseClients.ts";
+import { authUser, userClient } from "../_shared/supabaseClients.ts";
 import type { AppVariables } from "./types.ts";
 import me from "./routes/me.ts";
 import progress from "./routes/progress.ts";
@@ -38,12 +38,14 @@ app.use("*", async (c, next) => {
     return next();
   }
 
+  // Release K: 401 only when the sign-in is refused; the auth server not answering is 503 (an older app treats every
+  // error alike, so it sees no difference)
   const authHeader = c.req.header("Authorization");
-  const userId = await getUserId(authHeader ?? null);
-  if (!userId || !authHeader) {
-    return c.json({ error: "Unauthorized" }, 401);
+  const who = await authUser(authHeader ?? null);
+  if (!("userId" in who) || !authHeader) {
+    return c.json({ error: "error" in who ? who.error : "Unauthorized" }, "status" in who ? who.status : 401);
   }
-  c.set("userId", userId);
+  c.set("userId", who.userId);
   c.set("supabase", userClient(authHeader));
   await next();
 });
