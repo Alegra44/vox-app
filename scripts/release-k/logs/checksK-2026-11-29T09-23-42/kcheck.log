@@ -1,0 +1,59 @@
+[localBackend] slow, shuffled answers: 200–1500 ms, swaps; VOX_SLOW_SEED=647898961 (VOX_SLOW=0: off)
+  ✓ signin, first GET /me 401: as before K, signed out at the end                        {"profile":false,"pending":false}
+  ✓ signin, first GET /me 401: the notice never shown                                    
+  ✓ signin, first GET /me 401: the first GET /me was given the answer                    
+  ✓ signin, first GET /me 404: as before K, signed out at the end                        {"profile":false,"pending":false}
+  ✓ signin, first GET /me 404: the notice never shown                                    
+  ✓ signin, first GET /me 404: the first GET /me was given the answer                    
+  ✓ signin, first GET /me 500: signed in all along once the modal closed                 0 samples signed out
+  ✓ signin, first GET /me 500: "Create a free account" never shown                       0 samples
+  ✓ signin, first GET /me 500: the notice shown                                          at 2062 ms
+  ✓ signin, first GET /me 500: the account loaded by the page's own retry; notice gone   loaded at 4743 ms, name K Singer
+  ✓ signin, first GET /me 500: the real row (its id)                                     
+  ✓ signin, first GET /me 500: the first GET /me was given the answer                    
+  ✓ signin, first GET /me 503: signed in all along once the modal closed                 0 samples signed out
+  ✓ signin, first GET /me 503: "Create a free account" never shown                       0 samples
+  ✓ signin, first GET /me 503: the notice shown                                          at 2267 ms
+  ✓ signin, first GET /me 503: the account loaded by the page's own retry; notice gone   loaded at 5954 ms, name K Singer
+  ✓ signin, first GET /me 503: the real row (its id)                                     
+  ✓ signin, first GET /me 503: the first GET /me was given the answer                    
+  ✓ signin, first GET /me dropped: signed in all along once the modal closed             0 samples signed out
+  ✓ signin, first GET /me dropped: "Create a free account" never shown                   0 samples
+  ✓ signin, first GET /me dropped: the notice shown                                      at 1846 ms
+  ✓ signin, first GET /me dropped: the account loaded by the page's own retry; notice gone loaded at 4321 ms, name K Singer
+  ✓ signin, first GET /me dropped: the real row (its id)                                 
+  ✓ signin, first GET /me dropped: the first GET /me was given the answer                
+  ✓ signup, first GET /me 401: as before K, signed out at the end                        {"profile":false,"pending":false}
+  ✓ signup, first GET /me 401: the notice never shown                                    
+  ✓ signup, first GET /me 401: the first GET /me was given the answer                    
+  ✓ signup, first GET /me 404: as before K, signed out at the end                        {"profile":false,"pending":false}
+  ✓ signup, first GET /me 404: the notice never shown                                    
+  ✓ signup, first GET /me 404: the first GET /me was given the answer                    
+  ✓ signup, first GET /me 500: signed in all along once the modal closed                 0 samples signed out
+  ✓ signup, first GET /me 500: "Create a free account" never shown                       0 samples
+  ✓ signup, first GET /me 500: the notice shown                                          at 1847 ms
+  ✓ signup, first GET /me 500: the account loaded by the page's own retry; notice gone   loaded at 4935 ms, name K Singer
+  ✓ signup, first GET /me 500: the first GET /me was given the answer                    
+  ✓ signup, first GET /me 503: signed in all along once the modal closed                 0 samples signed out
+  ✓ signup, first GET /me 503: "Create a free account" never shown                       0 samples
+  ✓ signup, first GET /me 503: the notice shown                                          at 1841 ms
+  ✓ signup, first GET /me 503: the account loaded by the page's own retry; notice gone   loaded at 5130 ms, name K Singer
+  ✓ signup, first GET /me 503: the first GET /me was given the answer                    
+  ✓ signup, first GET /me dropped: signed in all along once the modal closed             0 samples signed out
+  ✓ signup, first GET /me dropped: "Create a free account" never shown                   0 samples
+  ✓ signup, first GET /me dropped: the notice shown                                      at 2273 ms
+  ✓ signup, first GET /me dropped: the account loaded by the page's own retry; notice gone loaded at 4950 ms, name K Singer
+  ✓ signup, first GET /me dropped: the first GET /me was given the answer                
+  ✓ progress missing: signed in, the notice shown, XP earned meanwhile kept on the page  {"xp":7,"notice":true}
+  ✓ progress missing: once loaded, the row's XP plus the XP earned (40 + 7), and saved   page 47, server 47
+  ✓ profile missing: a field changed meanwhile wins over the row, and is saved           {"page":"jazz","name":"K Singer","server":"jazz"}
+  ✓ Retry: while it fails, signed in and the notice shown                                {"profile":true,"notice":true}
+  ✓ Retry: loads the account at once; notice gone                                        1302 ms
+  ✓ older app, sign-in, first GET /me not touched: signed in, the real row               {"k":false,"id":true,"version":2}
+  ✓ older app, sign-in, first GET /me 401: signed out, as before K                       {"k":false,"profile":false}
+  ✓ older app, sign-in, first GET /me 404: signed out, as before K                       {"k":false,"profile":false}
+  ✓ older app, sign-in, first GET /me 503: signed out, as before K                       {"k":false,"profile":false}
+
+[cleanup] deleted 16 test account(s) this run created; 0 left of voxcoach-kin-1795944227777@example.com, voxcoach-kin-1795944250390@example.com, voxcoach-kin-1795944273320@example.com, voxcoach-kin-1795944296915@example.com, voxcoach-kin-1795944320999@example.com, voxcoach-kup-1795944341339@example.com, voxcoach-kup-1795944358763@example.com, voxcoach-kup-1795944376183@example.com, voxcoach-kup-1795944393497@example.com, voxcoach-kup-1795944410877@example.com, voxcoach-kmg-1795944431495@example.com, voxcoach-krt-1795944464456@example.com, voxcoach-kold-1795944485652@example.com, voxcoach-kold-1795944503407@example.com, voxcoach-kold-1795944521095@example.com, voxcoach-kold-1795944537578@example.com
+
+KCHECK: PASS (54 passed, 0 failed)

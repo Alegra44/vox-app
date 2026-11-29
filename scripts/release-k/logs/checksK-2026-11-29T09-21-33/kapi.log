@@ -1,0 +1,35 @@
+signed up voxcoach-kapi-1795944095834@example.com
+  ✓ valid: GET /me                                                 200 (want 200) in 61 ms {"id":"6c198eee-7e46-4e82-85a7-581c5aa8d620","email":"voxcoach-kapi-1795944095834@example.com","name
+  ✓ no Authorization: GET /me                                      401 (want 401) in 4 ms {"error":"Unauthorized"}
+  ✓ garbage token: GET /me                                         401 (want 401) in 6 ms {"error":"invalid JWT: unable to parse or verify signature, token is malformed: could not JSON decod
+  ✓ expired token: GET /me                                         401 (want 401) in 6 ms {"error":"invalid JWT: unable to parse or verify signature, token has invalid claims: token is expir
+  ✓ iat +31 s: GET /me                                             200 (want 200) in 1822 ms {"id":"6c198eee-7e46-4e82-85a7-581c5aa8d620","email":"voxcoach-kapi-1795944095834@example.com","name
+  ✓ iat +45 s (past the retries): GET /me                          503 (want 503) in 7869 ms {"error":"JWT issued at future"}
+  ✓ valid: GET /me/progress                                        200 (want 200) in 43 ms {"user_id":"6c198eee-7e46-4e82-85a7-581c5aa8d620","xp":0,"streak":0,"total_sessions":0,"last_practic
+  ✓ no Authorization: GET /me/progress                             401 (want 401) in 5 ms {"error":"Unauthorized"}
+  ✓ garbage token: GET /me/progress                                401 (want 401) in 5 ms {"error":"invalid JWT: unable to parse or verify signature, token is malformed: could not JSON decod
+  ✓ expired token: GET /me/progress                                401 (want 401) in 7 ms {"error":"invalid JWT: unable to parse or verify signature, token has invalid claims: token is expir
+  ✓ iat +31 s: GET /me/progress                                    200 (want 200) in 1801 ms {"user_id":"6c198eee-7e46-4e82-85a7-581c5aa8d620","xp":0,"streak":0,"total_sessions":0,"last_practic
+  ✓ iat +45 s (past the retries): GET /me/progress                 503 (want 503) in 7800 ms {"error":"JWT issued at future"}
+deleted voxcoach-kapi-1795944095834@example.com
+Error: Command failed: npx supabase db query --local revoke select on public.users from authenticated; revoke select on public.user_progress from authenticated
+Connecting to local database...
+
+    at genericNodeError (node:internal/errors:983:15)
+    at wrappedFn (node:internal/errors:537:14)
+    at checkExecSyncError (node:child_process:916:11)
+    at execFileSync (node:child_process:952:15)
+    at sql (/Users/alegramusenge/Documents/voxcoach-app/scripts/release-k/kapi.js:18:18)
+    at /Users/alegramusenge/Documents/voxcoach-app/scripts/release-k/kapi.js:49:5
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5) {
+  status: 1,
+  signal: null,
+  output: [
+    null,
+    '{"_tag":"Error","error":{"code":"LegacyDbQueryExecError","message":"failed to execute query: error: cannot insert multiple commands into a prepared statement"}}\n',
+    'Connecting to local database...\n'
+  ],
+  pid: 74195,
+  stdout: '{"_tag":"Error","error":{"code":"LegacyDbQueryExecError","message":"failed to execute query: error: cannot insert multiple commands into a prepared statement"}}\n',
+  stderr: 'Connecting to local database...\n'
+}

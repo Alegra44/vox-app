@@ -15,7 +15,7 @@ const { execFileSync } = require('child_process'), crypto = require('crypto');
 const st = JSON.parse(execFileSync('npx', ['supabase', 'status', '-o', 'json'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).replace(/^[^{]*/, ''));
 const URL_ = st.API_URL, KEY = st.ANON_KEY, SECRET = st.JWT_SECRET, API = URL_ + '/functions/v1/api';
 if (!/127\.0\.0\.1|localhost/.test(URL_)) { console.error('kapi.js: the local stack only'); process.exit(2); }
-const sql = q => execFileSync('npx', ['supabase', 'db', 'query', '--local', q], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+const sql = q => q.split(';').map(x => x.trim()).filter(Boolean).forEach(x => execFileSync('npx', ['supabase', 'db', 'query', '--local', x], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })); // one statement a call
 const b64 = o => Buffer.from(JSON.stringify(o)).toString('base64url');
 const resign = (tok, f) => { const [h, p] = tok.split('.').slice(0, 2).map(x => JSON.parse(Buffer.from(x, 'base64url').toString()));
   h.alg = 'HS256'; delete h.kid; f(p);
