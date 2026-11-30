@@ -50,3 +50,27 @@ vocal-load PUTs, all 200. With the account loaded, K's added code does nothing: 
 **Known flake** (HANDOFF): stopcheck "vocal load … NOT EXPLAINED" on a random tool, when one vocal-load read takes over
 ~4 s. A test-side fix, not made here: wait in the "starts again" step until vlRun's session has finished
 (`vlDaySeq` moves) before the next case, or let a case accept a finish from a session the previous case started.
+
+## Step 2: fix the test (the user's message, verbatim)
+
+> STOPCHECK: agreed, it's the test, not K. Housekeeping: thanks. Overnight, silent, no deploy. AC power, caffeinate, the run lock and time limits on. Delete test accounts after each production run.
+>
+> 1. FIX THE TEST (fix/stopcheck). Add this step to STOPCHECK.md and commit it first.
+> - Reproduce it on purpose: a local proxy option that holds one GET /me/vocal-load?day for 6 s during a case's "starts again" step. Show the current stopcheck fails on it.
+> - Fix: in the "starts again" step, after stopAllActiveSessions, wait until that session has finished (vlDaySeq moves) before the next case starts, with a 20 s cap. Hitting the cap is a failure that names the step. The check itself stays strict: a case still accepts a finish only from its own session.
+> - Show the fixed stopcheck passes the 6 s reproduction, then 10 runs on the local stack with the slow proxy on, then 3 on production K, paced. If K still fails on production with the fixed test, stop and report.
+> - Secret check. Merge fix/stopcheck into master (--no-ff; tests and docs only, nothing to deploy), push. Record the branch tip in HANDOFF, delete the branch.
+>
+> 2. A TIME LIMIT ON THE VOCAL-LOAD START (branch fix/vl-read-limit from master after 1). Spec first: design/reliability/VL_READ_LIMIT.md, committed before any code.
+> The problem: vlStart waits for vlDrain and vlFetchDay before the session exists. Until then frames sit in r.buffer, in memory only, and apiFetch has no time limit. If the read hangs, nothing reaches the outbox; if the tab closes meanwhile, that singing is lost.
+> - If the session isn't ready 10 s after vlStart, build it from what the device has, once (a flag so a late answer can't build it a second time):
+>   - prior: vlDay.load when it's the same day (as the error path does today);
+>   - baseline: the sessions from the last successful day read for this user (cache them where vlFetchDay's answer arrives: loadVocalLoadToday and vlStart), plus progress's saved range, so the load is computed the same way as with the server's answer. No cache: the error path as it is now.
+> - A late answer that arrives while the session is still running only updates r.prior (what's shown), never the baseline.
+> - Don't change loadVocalLoadToday's own behaviour, the outbox or the server.
+> - Checks, local, slow proxy on:
+>   a) the read held forever: the session is ready by 10 s, its checkpoints reach the outbox, and a tab closed at 12 s still delivers the session after reload;
+>   b) the same recorded singing with a normal read and with the 10 s fallback from the cache gives the same session load;
+>   c) a read answering at 12 s: one session, not two; the shown total updates;
+>   d) unchanged against master: stopcheck (fixed), batch3c, the vocal-load checks, warm-up entries, bootcheck, scores4b, live.
+> - Secret check, push fix/vl-read-limit. Don't merge, don't deploy: it ships with the next app release (the speaker guard).
