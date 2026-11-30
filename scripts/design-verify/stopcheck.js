@@ -36,7 +36,23 @@ const ONLY4B = process.argv.includes('--only4b'), ONLYCHOIR = process.argv.inclu
 const CW = require('./choir5'), T6 = require('./tools6'), G8 = require('./games8');
 const ONLY8 = process.argv.includes('--only8');
 const TRACE = process.argv.includes('--trace'), SLOW_INPUT = Number(arg('--slow-input')) || 0, SLOW_STATE = Number(arg('--slow-state')) || 0;
+// STOPCHECK (design/reliability/STOPCHECK.md): every request the page makes to the backend, with its start and end on
+// the page's clock (performance.now), so a failed case prints the requests around it (which one was slow, and whether
+// the page sent anything else meanwhile); a count by kind at the end.
+const NET = [];
+let netOff = 0;
+const netKind = u => { const x = new URL(u); return x.pathname.replace(/[0-9a-f]{8}-[0-9a-f-]{27}/g, ':id') + (x.searchParams.has('day') ? '?day' : ''); };
+function netWatch(ctx) { // on the context: from the page's first request (the account load included)
+  const open = new Map();
+  ctx.on('request', r => { if (/supabase\.co|\/functions\/v1\//.test(r.url())) open.set(r, { t0: Date.now(), m: r.method(), k: netKind(r.url()) }); });
+  const done = (r, st) => { const e = open.get(r); if (!e) return; open.delete(r); NET.push({ ...e, t1: Date.now(), st }); };
+  ctx.on('requestfinished', async r => { const res = await r.response().catch(() => null); done(r, res ? res.status() : '?'); });
+  ctx.on('requestfailed', r => done(r, 'failed ' + ((r.failure() || {}).errorText || '')));
+}
+const netAround = (from, to) => NET.filter(e => e.t1 - netOff >= from && e.t0 - netOff <= to).map(e =>
+  `      ${Math.round(e.t0 - netOff)} net   ${e.m} ${e.k} → ${e.st} in ${e.t1 - e.t0} ms`).join('\n');
 const prepare = async ctx => {
+  netWatch(ctx);
   await ctx.addInitScript(VT.INIT);
   // warmupGate() is the first await of every mic opener (initAudio, openRegisterInput, vqCapture): delaying it delays them all
   if (SLOW_INPUT) await ctx.addInitScript(ms => document.addEventListener('DOMContentLoaded', () => {
@@ -103,7 +119,7 @@ async function leaveChecks(page, log, tools = T4.TOOLS) {
         + ` · vlFeed after leaving ${fedAfter} · flags on ${z.flags.join(', ') || 'none'} · vocal load ${left.toFixed(2)} → ${z.load.toFixed(2)}, settled (allowed) ${settled}${settleOk ? '' : ' NOT EXPLAINED'}`
         + ` · back: starting state ${idle}, starts again ${again}${tool.key === 'onetake' ? ` · take saved ${z.onetake.saved}, today used ${z.onetake.last}` : ''}`
         + (tool.leaveOk ? ` · ${kept.detail}` : ''));
-      if (TRACE || !pass) log(VT.format(tr));
+      if (TRACE || !pass) { log(VT.format(tr)); const t0 = tr.length ? tr[0].t : 0; log(netAround(t0 - 20000, tr.length ? tr[tr.length - 1].t : 1e12)); }
     }
     await T.restoreRange(page);
   }
@@ -145,7 +161,7 @@ async function riftBack(page, log) {
   const state = await ctx.storageState(); await ctx.close(); await b0.close();
   S.ensureStimuli(); const b = await S.launchMic(S.STIM.steady); let bad = 0;
   try {
-    const { page } = await C.openPage(b, { dir, theme: 'light', storageState: state, prepare });
+    const { page } = await C.openPage(b, { dir, theme: 'light', storageState: state, prepare }); netOff = await page.evaluate(() => Date.now() - performance.now());
     await C.clearOverlays(page); await S.warmMic(page);
     for (const [key, btn, label, flag] of ONLY4B || ONLYCHOIR || ONLY6 || ONLY8 ? [] : [['eve', 'eveStartBtn', 'eveStartLabel', 'eveActive'], ['five', 'fiveStartBtn', 'fiveStartLabel', 'fiveActive']]) {
       for (const at of [800, 2600]) {
@@ -168,6 +184,11 @@ async function riftBack(page, log) {
     if (!ONLY4B && !ONLY6 && !ONLY8) bad += await leaveChecks(page, console.log, CW.TOOLS);
     if (!ONLY4B && !ONLYCHOIR && !ONLY8) bad += await leaveChecks(page, console.log, T6.TOOLS);
     if (!ONLY4B && !ONLYCHOIR && !ONLY6) { bad += await leaveChecks(page, console.log, G8.GAMES); bad += await riftBack(page, console.log); }
-  } finally { await b.close(); await C.cleanup(); }
+  } finally {
+    const by = {}, sts = {}; for (const e of NET) { const k = `${e.m} ${e.k}`; (by[k] = by[k] || []).push(e.t1 - e.t0); (sts[k] = sts[k] || {})[e.st] = (sts[k][e.st] || 0) + 1; }
+    console.log('requests (count, median ms, max ms, statuses):');
+    for (const [k, v] of Object.entries(by).sort()) { v.sort((a, b) => a - b); console.log(`  ${k}: ${v.length}, ${v[v.length >> 1]}, ${v[v.length - 1]}, ${JSON.stringify(sts[k])}`); }
+    await b.close(); await C.cleanup();
+  }
   console.log(bad ? `${bad} failed` : 'all passed'); process.exit(bad ? 1 : 0);
 })();
