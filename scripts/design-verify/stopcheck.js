@@ -35,6 +35,12 @@ const arg = n => { const i = process.argv.indexOf(n); return i > 0 ? process.arg
 const ONLY4B = process.argv.includes('--only4b'), ONLYCHOIR = process.argv.includes('--onlychoir'), ONLY6 = process.argv.includes('--only6'), ONLY = arg('--tools') ? arg('--tools').split(',') : null;
 const CW = require('./choir5'), T6 = require('./tools6'), G8 = require('./games8');
 const ONLY8 = process.argv.includes('--only8');
+// --hold-read <ms> (local stack only, STOPCHECK): in the "starts again" step of case --hold-case <n> (default 1, counted
+// across the run), the slow proxy holds that session's GET /me/vocal-load?day=… <ms> longer (localBackend.hold), a slow
+// server read on purpose. Its timing is printed with that case.
+const HOLD_READ = Number(arg('--hold-read')) || 0, HOLD_CASE = Number(arg('--hold-case')) || 1;
+if (HOLD_READ && typeof global.__voxHold !== 'function') { console.error('--hold-read needs the local stack (VOX_BACKEND=local, localBackend.js) with the slow proxy'); process.exit(2); }
+let caseNo = 0;
 const TRACE = process.argv.includes('--trace'), SLOW_INPUT = Number(arg('--slow-input')) || 0, SLOW_STATE = Number(arg('--slow-state')) || 0;
 // STOPCHECK (design/reliability/STOPCHECK.md): every request the page makes to the backend, with its start and end on
 // the page's clock (performance.now), so a failed case prints the requests around it (which one was slow, and whether
@@ -107,6 +113,8 @@ async function leaveChecks(page, log, tools = T4.TOOLS) {
       if (tool.flags) await tool.open(page); else await C.showPanel(page, tool.panel);
       await C.clearOverlays(page); await C.sleep(400);
       const idle = await page.evaluate(`(${tool.idleOk})()`);
+      const held = HOLD_READ && ++caseNo === HOLD_CASE ? global.__voxHold(/\/me\/vocal-load\?day=/, HOLD_READ) : null;
+      if (held) held.then(h => log(`      [hold] case ${HOLD_CASE} (${tool.name} at ${at} ms), "starts again": GET ${h.path.split('?')[0]}?day held ${HOLD_READ} ms, sent ${h.sentAt - h.armedAt} ms after arming, answered ${h.answeredAt ? h.answeredAt - h.sentAt + ' ms after it was sent' : 'never'}`));
       await tool.act(page);
       const again = await page.waitForFunction(`(${tool.busy})()`, null, { timeout: 6000 }).then(() => true, () => false);
       await page.evaluate(() => stopAllActiveSessions()); await C.sleep(tool.key === 'mirror' ? 4500 : 3500);

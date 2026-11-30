@@ -15,6 +15,10 @@
 //      the work at once; only the delivery waits), and about one answer in four, when another request is out, waits
 //      for the next answer and is delivered right after it (two answers swapped). On by default; VOX_SLOW=0 turns it
 //      off. VOX_SLOW_SEED=<n> repeats a run's draws (each run prints its seed). CORS preflights (OPTIONS) go straight.
+//      STOPCHECK (design/reliability/STOPCHECK.md): hold(re, ms, method = 'GET') arms a one-shot hold: the next request
+//      whose method and path match is answered ms later than it would be (Infinity: never, until the page gives up);
+//      it returns a promise of that request's {path, armedAt, sentAt, answeredAt} once it has been held (or dropped).
+//      Also global.__voxHold, for a script that only has localBackend through NODE_OPTIONS.
 // Nothing here can reach production: requests for it are rewritten or aborted.
 'use strict';
 if (process.env.VOX_BACKEND === 'local' && !global.__voxLocalBackend) {
@@ -48,6 +52,7 @@ if (process.env.VOX_BACKEND === 'local' && !global.__voxLocalBackend) {
     const target = new URL(STACK);
     let out = 0, waiting = 0, held = null; // requests the stack hasn't answered yet; answers in their delay; the answer waiting to be swapped behind the next
     const server = http.createServer((req, res) => {
+      const hold = takeHold(req);
       const chunks = [];
       req.on('data', c => chunks.push(c));
       req.on('end', () => {
@@ -57,7 +62,11 @@ if (process.env.VOX_BACKEND === 'local' && !global.__voxLocalBackend) {
           up.on('data', c => body.push(c));
           up.on('end', () => {
             out--;
-            const deliver = () => { if (res.writableEnded) return; res.writeHead(up.statusCode, up.headers); res.end(Buffer.concat(body)); };
+            const deliver0 = () => { if (res.writableEnded || res.destroyed) return; res.writeHead(up.statusCode, up.headers); res.end(Buffer.concat(body)); };
+            const deliver = !hold ? deliver0 : () => {
+              if (hold.ms === Infinity) { res.on('close', () => hold.done({ answeredAt: null })); return; } // never answered
+              setTimeout(() => { deliver0(); hold.done({ answeredAt: Date.now() }); }, hold.ms);
+            };
             if (req.method === 'OPTIONS') return deliver();
             waiting++;
             setTimeout(() => {
@@ -75,10 +84,22 @@ if (process.env.VOX_BACKEND === 'local' && !global.__voxLocalBackend) {
     server.on('error', reject);
     server.listen(0, '127.0.0.1', () => { server.unref(); LOCAL = `http://127.0.0.1:${server.address().port}`; resolve(LOCAL); });
   }));
+  // the one-shot hold (STOPCHECK): armed by hold(), taken by the first request that matches
+  const holds = [];
+  const takeHold = req => {
+    const i = holds.findIndex(h => h.method === req.method && h.re.test(req.url)); if (i < 0) return null;
+    const h = holds.splice(i, 1)[0]; h.info.path = req.url; h.info.sentAt = Date.now();
+    return { ms: h.ms, done: x => h.resolve({ ...h.info, ...x }) };
+  };
+  const hold = (re, ms, method = 'GET') => {
+    if (!SLOW) throw new Error('localBackend.hold: needs the slow proxy (VOX_SLOW unset)');
+    return new Promise(resolve => holds.push({ re, ms, method, resolve, info: { armedAt: Date.now() } }));
+  };
+  global.__voxHold = hold;
   const ready = () => SLOW ? startProxy() : Promise.resolve(LOCAL);
   const swap = v => typeof v === 'string' ? v.split(PROD_KEY).join(KEY) : v;
   const swapHeaders = h => { const o = {}; for (const [k, v] of Object.entries(h || {})) o[k] = swap(v); return o; };
-  module.exports = { get LOCAL() { return LOCAL; }, STACK, KEY, PROD, ready };
+  module.exports = { get LOCAL() { return LOCAL; }, STACK, KEY, PROD, ready, hold };
 
   // 2. the browser. Three layers, so a script's own route handlers can't send a request to production either:
   //   a. the context's own route (registered first, so it is the last handler): production → the local stack
