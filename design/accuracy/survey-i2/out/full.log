@@ -1,0 +1,160 @@
+== Survey I: octave decisions · build working copy · 18 VocalSet takes · 3 rule setting(s)
+   rule 1: first peak ≥ 0.8 × the highest (no continuity)
+   rule 2: first peak ≥ 0.85 × the highest (no continuity)
+   rule 3: first peak ≥ 0.9 × the highest (no continuity)
+
+-- clean VocalSet (no noise): frames the rule changes
+   rule 1: 468 of 11930 frames (208 to another octave) · fixes the clean reading's own slip 11, breaks a right reading 443, unclear 14
+   rule 2: 246 of 11930 frames (125 to another octave) · fixes the clean reading's own slip 9, breaks a right reading 228, unclear 9
+   rule 3: 146 of 11930 frames (78 to another octave) · fixes the clean reading's own slip 9, breaks a right reading 130, unclear 7
+   rule 1 by take: breathy-3002.wav breaks 4 · straight-625.wav breaks 15 · vibrato-1154.wav breaks 70 · vibrato-2417.wav breaks 127 · vibrato-2417.wav unclear 3 · vibrato-2961.wav breaks 100 · vibrato-2961.wav unclear 7 · vibrato-3131.wav breaks 86 · vibrato-3131.wav fixes 11 · vibrato-3131.wav unclear 4 · vibrato-628.wav breaks 41
+   rule 2 by take: vibrato-1154.wav breaks 17 · vibrato-2417.wav breaks 72 · vibrato-2417.wav unclear 2 · vibrato-2961.wav breaks 56 · vibrato-2961.wav unclear 3 · vibrato-3131.wav breaks 70 · vibrato-3131.wav fixes 9 · vibrato-3131.wav unclear 4 · vibrato-628.wav breaks 13
+   rule 3 by take: vibrato-2417.wav breaks 41 · vibrato-2417.wav unclear 2 · vibrato-2961.wav breaks 32 · vibrato-2961.wav unclear 3 · vibrato-3131.wav breaks 56 · vibrato-3131.wav fixes 9 · vibrato-3131.wav unclear 2 · vibrato-628.wav breaks 1
+
+-- 20 dB white: 11930 voiced frames
+   app      wrong octave     2 ( 0.02%) · up 2 down 0 · in runs of 1–4 2, 5–15 0, 16+ 0 · 2 runs, longest 1 · after a steady pitch 0, not 2 (note start 2, after a dropout 0, after another wrong reading 0)
+   rule 1   wrong octave   211 ( 1.77%) · up 211 down 0 · in runs of 1–4 102, 5–15 92, 16+ 17 · 67 runs, longest 17 · after a steady pitch 69, not 142 (note start 97, after a dropout 0, after another wrong reading 45)
+   rule 2   wrong octave   125 ( 1.05%) · up 125 down 0 · in runs of 1–4 56, 5–15 69, 16+ 0 · 42 runs, longest 11 · after a steady pitch 41, not 84 (note start 59, after a dropout 0, after another wrong reading 25)
+   rule 3   wrong octave    77 ( 0.65%) · up 77 down 0 · in runs of 1–4 44, 5–15 33, 16+ 0 · 26 runs, longest 10 · after a steady pitch 28, not 49 (note start 42, after a dropout 0, after another wrong reading 7)
+
+-- 20 dB babble: 11930 voiced frames
+   app      wrong octave   208 ( 1.74%) · up 2 down 206 · in runs of 1–4 140, 5–15 68, 16+ 0 · 91 runs, longest 13 · after a steady pitch 51, not 157 (note start 97, after a dropout 0, after another wrong reading 60)
+   rule 1   wrong octave   230 ( 1.93%) · up 210 down 20 · in runs of 1–4 115, 5–15 98, 16+ 17 · 77 runs, longest 17 · after a steady pitch 69, not 161 (note start 116, after a dropout 0, after another wrong reading 45)
+   rule 2   wrong octave   159 ( 1.33%) · up 128 down 31 · in runs of 1–4 79, 5–15 80, 16+ 0 · 62 runs, longest 11 · after a steady pitch 40, not 119 (note start 87, after a dropout 0, after another wrong reading 32)
+   rule 3   wrong octave   124 ( 1.04%) · up 76 down 48 · in runs of 1–4 78, 5–15 46, 16+ 0 · 50 runs, longest 10 · after a steady pitch 30, not 94 (note start 80, after a dropout 0, after another wrong reading 14)
+
+-- 20 dB talker: 11930 voiced frames
+   app      wrong octave   292 ( 2.45%) · up 3 down 289 · in runs of 1–4 56, 5–15 103, 16+ 133 · 52 runs, longest 24 · after a steady pitch 114, not 178 (note start 152, after a dropout 15, after another wrong reading 11)
+   rule 1   wrong octave   277 ( 2.32%) · up 211 down 66 · in runs of 1–4 121, 5–15 113, 16+ 43 · 82 runs, longest 24 · after a steady pitch 111, not 166 (note start 112, after a dropout 12, after another wrong reading 42)
+   rule 2   wrong octave   219 ( 1.84%) · up 130 down 89 · in runs of 1–4 81, 5–15 114, 16+ 24 · 62 runs, longest 24 · after a steady pitch 91, not 128 (note start 88, after a dropout 12, after another wrong reading 28)
+   rule 3   wrong octave   205 ( 1.72%) · up 81 down 124 · in runs of 1–4 69, 5–15 112, 16+ 24 · 52 runs, longest 24 · after a steady pitch 87, not 118 (note start 96, after a dropout 13, after another wrong reading 9)
+
+-- 20 dB tv: 11930 voiced frames
+   app      wrong octave   288 ( 2.41%) · up 2 down 286 · in runs of 1–4 69, 5–15 176, 16+ 43 · 66 runs, longest 26 · after a steady pitch 95, not 193 (note start 132, after a dropout 16, after another wrong reading 45)
+   rule 1   wrong octave   263 ( 2.20%) · up 212 down 51 · in runs of 1–4 125, 5–15 98, 16+ 40 · 82 runs, longest 21 · after a steady pitch 110, not 153 (note start 101, after a dropout 9, after another wrong reading 43)
+   rule 2   wrong octave   197 ( 1.65%) · up 126 down 71 · in runs of 1–4 96, 5–15 79, 16+ 22 · 67 runs, longest 22 · after a steady pitch 64, not 133 (note start 79, after a dropout 9, after another wrong reading 45)
+   rule 3   wrong octave   194 ( 1.63%) · up 76 down 118 · in runs of 1–4 85, 5–15 84, 16+ 25 · 59 runs, longest 25 · after a steady pitch 75, not 119 (note start 90, after a dropout 10, after another wrong reading 19)
+
+-- 10 dB white: 11930 voiced frames
+   app      wrong octave    18 ( 0.15%) · up 4 down 14 · in runs of 1–4 18, 5–15 0, 16+ 0 · 15 runs, longest 2 · after a steady pitch 1, not 17 (note start 7, after a dropout 10, after another wrong reading 0)
+   rule 1   wrong octave   224 ( 1.88%) · up 212 down 12 · in runs of 1–4 115, 5–15 92, 16+ 17 · 76 runs, longest 17 · after a steady pitch 70, not 154 (note start 101, after a dropout 8, after another wrong reading 45)
+   rule 2   wrong octave   138 ( 1.16%) · up 126 down 12 · in runs of 1–4 68, 5–15 70, 16+ 0 · 51 runs, longest 11 · after a steady pitch 53, not 85 (note start 63, after a dropout 8, after another wrong reading 14)
+   rule 3   wrong octave    92 ( 0.77%) · up 80 down 12 · in runs of 1–4 59, 5–15 33, 16+ 0 · 36 runs, longest 10 · after a steady pitch 29, not 63 (note start 48, after a dropout 8, after another wrong reading 7)
+
+-- 10 dB babble: 11930 voiced frames
+   app      wrong octave  1845 (15.47%) · up 23 down 1822 · in runs of 1–4 768, 5–15 597, 16+ 480 · 490 runs, longest 76 · after a steady pitch 175, not 1670 (note start 658, after a dropout 335, after another wrong reading 677)
+   rule 1   wrong octave  1022 ( 8.57%) · up 237 down 785 · in runs of 1–4 630, 5–15 282, 16+ 110 · 368 runs, longest 49 · after a steady pitch 164, not 858 (note start 316, after a dropout 236, after another wrong reading 306)
+   rule 2   wrong octave  1015 ( 8.51%) · up 161 down 854 · in runs of 1–4 625, 5–15 291, 16+ 99 · 368 runs, longest 75 · after a steady pitch 131, not 884 (note start 326, after a dropout 238, after another wrong reading 320)
+   rule 3   wrong octave  1112 ( 9.32%) · up 101 down 1011 · in runs of 1–4 620, 5–15 357, 16+ 135 · 379 runs, longest 76 · after a steady pitch 147, not 965 (note start 329, after a dropout 279, after another wrong reading 357)
+
+-- 10 dB talker: 11930 voiced frames
+   app      wrong octave  1084 ( 9.09%) · up 6 down 1078 · in runs of 1–4 208, 5–15 420, 16+ 456 · 182 runs, longest 70 · after a steady pitch 492, not 592 (note start 316, after a dropout 165, after another wrong reading 111)
+   rule 1   wrong octave   971 ( 8.14%) · up 208 down 763 · in runs of 1–4 255, 5–15 346, 16+ 370 · 202 runs, longest 57 · after a steady pitch 328, not 643 (note start 402, after a dropout 140, after another wrong reading 101)
+   rule 2   wrong octave   939 ( 7.87%) · up 124 down 815 · in runs of 1–4 233, 5–15 321, 16+ 385 · 185 runs, longest 68 · after a steady pitch 371, not 568 (note start 343, after a dropout 144, after another wrong reading 81)
+   rule 3   wrong octave   942 ( 7.90%) · up 76 down 866 · in runs of 1–4 240, 5–15 292, 16+ 410 · 189 runs, longest 68 · after a steady pitch 386, not 556 (note start 332, after a dropout 145, after another wrong reading 79)
+
+-- 10 dB tv: 11930 voiced frames
+   app      wrong octave  1332 (11.17%) · up 3 down 1329 · in runs of 1–4 329, 5–15 426, 16+ 577 · 259 runs, longest 69 · after a steady pitch 383, not 949 (note start 486, after a dropout 319, after another wrong reading 144)
+   rule 1   wrong octave   974 ( 8.16%) · up 211 down 763 · in runs of 1–4 280, 5–15 369, 16+ 325 · 221 runs, longest 48 · after a steady pitch 233, not 741 (note start 383, after a dropout 224, after another wrong reading 134)
+   rule 2   wrong octave   964 ( 8.08%) · up 134 down 830 · in runs of 1–4 274, 5–15 316, 16+ 374 · 211 runs, longest 48 · after a steady pitch 244, not 720 (note start 347, after a dropout 244, after another wrong reading 129)
+   rule 3   wrong octave   971 ( 8.14%) · up 70 down 901 · in runs of 1–4 237, 5–15 318, 16+ 416 · 192 runs, longest 65 · after a steady pitch 248, not 723 (note start 379, after a dropout 257, after another wrong reading 87)
+
+-- leaps (ms until on the new note and staying 5 frames)
+   57→69 clean         app 0 ms · rule 1 0 · rule 2 0 · rule 3 0
+   57→69 20 dB white   app 0 ms · rule 1 0 · rule 2 0 · rule 3 0
+   57→69 20 dB babble  app 0 ms · rule 1 0 · rule 2 0 · rule 3 0
+   57→69 20 dB talker  app 0 ms · rule 1 0 · rule 2 0 · rule 3 0
+   57→69 20 dB tv      app 0 ms · rule 1 0 · rule 2 0 · rule 3 0
+   57→69 10 dB white   app 0 ms · rule 1 0 · rule 2 0 · rule 3 0
+   57→69 10 dB babble  app 17 ms · rule 1 0 · rule 2 0 · rule 3 0
+   57→69 10 dB talker  app 0 ms · rule 1 0 · rule 2 0 · rule 3 0
+   57→69 10 dB tv      app 0 ms · rule 1 0 · rule 2 0 · rule 3 0
+   69→57 clean         app 0 ms · rule 1 0 · rule 2 0 · rule 3 0
+   69→57 20 dB white   app 0 ms · rule 1 0 · rule 2 0 · rule 3 0
+   69→57 20 dB babble  app 0 ms · rule 1 0 · rule 2 0 · rule 3 0
+   69→57 20 dB talker  app 0 ms · rule 1 0 · rule 2 0 · rule 3 0
+   69→57 20 dB tv      app 0 ms · rule 1 0 · rule 2 0 · rule 3 0
+   69→57 10 dB white   app 0 ms · rule 1 0 · rule 2 0 · rule 3 0
+   69→57 10 dB babble  app 0 ms · rule 1 0 · rule 2 0 · rule 3 0
+   69→57 10 dB talker  app 0 ms · rule 1 0 · rule 2 0 · rule 3 0
+   69→57 10 dB tv      app 0 ms · rule 1 0 · rule 2 0 · rule 3 0
+   69→62 clean         app 0 ms · rule 1 0 · rule 2 0 · rule 3 0
+   69→62 20 dB white   app 0 ms · rule 1 0 · rule 2 0 · rule 3 0
+   69→62 20 dB babble  app 0 ms · rule 1 0 · rule 2 0 · rule 3 0
+   69→62 20 dB talker  app 0 ms · rule 1 0 · rule 2 0 · rule 3 0
+   69→62 20 dB tv      app 0 ms · rule 1 0 · rule 2 0 · rule 3 0
+   69→62 10 dB white   app 0 ms · rule 1 0 · rule 2 0 · rule 3 0
+   69→62 10 dB babble  app 0 ms · rule 1 0 · rule 2 0 · rule 3 0
+   69→62 10 dB talker  app 0 ms · rule 1 0 · rule 2 0 · rule 3 0
+   69→62 10 dB tv      app 0 ms · rule 1 0 · rule 2 0 · rule 3 0
+   62→69 clean         app 0 ms · rule 1 0 · rule 2 0 · rule 3 0
+   62→69 20 dB white   app 0 ms · rule 1 0 · rule 2 0 · rule 3 0
+   62→69 20 dB babble  app 0 ms · rule 1 0 · rule 2 0 · rule 3 0
+   62→69 20 dB talker  app 0 ms · rule 1 0 · rule 2 0 · rule 3 0
+   62→69 20 dB tv      app 0 ms · rule 1 0 · rule 2 0 · rule 3 0
+   62→69 10 dB white   app 0 ms · rule 1 0 · rule 2 0 · rule 3 0
+   62→69 10 dB babble  app 400 ms · rule 1 0 · rule 2 0 · rule 3 0
+   62→69 10 dB talker  app 0 ms · rule 1 0 · rule 2 0 · rule 3 0
+   62→69 10 dB tv      app 0 ms · rule 1 0 · rule 2 0 · rule 3 0
+   50→62 clean         app 0 ms · rule 1 0 · rule 2 0 · rule 3 0
+   50→62 20 dB white   app 0 ms · rule 1 0 · rule 2 0 · rule 3 0
+   50→62 20 dB babble  app 0 ms · rule 1 0 · rule 2 0 · rule 3 0
+   50→62 20 dB talker  app 0 ms · rule 1 0 · rule 2 0 · rule 3 0
+   50→62 20 dB tv      app 0 ms · rule 1 0 · rule 2 0 · rule 3 0
+   50→62 10 dB white   app 0 ms · rule 1 0 · rule 2 0 · rule 3 0
+   50→62 10 dB babble  app 0 ms · rule 1 0 · rule 2 0 · rule 3 0
+   50→62 10 dB talker  app 0 ms · rule 1 0 · rule 2 0 · rule 3 0
+   50→62 10 dB tv      app 0 ms · rule 1 0 · rule 2 0 · rule 3 0
+   74→62 clean         app 0 ms · rule 1 0 · rule 2 0 · rule 3 0
+   74→62 20 dB white   app 0 ms · rule 1 0 · rule 2 0 · rule 3 0
+   74→62 20 dB babble  app 0 ms · rule 1 0 · rule 2 0 · rule 3 0
+   74→62 20 dB talker  app 0 ms · rule 1 0 · rule 2 0 · rule 3 0
+   74→62 20 dB tv      app 0 ms · rule 1 0 · rule 2 0 · rule 3 0
+   74→62 10 dB white   app 0 ms · rule 1 0 · rule 2 0 · rule 3 0
+   74→62 10 dB babble  app 0 ms · rule 1 0 · rule 2 0 · rule 3 0
+   74→62 10 dB talker  app 0 ms · rule 1 0 · rule 2 0 · rule 3 0
+   74→62 10 dB tv      app 0 ms · rule 1 0 · rule 2 0 · rule 3 0
+
+-- the tools' windows losing ≥25 % / ≥50 % of their voiced frames to octave errors (app → rule 1)
+   20 dB white  Pitch Match, Interval, custom notes, Harmony Memory, Eve, Bo 0/0 → 8/0 of 279
+   20 dB white  the five-note loop (1.5 s)                                   0/0 → 10/0 of 298
+   20 dB white  Scales, the Rift quick (0.65 s)                              0/0 → 20/4 of 643
+   20 dB white  the Rift pitch (1.4 s)                                       0/0 → 8/0 of 319
+   20 dB white  Karaoke, Performance Director, Emotional Singing, Harmony Ar 0/0 → 2/0 of 154
+   20 dB babble Pitch Match, Interval, custom notes, Harmony Memory, Eve, Bo 9/2 → 8/0 of 279
+   20 dB babble the five-note loop (1.5 s)                                   9/3 → 9/0 of 298
+   20 dB babble Scales, the Rift quick (0.65 s)                              17/5 → 21/4 of 643
+   20 dB babble the Rift pitch (1.4 s)                                       10/2 → 8/0 of 319
+   20 dB babble Karaoke, Performance Director, Emotional Singing, Harmony Ar 4/1 → 2/0 of 154
+   20 dB talker Pitch Match, Interval, custom notes, Harmony Memory, Eve, Bo 8/1 → 9/0 of 279
+   20 dB talker the five-note loop (1.5 s)                                   11/0 → 11/1 of 298
+   20 dB talker Scales, the Rift quick (0.65 s)                              25/11 → 26/6 of 643
+   20 dB talker the Rift pitch (1.4 s)                                       12/1 → 11/0 of 319
+   20 dB talker Karaoke, Performance Director, Emotional Singing, Harmony Ar 3/0 → 2/0 of 154
+   20 dB tv     Pitch Match, Interval, custom notes, Harmony Memory, Eve, Bo 8/1 → 9/0 of 279
+   20 dB tv     the five-note loop (1.5 s)                                   10/0 → 12/1 of 298
+   20 dB tv     Scales, the Rift quick (0.65 s)                              25/8 → 22/6 of 643
+   20 dB tv     the Rift pitch (1.4 s)                                       11/0 → 11/0 of 319
+   20 dB tv     Karaoke, Performance Director, Emotional Singing, Harmony Ar 4/0 → 2/0 of 154
+   10 dB white  Pitch Match, Interval, custom notes, Harmony Memory, Eve, Bo 0/0 → 8/0 of 279
+   10 dB white  the five-note loop (1.5 s)                                   0/0 → 10/0 of 298
+   10 dB white  Scales, the Rift quick (0.65 s)                              0/0 → 20/5 of 643
+   10 dB white  the Rift pitch (1.4 s)                                       0/0 → 8/0 of 319
+   10 dB white  Karaoke, Performance Director, Emotional Singing, Harmony Ar 0/0 → 2/0 of 154
+   10 dB babble Pitch Match, Interval, custom notes, Harmony Memory, Eve, Bo 73/25 → 32/5 of 279
+   10 dB babble the five-note loop (1.5 s)                                   74/26 → 30/5 of 298
+   10 dB babble Scales, the Rift quick (0.65 s)                              155/69 → 82/20 of 643
+   10 dB babble the Rift pitch (1.4 s)                                       79/25 → 32/8 of 319
+   10 dB babble Karaoke, Performance Director, Emotional Singing, Harmony Ar 36/10 → 13/3 of 154
+   10 dB talker Pitch Match, Interval, custom notes, Harmony Memory, Eve, Bo 38/7 → 32/6 of 279
+   10 dB talker the five-note loop (1.5 s)                                   45/9 → 41/7 of 298
+   10 dB talker Scales, the Rift quick (0.65 s)                              91/35 → 80/30 of 643
+   10 dB talker the Rift pitch (1.4 s)                                       50/9 → 42/8 of 319
+   10 dB talker Karaoke, Performance Director, Emotional Singing, Harmony Ar 19/2 → 14/1 of 154
+   10 dB tv     Pitch Match, Interval, custom notes, Harmony Memory, Eve, Bo 45/17 → 28/6 of 279
+   10 dB tv     the five-note loop (1.5 s)                                   53/17 → 35/10 of 298
+   10 dB tv     Scales, the Rift quick (0.65 s)                              107/47 → 79/27 of 643
+   10 dB tv     the Rift pitch (1.4 s)                                       57/20 → 35/10 of 319
+   10 dB tv     Karaoke, Performance Director, Emotional Singing, Harmony Ar 26/7 → 16/2 of 154
+
+done

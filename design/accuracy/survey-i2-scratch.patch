@@ -1,0 +1,25 @@
+diff --git a/deploy/index.html b/deploy/index.html
+index 8757972..ea86a15 100644
+--- a/deploy/index.html
++++ b/deploy/index.html
+@@ -6120,8 +6120,18 @@ function autoCorrelate(buf, sampleRate){
+   for(let i=d;i<newSize;i++){
+     if(c[i]>maxval){ maxval=c[i]; maxpos=i; }
+   }
+-  let T0 = maxpos;
+-  if(T0<=0) return -1;
++  if(maxpos<=0) return -1;
++  // SCRATCH (Survey I2, local only, never pushed): the first ACF peak at least OCT_FIRST_K × the highest, from the first
++  // descent on; if it fails the app's checks, the highest as before (Survey I's makeFirst)
++  let pick = maxpos; const lim = OCT_FIRST_K * c[maxpos];
++  for(let i=Math.max(d,1); i<maxpos; i++) if(c[i]>=lim && c[i]>=c[i-1] && c[i]>=c[i+1]){ pick = i; break; }
++  const f = acAccept(buf, c, pick, sampleRate);
++  return f>0 || pick===maxpos ? f : acAccept(buf, c, maxpos, sampleRate);
++}
++const OCT_FIRST_K = 0.85; // SCRATCH: set per run by checksI2.sh
++function acAccept(buf, c, p, sampleRate){
++  const SIZE = buf.length;
++  let T0 = p;
+   const x1=c[T0-1]||c[T0], x2=c[T0], x3=c[T0+1]||c[T0];
+   const a = (x1+x3-2*x2)/2;
+   const b = (x3-x1)/2;
