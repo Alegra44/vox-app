@@ -80,16 +80,17 @@ const COUNTERS = () => {
 // 20 s; past that, the step fails and says so. A case still accepts a finish only from its own session.
 const RESTART_CAP_MS = 20000;
 const restartMark = page => VT.mark(page, 'restart');
-async function restartSettled(page, step) {
+async function restartSettled(page, step, tStop) { // tStop: Date.now() at stopAllActiveSessions; the cap counts from there
   const pending = () => { // the sessions opened since the last 'restart' mark that haven't finished, and whether one is still running
     const b = window.__vlTrace || []; let i = b.length - 1; while (i >= 0 && !(b[i].op === 'mark' && b[i].label === 'restart')) i--;
     const after = b.slice(i + 1), done = new Set(after.filter(e => e.op === 'finish').map(e => e.run));
     return { open: after.filter(e => e.op === 'start' && e.run != null && !done.has(e.run)).map(e => e.run), running: vlRun !== null, seq: vlDaySeq };
   };
   const t0 = Date.now(), p0 = await page.evaluate(pending);
-  const ok = await page.waitForFunction(`(${pending})().open.length === 0 && !(${pending})().running`, null, { timeout: RESTART_CAP_MS, polling: 100 }).then(() => true, () => false);
-  const p1 = await page.evaluate(pending), ms = Date.now() - t0;
-  return ok ? { ok, detail: p0.open.length ? `restart's session #${p0.open.join(', #')} finished, waited ${ms} ms more (vlDaySeq ${p0.seq} → ${p1.seq})` : 'restart: nothing left to finish' }
+  const left = Math.max(1, RESTART_CAP_MS - (t0 - tStop));
+  const ok = await page.waitForFunction(`(${pending})().open.length === 0 && !(${pending})().running`, null, { timeout: left, polling: 100 }).then(() => true, () => false);
+  const p1 = await page.evaluate(pending), ms = Date.now() - t0, since = Date.now() - tStop;
+  return ok ? { ok, detail: p0.open.length ? `restart's session #${p0.open.join(', #')} finished ${since} ms after stopAllActiveSessions (waited ${ms} ms more; vlDaySeq ${p0.seq} → ${p1.seq})` : 'restart: nothing left to finish' }
     : { ok, detail: `FAILED: ${step}: the session it opened (#${p1.open.join(', #') || '?'}${p1.running ? ', still running' : ''}) didn't finish within ${RESTART_CAP_MS / 1000} s of stopAllActiveSessions` };
 }
 async function leaveChecks(page, log, tools = T4.TOOLS) {
@@ -137,10 +138,10 @@ async function leaveChecks(page, log, tools = T4.TOOLS) {
       await restartMark(page);
       await tool.act(page);
       const again = await page.waitForFunction(`(${tool.busy})()`, null, { timeout: 6000 }).then(() => true, () => false);
-      await page.evaluate(() => stopAllActiveSessions()); await C.sleep(tool.key === 'mirror' ? 4500 : 3500);
+      await page.evaluate(() => stopAllActiveSessions()); const tStop = Date.now(); await C.sleep(tool.key === 'mirror' ? 4500 : 3500);
       if (tool.key === 'yctake') await page.waitForFunction(() => !yourChoir.recording, null, { timeout: 15000 }).catch(() => {}); // a cancelled take finishes
       if (tool.drain) await page.waitForFunction(`!(${tool.busy})()`, null, { timeout: 20000 }).catch(() => {}); // a take stopAllActiveSessions didn't end runs out
-      const rs = await restartSettled(page, `${tool.name} at ${at} ms, "starts again"`);
+      const rs = await restartSettled(page, `${tool.name} at ${at} ms, "starts again"`, tStop);
       const ot = tool.key === 'onetake' ? !z.onetake.saved && !z.onetake.last : true;
       const pass = z.house === 'up' && !z.marks && loop && idle && again && ot && kept.ok && rs.ok;
       if (!pass) bad++;
@@ -175,8 +176,8 @@ async function riftBack(page, log) {
     const idle = await page.evaluate(`(${rift.idleOk})()`);
     await restartMark(page); await rift.act(page);
     const again = await page.waitForFunction(() => riftActive, null, { timeout: 8000 }).then(() => true, () => false);
-    await page.evaluate(() => stopAllActiveSessions()); await C.sleep(3000);
-    const rs = await restartSettled(page, `The Rift "Back to Vocal World" at ${at} ms, "starts again"`);
+    await page.evaluate(() => stopAllActiveSessions()); const tStop = Date.now(); await C.sleep(3000);
+    const rs = await restartSettled(page, `The Rift "Back to Vocal World" at ${at} ms, "starts again"`, tStop);
     const pass = !z.rift && z.house === 'up' && !z.riftShown && z.hubShown && !calls.autoCorrelate && !calls.vlFeed && !z.vlRun && idle && again && rs.ok;
     if (!pass) bad++;
     log(`${pass ? '✓' : '✗'} The Rift, "Back to Vocal World" at ${at} ms: riftActive ${z.rift} · house ${z.house} · Rift shown ${z.riftShown}, hub shown ${z.hubShown}`
@@ -204,8 +205,8 @@ async function riftBack(page, log) {
           runner: document.getElementById(key + 'RunnerCard').style.display, house: document.body.dataset.house }), { btn, label, key });
         await restartMark(page); await page.evaluate(id => document.getElementById(id).click(), btn); await C.sleep(600);
         const again = await page.evaluate(f => window[f] === true || eval(f), flag);
-        await page.evaluate(() => stopAllActiveSessions()); await C.sleep(3500);
-        const rs = await restartSettled(page, `${key} stopped at ${at} ms, restart`);
+        await page.evaluate(() => stopAllActiveSessions()); const tStop = Date.now(); await C.sleep(3500);
+        const rs = await restartSettled(page, `${key} stopped at ${at} ms, restart`, tStop);
         const pass = ok && !st.disabled && st.runner === 'none' && again && rs.ok;
         if (!pass) bad++;
         console.log(`${pass ? '✓' : '✗'} ${key} stopped at ${at} ms: enabled within 5 s ${ok} · ${JSON.stringify(st)} · restarts ${again} · ${rs.detail}`);
