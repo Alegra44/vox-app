@@ -1,0 +1,20 @@
+[localBackend] slow, shuffled answers: 200–1500 ms, swaps; VOX_SLOW_SEED=775577971 (VOX_SLOW=0: off)
+✓ eve stopped at 800 ms: enabled within 5 s true · {"disabled":false,"label":"Begin the loop","runner":"none","house":"up"} · restarts true
+✓ eve stopped at 2600 ms: enabled within 5 s true · {"disabled":false,"label":"Begin the loop","runner":"none","house":"up"} · restarts true
+✓ five stopped at 800 ms: enabled within 5 s true · {"disabled":false,"label":"Begin","runner":"none","house":"up"} · restarts true
+✓ five stopped at 2600 ms: enabled within 5 s true · {"disabled":false,"label":"Begin","runner":"none","house":"up"} · restarts true
+✓ Your Choir take left at 800 ms: house up, marks 0 · mic loop calls on Home {"autoCorrelate":0,"readRegisterFrame":0,"vlFeed":0} · vlFeed after leaving none · flags on none · vocal load 22.74 → 24.73, settled (allowed) #9 1380 ms after its end 22.74 → 24.73 · back: starting state true, starts again true
+✓ Your Choir take left at 2600 ms: house up, marks 0 · mic loop calls on Home {"autoCorrelate":0,"readRegisterFrame":0,"vlFeed":0} · vlFeed after leaving none · flags on none · vocal load 70.68 → 77.11, settled (allowed) #11 at its end 70.68 → 77.11 · back: starting state true, starts again true
+✓ Studio Mode left at 800 ms: house up, marks 0 · mic loop calls on Home {"autoCorrelate":0,"readRegisterFrame":0,"vlFeed":0} · vlFeed after leaving none · flags on none · vocal load 123.10 → 125.07, settled (allowed) #13 1797 ms after its end 123.1 → 125.07 · back: starting state true, starts again true · skill scores after leaving none · result shown false · takes 0 → 0 · muted [] → [] · solo [] → []
+✓ Studio Mode left at 2600 ms: house up, marks 0 · mic loop calls on Home {"autoCorrelate":0,"readRegisterFrame":0,"vlFeed":0} · vlFeed after leaving none · flags on none · vocal load 125.07 → 131.54, settled (allowed) #15 at its end 125.07 → 131.54 · back: starting state true, starts again true · skill scores after leaving none · result shown false · takes 0 → 0 · muted [] → [] · solo [] → []
+✓ The Rift, "Back to Vocal World" at 800 ms: riftActive false · house up · Rift shown false, hub shown true · mic loop calls after {"autoCorrelate":0,"vlFeed":0} · vlRun false · back: starting state true, starts again true
+✓ The Rift, "Back to Vocal World" at 2600 ms: riftActive false · house up · Rift shown false, hub shown true · mic loop calls after {"autoCorrelate":0,"vlFeed":0} · vlRun false · back: starting state true, starts again true
+requests (count, median ms, max ms, statuses):
+  GET /functions/v1/api/me: 1, 1213, 1213, {"200":1}
+  GET /functions/v1/api/me/progress: 1, 423, 423, {"200":1}
+  GET /functions/v1/api/me/vocal-load?day: 55, 1095, 1669, {"200":55}
+  PATCH /functions/v1/api/me/progress: 9, 961, 1982, {"200":9}
+  PUT /functions/v1/api/me/vocal-load/sessions/:id: 16, 1081, 1474, {"200":16}
+
+[cleanup] deleted 1 test account(s) this run created; 0 left of voxcoach-dvc-1796071906793@example.com
+all passed

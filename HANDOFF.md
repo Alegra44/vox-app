@@ -927,12 +927,15 @@ Spec, results and the user's review: design/warmup/RELEASE_F.md (the survey: des
   merged --no-ff (16759c4), deployed by the user, confirmed with `vercel inspect` and a byte comparison. Production
   checks (review/k-prod, NOTES.md): kcheck's 503 and dropped cases 22/22, 30 sign-ups, common.js signUp, onboard,
   progresssave, roundtrip, outoforder pass; core 21/25 first time, the other four passed on K on a rerun.
-  **To watch: stopcheck** failed on K in 3 of 4 runs (J 0 of 3, alternating in the same run): a vocal-load session's
-  save finishing 6-8 s late is counted after a tool left at 800 ms. K has no code on that path; not settled.
+  stopcheck failed on K in 3 of 4 runs here (J 0 of 3); settled by STOPCHECK (below): the same on K and J.
+- Known flake (STOPCHECK, design/reliability/STOPCHECK.md, 2026-12-01): stopcheck's "vocal load … settled … NOT
+  EXPLAINED" on a random tool. A session from the previous case's "starts again" step finishes 5-11 s late, inside the
+  next case's window, when one GET /me/vocal-load?day read is slow (5.1 s seen; median ~0.65 s). Production K 2/10 vs
+  J 0/10; the same origin K 0/10 vs J 1/10; K and J send identical requests. Rerun it; a test-side fix is in STOPCHECK.md.
   This closes ME404's uncovered case (an episode past 30 s + 7.75 s): now 503, signed in, retried.
-- Queue: Octave slips, part 2: the continuity rule gains only 13–19% at 10 dB (most wrong frames come where there's
-  no steady pitch). Next idea: take the first peak within 85% of the highest (babble 15.5% → 8.5%), but it changes
-  clean frames, so it needs its own survey. Low priority. (Survey I: design/accuracy/SURVEY_I.md on `survey/octave`.)
+- Octave slips: closed (user, 2026-11-30). Survey I's continuity rule gained 13–19% at 10 dB; Survey I2's first peak
+  within k of the highest moves right readings an octave up on clean vibrato (k 0.85: 228 frames). No next step.
+  (design/accuracy/SURVEY_I.md, SURVEY_I2.md.)
 
 ## Waiting on the user (don't start without a go-ahead)
 
