@@ -59,6 +59,16 @@ case $STEP in
       if [[ $STEP = full || $STEP = choir ]]; then
         one choir 900 "${LOCALENV[@]}" bash scripts/choir-verify/choirregress.sh working master
       fi ;;
+  reruns) # step 4's known flakes, once each: the slow proxy's gauge timing (batch2 master, batch3a branch), scores4b,
+          # live, and the choir gate's two moved scripts (p5, p7)
+      (cd "$M_DIR" && one batch2-master 26 env VOX_BACKEND=local NODE_OPTIONS="--require $M_DIR/scripts/localBackend.js" DV_URL= node scripts/vocal-load-verify/batch2.js)
+      one batch3a-branch 34 "${LOCALENV[@]}" node scripts/vocal-load-verify/batch3a.js
+      one scores4b 80 "${LOCALENV[@]}" node scripts/design-verify/scores.js --tools onetake,mirror,rhythm,registerdrills,vibrato,voicequality,emotionmode
+      one live 30 "${LOCALENV[@]}" node scripts/design-verify/live.js --runs 3 --at 4100,5100,7100
+      one choir-p5p7 120 "${LOCALENV[@]}" env ONLY="p5 p7" bash scripts/choir-verify/choirregress.sh working master ;;
+  aa) # master against itself, for the values that moved in step 4 and its reruns (different ones each run)
+      one scores-aa 60 "${LOCALENV[@]}" node scripts/design-verify/scores.js --tools registerdrills,voicequality,mirror --branch-ref master
+      one choir-aa-p7 60 "${LOCALENV[@]}" env ONLY="p7" bash scripts/choir-verify/choirregress.sh master master ;;
   *) echo "unknown step $STEP"; exit 2 ;;
 esac
 echo "$(date -u +%T) all done" >> "$OUT/progress.txt"

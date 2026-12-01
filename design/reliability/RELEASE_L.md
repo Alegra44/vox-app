@@ -93,3 +93,20 @@ its checks scripts/vl-read-limit/.
 
 stopcheck (fixed) 10 times (must be 10/10); batch1, batch3c, the vocal-load checks, warm-up entries, bootcheck, house,
 scores4b, live and the choir scripts, against master's numbers in the same session. Known flakes rerun once.
+
+## Results (2026-12-01/02, local stack, slow proxy on; logs scripts/release-l/logs/, choir: scripts/choir-verify/logs/regress-2026-12-01T*)
+
+- Part 1, ycprobe --cases: branch 7/7 stop cases (decodes / before the recorder / playChoir's await × stop, leave; a
+  double tap), master 0/7. stopcheck's "starts again" step hits **after Record, before the recorder starts** (5/5,
+  2-32 ms after the tap). A normal take records (count-in once, 40 oscillators, vocal load on), saves, plays back.
+- Part 2, vlcheck: branch a, b, c, c2 all pass (17/0); master case a loses the session (no outbox entry, no row).
+- stopcheck (fixed): branch **10/10**; master 0/2 (only Your Choir take's two cases).
+- Pairs, master → branch: batch1 112/0 → 112/0; batch2 149/1 → 150/0 (master's miss again on rerun: the gauge read 3 s
+  in, before the slow proxy's day read); batch3a 169/0 → 168/1, rerun 169/0 (the same timing miss); batch3b 179/0 =;
+  batch3c 40/0 =; verify 118/0 =; outbox 40/0 =; hearme equal (+66.31 / +66.36 over 26.7 s); warmup-entries 52/0 =;
+  bootcheck 9/0 =; persist: the script's own TypeError (line 128) on both; pilot 28/3 on both (same three).
+- house --base master 1051/0. live: 2 values moved (Live Feedback sharp), rerun PASS. scores4b: 1 moved (Register Drills
+  chest), rerun 6 others moved (VQ brightness, Mirror note 2, Register Drills chest in the other direction); A/A
+  (master vs master, registerdrills, voicequality, mirror) clean this time. Neither tool's code differs.
+- Choir gate (choirregress working master, 126 runs, all exit 0): 19/21 pass; p5 1 moved → rerun pass; p7 4 moved →
+  rerun 4 others moved; p7 A/A (master vs master) also moves (timing 11 → 21 ms): p7's values are noise.

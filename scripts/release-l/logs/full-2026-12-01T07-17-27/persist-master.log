@@ -1,0 +1,25 @@
+0005_vocal_load.sql applied to a local PGlite database (PostgreSQL 18.3 (PGlite 0.5.8))
+
+== Day 1, 2026-09-21 (UTC)
+  ✓ S1 baseline RMS (none: calibrates)                         expected           null   got           null
+  ✓ S1 range source                                            expected        default   got        default
+  ✓ S1 writes: every 60 s of singing, then the end             expected minute@60s, minute@120s, end@120s   got minute@60s, minute@120s, end@120s
+  ✓ day 1 total = 157.037037                                   expected     157.037037   got     157.037037
+  ✓   daily table, 2026-09-21                                  expected     157.037037   got     157.037037
+  ✓ stored baseline sessions: S1 (120 s, RMS 0.04, pitch 50–50) expected [{"p5Midi":50,"p95Midi":50,"medianRms":0.04,"activeSeconds":120}]   got [{"p5Midi":50,"p95Midi":50,"medianRms":0.04,"activeSeconds":120}]
+  ✓ S2 baseline RMS = S1 median                                expected           0.04   got           0.04
+  ✓ S2 prior load today                                        expected     157.037037   got     157.037037
+  ✓ S2 writes: under a minute, one write at the end            expected        end@45s   got        end@45s
+  ✓ day 1 total = 157.037037 + 146.666667                      expected     303.703704   got     303.703704
+  ✓   daily table, 2026-09-21                                  expected     303.703704   got     303.703704
+  ✓ baseline still S1 only (S2 < 60 s)                         expected              1   got              1
+
+== Day 2, 2026-09-22
+  ✓ S3 prior load today (new day starts at 0)                  expected              0   got              0
+  ✓ S3 writes                                                  expected minute@60s, minute@120s, minute@180s, minute@240s, minute@300s, end@300s   got minute@60s, minute@120s, minute@180s, minute@240s, minute@300s, end@300s
+  ✓ day 2 total = 814.814815                                   expected     814.814815   got     814.814815
+  ✓   daily table, 2026-09-22                                  expected     814.814815   got     814.814815
+  ✓ day 1 total unchanged                                      expected     303.703704   got     303.703704
+  ✓ S4 baseline RMS = median(0.04, 0.05)                       expected          0.045   got          0.045
+TypeError: Cannot read properties of undefined (reading 'replace')
+    at /Users/alegramusenge/Documents/voxcoach-lm/scripts/vocal-load-verify/persist.js:128:96

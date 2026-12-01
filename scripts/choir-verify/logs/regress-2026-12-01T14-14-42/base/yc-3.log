@@ -1,0 +1,113 @@
+[localBackend] slow, shuffled answers: 200–1500 ms, swaps; VOX_SLOW_SEED=860950925 (VOX_SLOW=0: off)
+signed up voxcoach-yc-1796157275872@example.com
+== Real-mic take: Record Alto through the one stream
+MICTAKE {"levelDb":-16.3,"p5Db":-16.7,"p95Db":-15.8,"gaps":0,"longestGapMs":0,"windows":1333,"spanS":26.67,"song":26.67,"peakDb":-6.4,"mime":"audio/webm;codecs=opus","status":"Alto saved.","gum":[{"echoCancellation":true,"noiseSuppression":false,"autoGainControl":false}],"micLive":true,"storedClipped":0,"storedSamples":1471680,"outClipped":0,"outSamples":2584576,"outPeakDb":-9.51,"playDb":-19.4,"playP5Db":-19.5,"playGaps":0,"playWindows":255,"trim":0.453}
+BALANCE {"whileRecordingBass":{"Alto":-19.4,"Bass":-6.4},"synthChoir":{"Soprano":-7.7,"Lead":-5.3,"Alto":-7,"Tenor":-7,"Bass":-6.4},"faders":{"Soprano":0.65,"Lead":0.85,"Alto":0.7,"Tenor":0.7,"Bass":0.75}}
+STUDIO {"clipped":0,"samples":720000,"peakDb":-6.46,"durS":15,"note":"Take 1 saved on this device."}
+== Record Alto (amp 0.5)
+  while recording Alto: chord 2 trim 1 | Soprano g0.65 rms 0 — | Lead g0.85 rms 0 — | Alto g0.7 rms 0.4461 B4✓ | Tenor g0.7 rms 0 — | Bass g0.75 rms 0 —
+Recorded Alto: status ["Recording Alto — count-in…","Recording Alto — chord 2/8"] → Alto saved. | take {"lead":3.4133,"peak":0.6,"dur":27.19,"mime":"audio/webm;codecs=opus","kb":146,"bufDur":30.6,"onset1VsDownbeatMs":73.7,"onset2VsChord2Ms":74.3}
+== Record Bass (amp 0.5) — the Alto take should play back underneath
+  while recording Bass: chord 2 trim 0.868 | Soprano g0.65 rms 0 — | Lead g0.85 rms 0 — | Alto g0.7 rms 0.2501 B4✓ | Tenor g0.7 rms 0 — | Bass g0.75 rms 0.4738 G2✓
+Recorded Bass: status ["Recording Bass — count-in…","Recording Bass — chord 2/8"] → Bass saved. | take {"lead":3.4133,"peak":0.569,"dur":27.19,"mime":"audio/webm;codecs=opus","kb":146,"bufDur":30.6,"onset1VsDownbeatMs":74.7,"onset2VsChord2Ms":75.3}
+rows: [
+  '● Soprano · not recorded — silent in playback ● Record',
+  '● Lead · not recorded — silent in playback ● Record',
+  '● Alto · recorded Dec 2, 2:07 AM · 27 s ● Re-record Delete',
+  '● Tenor · not recorded — silent in playback ● Record',
+  '● Bass · recorded Dec 2, 2:07 AM · 27 s ● Re-record Delete'
+]
+== Stacked playback: Alto + Bass, default faders (Alto 0.70, Bass 0.75)
+  chord 1 trim 1 | Soprano g0.65 rms 0 — | Lead g0.85 rms 0 — | Alto g0.7 rms 0.2457 G4✓ | Tenor g0.7 rms 0 — | Bass g0.75 rms 0.2651 C3✓
+  chord 2 trim 1 | Soprano g0.65 rms 0 — | Lead g0.85 rms 0 — | Alto g0.7 rms 0.25 B4✓ | Tenor g0.7 rms 0 — | Bass g0.75 rms 0.2682 G2✓
+  chord 4 trim 1 | Soprano g0.65 rms 0 — | Lead g0.85 rms 0 — | Alto g0.7 rms 0.2561 A4✓ | Tenor g0.7 rms 0 — | Bass g0.75 rms 0.27 F2✓
+  chord 8 trim 1 | Soprano g0.65 rms 0 — | Lead g0.85 rms 0 — | Alto g0.7 rms 0.2492 G4✓ | Tenor g0.7 rms 0 — | Bass g0.75 rms 0.2656 C3✓
+  VU meters at 25 s: {"Soprano":"0%","Lead":"0%","Alto":"37%","Tenor":"0%","Bass":"37%"} | stacked output {"peak":0.757,"peakDbfs":-2.42,"pctOver":0}
+== Stacked playback: Alto fader 1.00, Bass fader 0.30
+  chord 1 trim 1 | Soprano g0.65 rms 0 — | Lead g0.85 rms 0 — | Alto g1 rms 0.3498 G4✓ | Tenor g0.7 rms 0 — | Bass g0.3 rms 0.1053 C3✓
+  chord 2 trim 1 | Soprano g0.65 rms 0 — | Lead g0.85 rms 0 — | Alto g1 rms 0.357 B4✓ | Tenor g0.7 rms 0 — | Bass g0.3 rms 0.1064 G2✓
+  chord 4 trim 1 | Soprano g0.65 rms 0 — | Lead g0.85 rms 0 — | Alto g1 rms 0.3663 A4✓ | Tenor g0.7 rms 0 — | Bass g0.3 rms 0.1081 F2✓
+  chord 8 trim 1 | Soprano g0.65 rms 0 — | Lead g0.85 rms 0 — | Alto g1 rms 0.3555 G4✓ | Tenor g0.7 rms 0 — | Bass g0.3 rms 0.1065 C3✓
+  VU meters at 25 s: {"Soprano":"0%","Lead":"0%","Alto":"51%","Tenor":"0%","Bass":"17%"} | stacked output {"peak":0.694,"peakDbfs":-3.17,"pctOver":0}
+RMS ratio (run 2 / run 1) at each sample — Alto expected 1.429, Bass expected 0.400: [{"Alto":1.424,"Bass":0.397},{"Alto":1.428,"Bass":0.397},{"Alto":1.43,"Bass":0.4},{"Alto":1.427,"Bass":0.401}]
+== Stacked playback: Bass muted via the workspace mute state
+  chord 1 trim 1 | Soprano g0.65 rms 0 — | Lead g0.85 rms 0 — | Alto g0.7 rms 0.2442 G4✓ | Tenor g0.7 rms 0 — | Bass g0 rms 0 —
+  chord 2 trim 1 | Soprano g0.65 rms 0 — | Lead g0.85 rms 0 — | Alto g0.7 rms 0.2497 B4✓ | Tenor g0.7 rms 0 — | Bass g0 rms 0 —
+  chord 4 trim 1 | Soprano g0.65 rms 0 — | Lead g0.85 rms 0 — | Alto g0.7 rms 0.2562 A4✓ | Tenor g0.7 rms 0 — | Bass g0 rms 0 —
+  chord 8 trim 1 | Soprano g0.65 rms 0 — | Lead g0.85 rms 0 — | Alto g0.7 rms 0.2489 G4✓ | Tenor g0.7 rms 0 — | Bass g0 rms 0 —
+  VU meters at 25 s: {"Soprano":"0%","Lead":"0%","Alto":"36%","Tenor":"0%","Bass":"0%"} | stacked output {"peak":0.42,"peakDbfs":-7.54,"pctOver":0}
+== Record Soprano, Lead, Tenor near full scale (amp 0.95) for a 5-part stacked peak test
+Recorded Soprano: status ["Recording Soprano — count-in…","Recording Soprano — chord 2/8"] → Soprano saved. | take {"lead":3.4133,"peak":1.24,"dur":27.19,"mime":"audio/webm;codecs=opus","kb":142,"bufDur":30.6,"onset1VsDownbeatMs":73.7,"onset2VsChord2Ms":72.3}
+Recorded Lead: status ["Recording Lead — count-in…","Recording Lead — chord 2/8"] → Lead saved. | take {"lead":3.4133,"peak":1.109,"dur":27.19,"mime":"audio/webm;codecs=opus","kb":146,"bufDur":30.6,"onset1VsDownbeatMs":75.7,"onset2VsChord2Ms":75.3}
+Recorded Tenor: status ["Recording Tenor — count-in…","Recording Tenor — chord 2/8"] → Tenor saved. | take {"lead":3.4133,"peak":1.163,"dur":27.19,"mime":"audio/webm;codecs=opus","kb":146,"bufDur":30.6,"onset1VsDownbeatMs":72.7,"onset2VsChord2Ms":73.3}
+== Stacked playback: all 5 parts, default faders
+  chord 1 trim 0.279 | Soprano g0.65 rms 0.4372 C6✓ | Lead g0.85 rms 0.5964 C5✓ | Alto g0.7 rms 0.2453 G4✓ | Tenor g0.7 rms 0.4733 E4✓ | Bass g0.75 rms 0.2673 C3✓
+  chord 2 trim 0.279 | Soprano g0.65 rms 0.4419 D6✓ | Lead g0.85 rms 0.57 D5✓ | Alto g0.7 rms 0.2499 B4✓ | Tenor g0.7 rms 0.4695 G4✓ | Bass g0.75 rms 0.2671 G2✓
+  chord 4 trim 0.279 | Soprano g0.65 rms 0.438 C6✓ | Lead g0.85 rms 0.5652 C5✓ | Alto g0.7 rms 0.2552 A4✓ | Tenor g0.7 rms 0.4504 F4✓ | Bass g0.75 rms 0.2704 F2✓
+  chord 8 trim 0.279 | Soprano g0.65 rms 0.4406 C6✓ | Lead g0.85 rms 0.5977 C5✓ | Alto g0.7 rms 0.2446 G4✓ | Tenor g0.7 rms 0.4775 E4✓ | Bass g0.75 rms 0.2634 C3✓
+  VU meters at 25 s: {"Soprano":"65%","Lead":"91%","Alto":"36%","Tenor":"74%","Bass":"44%"} | stacked output {"peak":0.773,"peakDbfs":-2.23,"pctOver":0}
+== Delete Bass, then play
+status: Bass deleted. | stored parts: [ 'Alto', 'Soprano', 'Lead', 'Tenor' ]
+== fr {
+ "title": "Votre chorale",
+ "summary": "4 voix sur 5 enregistrées pour Demo Hymn (C Major).",
+ "desc": "Enregistrez-vous en chantant chaque voix, une à la fois, puis écoutez toutes vos prises en…",
+ "rows": [
+  "● Soprano · enregistrée le 2 déc., 2:09 · 27 s ● Réenregistrer Supprimer",
+  "● Voix principale · enregistrée le 2 déc., 2:10 · 27 s ● Réenregistrer Supprimer",
+  "● Alto · enregistrée le 2 déc., 2:07 · 27 s ● Réenregistrer Supprimer",
+  "● Ténor · enregistrée le 2 déc., 2:10 · 27 s ● Réenregistrer Supprimer",
+  "● Basse · non enregistrée — muette à la lecture ● Enregistrer"
+ ],
+ "play": "Écouter ma chorale",
+ "stop": "Arrêter",
+ "note": "Vos enregistrements sont conservés uniquement sur cet appareil."
+}
+== es {
+ "title": "Tu coro",
+ "summary": "4 de 5 voces grabadas para Demo Hymn (C Major).",
+ "desc": "Grábate cantando cada voz, una por una, y luego escucha todas tus tomas juntas como un cor…",
+ "rows": [
+  "● Soprano · grabada el 2 dic, 2:09 · 27 s ● Volver a grabar Borrar",
+  "● Voz principal · grabada el 2 dic, 2:10 · 27 s ● Volver a grabar Borrar",
+  "● Contralto · grabada el 2 dic, 2:07 · 27 s ● Volver a grabar Borrar",
+  "● Tenor · grabada el 2 dic, 2:10 · 27 s ● Volver a grabar Borrar",
+  "● Bajo · sin grabar — en silencio al reproducir ● Grabar"
+ ],
+ "play": "Escuchar mi coro",
+ "stop": "Detener",
+ "note": "Tus grabaciones se guardan solo en este dispositivo."
+}
+== tr {
+ "title": "Senin Koron",
+ "summary": "Demo Hymn (C Major) için 5 partiden 4 tanesi kaydedildi.",
+ "desc": "Her partiyi tek tek kendiniz söyleyerek kaydedin, ardından tüm kayıtlarınızı tam bir koro …",
+ "rows": [
+  "● Soprano · 2 Ara 2:09 tarihinde kaydedildi · 27 sn ● Yeniden kaydet Sil",
+  "● Ana ses · 2 Ara 2:10 tarihinde kaydedildi · 27 sn ● Yeniden kaydet Sil",
+  "● Alto · 2 Ara 2:07 tarihinde kaydedildi · 27 sn ● Yeniden kaydet Sil",
+  "● Tenor · 2 Ara 2:10 tarihinde kaydedildi · 27 sn ● Yeniden kaydet Sil",
+  "● Bas · kaydedilmedi — çalarken sessiz ● Kaydet"
+ ],
+ "play": "Koromu çal",
+ "stop": "Durdur",
+ "note": "Kayıtlarınız yalnızca bu cihazda saklanır."
+}
+== en {
+ "title": "Your Choir",
+ "summary": "4 of 5 parts recorded for Demo Hymn (C Major).",
+ "desc": "Record yourself singing each part, one at a time, then hear all your takes together as a f…",
+ "rows": [
+  "● Soprano · recorded Dec 2, 2:09 AM · 27 s ● Re-record Delete",
+  "● Lead · recorded Dec 2, 2:10 AM · 27 s ● Re-record Delete",
+  "● Alto · recorded Dec 2, 2:07 AM · 27 s ● Re-record Delete",
+  "● Tenor · recorded Dec 2, 2:10 AM · 27 s ● Re-record Delete",
+  "● Bass · not recorded — silent in playback ● Record"
+ ],
+ "play": "Play my choir",
+ "stop": "Stop",
+ "note": "Your recordings are saved on this device only."
+}
+page errors: []
+
+[cleanup] deleted 1 test account(s) this run created; 0 left of voxcoach-yc-1796157275872@example.com
