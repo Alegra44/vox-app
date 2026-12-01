@@ -1,0 +1,25 @@
+
+a) the read held forever
+[localBackend] slow, shuffled answers: 200–1500 ms, swaps; VOX_SLOW_SEED=812778231 (VOX_SLOW=0: off)
+  ✓ the session is ready by 10 s: ready true, built limit-cache at 10034 ms
+  ✓ the tab closed at 12 s: its checkpoint is in the outbox: 11.999 s, load 22.67
+  ✓ nothing reached the server before the reload (PUTs refused): 0 row(s)
+  ✓ after the reload the session is on the server: 11.999 s, load 22.67
+
+b) the same singing, the read answered vs the 10 s fallback from the cache
+  ✓ five stored sessions (≥ 60 s): 200,200,200,200,200
+  ✓ the second session was built at the limit, from the cache: limit-cache
+  ✓ the baseline from the cache equals the server's: server {"rms":0.05,"sessionsUsed":5,"low":47,"high":67,"passaggio":59,"rangeSource":"sessions"} · cache {"rms":0.05,"sessionsUsed":5,"low":47,"high":67,"passaggio":59,"rangeSource":"sessions"}
+  ✓ the recorded singing gives the same session load through both: 20.0341 vs 20.0341 (500 frames)
+
+c) the read answering at ~12 s
+  ✓ a session the page doesn't know about yet, stored on the server: the page's total 0
+      the read answered 11332 ms after it was sent; ~11358 ms after the start
+  ✓ built at the limit: limit-cache
+  ✓ the late answer moved the shown total to the server's figure: prior 0 → 300.00 (written 0); gauge 0.3% of daily budget → 4.7% of daily budget
+  ✓ one session: one built, one finish, one row besides the stored one: 1 start, 1 finish, 1 built, 2 rows, written as 1
+  ✓ the finished total counts it once (= the server's day total): page 330.07, server 330.07
+
+[cleanup] deleted 3 test account(s) this run created; 0 left of voxcoach-vlra-1796109107050@example.com, voxcoach-vlrb-1796109152068@example.com, voxcoach-vlrc-1796109195008@example.com
+
+VLCHECK: PASS (13 passed, 0 failed)

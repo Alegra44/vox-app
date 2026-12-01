@@ -15464,6 +15464,12 @@ let vlDay = {day:null, load:0};  // today's total as last known: the server's, p
 let vlDaySeq = 0;                // release H: each write of vlDay (a day read started, a session finished) is numbered
 let vlRun = null;                // the session in progress
 let vlToken = null;              // kept so the page-hide checkpoint can be sent synchronously
+// Release L (design/reliability/VL_READ_LIMIT.md): a session not ready VL_START_LIMIT_MS after its first frame (the
+// day read hangs) is built from what this device has: the sessions of the last good day read for this user (cached
+// where that answer arrives: loadVocalLoadToday and vlStart; in memory only) and vlDay's total for the same day.
+const VL_START_LIMIT_MS = 10000;
+let vlSessionsCache = null;      // {uid, sessions}: the server's last qualifying sessions from the last good day read
+function vlCacheSessions(st, uid){ if(st && uid && Array.isArray(st.sessions)) vlSessionsCache = {uid, sessions:st.sessions}; }
 
 async function vlRefreshToken(){
   try{ const { data:{ session } } = await sb.auth.getSession(); vlToken = session ? session.access_token : null; }catch(e){}
@@ -15543,6 +15549,7 @@ async function loadVocalLoadToday(){
   const uid = profile.id;
   try{
     const st = await vlFetchDay(day);
+    vlCacheSessions(st, uid); // release L: the baseline a session falls back to if its own read hangs
     if(seq===vlDaySeq) vlDay = {day, load:st.load};
     else if(profile && profile.id===uid && vlDay.day===day && st.load>vlDay.load) vlDay = {day, load:st.load};
   }
@@ -15576,24 +15583,48 @@ function vlWrite(p, opts){
 window.addEventListener('online', ()=>{ vlDrain(); });
 function vlLogWrite(res){ if(res && !res.ok) console.error('vocal load checkpoint not saved', res.reason, res.errors || res.error); }
 function vlStart(){
-  const startedAtMs = Date.now();
-  const r = vlRun = {startedAtMs, day:VocalLoadStore.dayOf(startedAtMs), buffer:[], ready:false, lastFrame:null, prior:0, pct:null, ending:false};
+  const startedAtMs = Date.now(), uid = profile && profile.id;
+  const r = vlRun = {startedAtMs, day:VocalLoadStore.dayOf(startedAtMs), buffer:[], ready:false, lastFrame:null, prior:0, pct:null, ending:false,
+    built:null, written:0};
   // before the new session: checkpoints still waiting go first, then today's total (the server's, plus what is still
-  // waiting on this device). Frames wait in r.buffer meanwhile.
+  // waiting on this device). Frames wait in r.buffer meanwhile, for VL_START_LIMIT_MS at most: then the session is built
+  // from the device (the cached sessions for this user, or none: the error path) and a later answer only updates r.prior.
+  const limit = setTimeout(()=>{
+    if(r.ready) return;
+    const c = vlSessionsCache && uid && vlSessionsCache.uid===uid ? vlSessionsCache.sessions : null;
+    vlBuild(r, c ? {sessions:c, load:null} : null, c ? 'limit-cache' : 'limit');
+  }, VL_START_LIMIT_MS);
   vlDrain().then(()=>vlFetchDay(r.day)).catch(e=>{ console.error('vocal load state error', e); return null; }).then(st=>{
-    r.prior = st ? st.load : (vlDay.day===r.day ? vlDay.load : 0);
-    const saved = progress && progress.lowestMidi!=null && progress.highestMidi!=null ? {lowMidi:progress.lowestMidi, highMidi:progress.highestMidi} : null;
-    r.session = VocalLoad.createSession(VocalLoad.computeBaseline(st ? st.sessions : [], saved), {priorLoadToday:r.prior});
-    r.cp = VocalLoadStore.createCheckpointer({session:r.session, sessionId:crypto.randomUUID(), startedAtMs, day:r.day, write:vlWrite});
-    r.ready = true;
-    r.buffer.splice(0).forEach(f=>vlPush(r, f));
-    if(r.ending) vlFinish(r);
-    renderVocalLoadGauge();
+    clearTimeout(limit);
+    vlCacheSessions(st, uid);
+    if(!r.ready){ vlBuild(r, st, st ? 'server' : 'error'); return; }
+    // a late answer (built at the limit): while the session runs, it moves only what is shown. Its load already counts
+    // this session's last checkpoint (pending in the outbox or confirmed), so that is taken out. Once finished: ignored.
+    if(st && vlRun===r){
+      r.prior = Math.max(0, st.load - r.written);
+      r.pct = (r.prior + r.session.snapshot().load)/VocalLoad.DAILY_BUDGET*100;
+      renderVocalLoadGauge();
+    }
   });
+}
+// Builds r's session once (r.ready is the flag: whichever of the answer and the limit comes first). st: {sessions,
+// load} from the server, {sessions, load:null} from the cache, or null (the error path).
+function vlBuild(r, st, how){
+  if(r.ready) return;
+  r.built = how;
+  r.prior = st && st.load!=null ? st.load : (vlDay.day===r.day ? vlDay.load : 0);
+  const saved = progress && progress.lowestMidi!=null && progress.highestMidi!=null ? {lowMidi:progress.lowestMidi, highMidi:progress.highestMidi} : null;
+  r.session = VocalLoad.createSession(VocalLoad.computeBaseline(st ? st.sessions : [], saved), {priorLoadToday:r.prior});
+  r.cp = VocalLoadStore.createCheckpointer({session:r.session, sessionId:crypto.randomUUID(), startedAtMs:r.startedAtMs, day:r.day,
+    write:(p, opts)=>{ r.written = p.load; return vlWrite(p, opts); }});
+  r.ready = true;
+  r.buffer.splice(0).forEach(f=>vlPush(r, f));
+  if(r.ending) vlFinish(r);
+  renderVocalLoadGauge();
 }
 function vlPush(r, f){
   const st = r.session.push(f);
-  r.pct = st.percentOfDay;
+  r.pct = (r.prior + st.load)/VocalLoad.DAILY_BUDGET*100; // = st.percentOfDay while r.prior is the session's priorLoadToday
   const w = r.cp.frame(st, Date.now()); if(w) w.then(vlLogWrite);
 }
 // One frame of the register input: freq from autoCorrelate (≤ 0: no pitch), raw the unfiltered buffer (for the RMS).

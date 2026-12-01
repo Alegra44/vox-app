@@ -60,6 +60,10 @@ The slow proxy's `hold()` (scripts/localBackend.js, from STOPCHECK) holds one GE
 - **c) a read answering at 12 s:** one session (one session id written, one finish), not two; the shown total moves
   to the server's figure when the answer comes (r.prior updated, the gauge with it), and the finished total counts
   the session once.
+- **c2 (added) a read answering at ~18 s, after this session wrote a checkpoint** (a 6 s pause): the answer's load
+  already holds that checkpoint, so the shown prior is the other session's load alone (`st.load − r.written`), and the
+  finished total equals the server's day total. vlFetchDay's own re-reads (a checkpoint confirmed while the held read
+  was out) put the answer ~3 s after the held read itself.
 - **d) unchanged against master**, master and the branch in the same run: stopcheck (fixed), batch3c, the vocal-load
   checks (verify, persist, outbox, pilot, batch1, batch2, batch3a, batch3b, hearme), warm-up entries, bootcheck, each
   run from the branch's checkout and from a master worktree; scores4b and live (design-verify/scores.js and live.js,

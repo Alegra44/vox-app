@@ -11,13 +11,15 @@
 //   c  a read answering at ~12 s, with a session on the server the page doesn't know about yet: one session (one
 //      session id written, one finish), the shown total moves to the server's figure when the answer comes, and the
 //      finished total counts the session once (it equals the server's day total)
+//   c2 the same with the answer at ~18 s, after this session has written a checkpoint (a 6 s pause): the answer's load
+//      already holds that checkpoint, so the shown prior is the other session's 300, not 300 + the checkpoint
 // Usage: node scripts/vl-read-limit/vlcheck.js [a b c] [--base <git ref>]   (--base: that ref's page, e.g. master: the
 // contrast; a on master is expected to lose the session)
 const C = require('../design-verify/common'), VT = require('../vocal-load-verify/vltrace');
 const { db } = require('../choir-verify/testAccounts');
 const arg = n => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : null; };
-const BASE = arg('--base'), WANT = process.argv.slice(2).filter(a => /^[abc]$/.test(a));
-const CASES = WANT.length ? WANT : ['a', 'b', 'c'];
+const BASE = arg('--base'), WANT = process.argv.slice(2).filter(a => /^(a|b|c|c2)$/.test(a));
+const CASES = WANT.length ? WANT : ['a', 'b', 'c', 'c2'];
 if (typeof global.__voxHold !== 'function') { console.error('needs the local stack with the slow proxy (VOX_BACKEND=local)'); process.exit(2); }
 const READ = /\/me\/vocal-load\?day=/;
 let pass = 0, fail = 0;
@@ -51,7 +53,7 @@ async function open(b, state) {
   return o;
 }
 const uidOf = page => page.evaluate(() => profile.id);
-const rows = uid => db(`select id, active_seconds::float as secs, load::float as load from public.vocal_load_sessions where user_id = '${uid}' order by started_at`);
+const rows = uid => db(`select session_id as id, active_seconds::float as secs, load::float as load from public.vocal_load_sessions where user_id = '${uid}' order by started_at`);
 const now = page => page.evaluate(() => performance.now());
 const state = page => page.evaluate(() => { const r = vlRun; return r ? { ready: r.ready, built: r.built || null, prior: r.prior, pct: r.pct, written: r.written } : null; });
 const gauge = page => page.evaluate(() => { const v = document.querySelector('.vl-gauge-val'); return { pct: vlPercent(), text: v && v.textContent }; });
@@ -147,6 +149,36 @@ async function caseC(b) {
   await ctx.close();
 }
 
+async function caseC2(b) {
+  console.log('\nc2) the read answering at ~18 s, after a checkpoint of this session');
+  const { ctx, page } = await open(b); await C.signUp(page, 'vlrd'); const uid = await uidOf(page);
+  await C.sleep(1500);
+  check('a session the page doesn\'t know about yet, stored on the server', await putSession(page, { ago: 600e3, secs: 40, load: 300, rms: 0.05, p5: 50, p95: 64 }) === 200);
+  const held = global.__voxHold(READ, 16500);
+  await VT.take(page);
+  const t0 = await now(page); await page.evaluate(() => __sing('sing'));
+  await page.waitForFunction(() => vlRun && vlRun.ready, null, { timeout: 11500 }).catch(() => {});
+  const atLimit = await state(page);
+  await page.evaluate(() => __sing('quiet')); // a pause: the checkpointer writes after 5 s of it
+  await page.waitForFunction(() => vlRun && vlRun.written > 0, null, { timeout: 9000 }).catch(() => {});
+  const before = await state(page); await page.evaluate(() => __sing('sing'));
+  const h = await held, tH = await now(page);
+  // vlFetchDay reads the day again (at most twice) when a checkpoint was confirmed while the held read was out
+  await page.waitForFunction(() => vlRun && vlRun.prior > 0, null, { timeout: 8000 }).catch(() => {});
+  console.log(`      the answer applied ${Math.round((await now(page)) - tH)} ms after the held read answered`);
+  const late = await state(page), g1 = await gauge(page), sess = await page.evaluate(() => vlRun && vlRun.session.snapshot().load);
+  console.log(`      the read answered ${h.answeredAt - h.sentAt} ms after it was sent; ~${Math.round((await now(page)) - t0)} ms after the start`);
+  check('built at the limit, a checkpoint written before the answer', atLimit && /^limit/.test(atLimit.built) && before && before.written > 0, `${atLimit && atLimit.built}, written ${before && before.written && before.written.toFixed(2)}`);
+  check('the late answer: prior = the other session only (the checkpoint taken out)', late && Math.abs(late.prior - 300) < 0.01,
+    `prior ${late && late.prior.toFixed(2)}, written ${late && late.written.toFixed(2)}, session ${sess && sess.toFixed(2)}; gauge ${g1.text}`);
+  await C.sleep(1500); await page.evaluate(() => { __sing('stop'); vlEnd(); });
+  await page.waitForFunction(() => vlRun === null, null, { timeout: 10000 }).catch(() => {});
+  await page.waitForFunction(() => { const b = vlOutbox(); return b && b.size() === 0; }, null, { timeout: 30000 }).catch(() => {}); await C.sleep(1500);
+  const rs = rows(uid), total = await page.evaluate(() => vlDay.load), dayTotal = rs.reduce((a, r) => a + r.load, 0);
+  check('the finished total counts it once (= the server\'s day total)', rs.length === 2 && Math.abs(total - dayTotal) < 0.01, `${rs.length} rows; page ${total.toFixed(2)}, server ${dayTotal.toFixed(2)}`);
+  await ctx.close();
+}
+
 (async () => {
   const b = await C.chromium.launch();
   try { for (const c of CASES) await G(c, b); }
@@ -155,4 +187,4 @@ async function caseC(b) {
   console.log(`\nVLCHECK${BASE ? ' (' + BASE + ')' : ''}: ${fail ? 'FAIL' : 'PASS'} (${pass} passed, ${fail} failed)`);
   process.exit(fail ? 1 : 0);
 })();
-async function G(c, b) { return C.G.step(`case ${c}`, 4 * 60, () => ({ a: caseA, b: caseB, c: caseC })[c](b)); }
+async function G(c, b) { return C.G.step(`case ${c}`, 4 * 60, () => ({ a: caseA, b: caseB, c: caseC, c2: caseC2 })[c](b)); }

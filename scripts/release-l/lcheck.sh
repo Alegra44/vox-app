@@ -20,6 +20,8 @@ one() { # name limit-min cmd…
 case $STEP in
   yc) one yc-master 15 "${LOCALENV[@]}" node scripts/stopcheck/ycprobe.js --cases --base master
       one yc-branch 15 "${LOCALENV[@]}" node scripts/stopcheck/ycprobe.js --cases ;;
+  vl) one vl-branch 16 "${LOCALENV[@]}" node scripts/vl-read-limit/vlcheck.js a b c c2
+      one vl-master-a 8 "${LOCALENV[@]}" node scripts/vl-read-limit/vlcheck.js a --base master ;;
   *) echo "unknown step $STEP"; exit 2 ;;
 esac
 echo "$(date -u +%T) all done" >> "$OUT/progress.txt"

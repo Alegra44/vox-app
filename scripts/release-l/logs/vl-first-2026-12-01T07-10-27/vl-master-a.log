@@ -1,0 +1,20 @@
+
+a) the read held forever (page: master)
+[localBackend] slow, shuffled answers: 200–1500 ms, swaps; VOX_SLOW_SEED=812735456 (VOX_SLOW=0: off)
+  ✗ the session is ready by 10 s: ready false, built null at 11508 ms
+  ✗ the tab closed at 12 s: its checkpoint is in the outbox: outbox empty
+  ✗ ERROR Error: Command failed: /Users/alegramusenge/Documents/voxcoach-app/node_modules/@supabase/cli-darwin-arm64/bin/supabase db query --local select id, active_seconds::float as secs, load::float as load from public.vocal_load_sessions where user_id = '12541328-e253-46d0-b652-6d5c4db1fe31' order by started_at
+    at genericNodeError (node:internal/errors:983:15)
+    at wrappedFn (node:internal/errors:537:14)
+    at checkExecSyncError (node:child_process:916:11)
+    at execFileSync (node:child_process:952:15)
+    at query (/Users/alegramusenge/Documents/voxcoach-app/scripts/choir-verify/testAccounts.js:39:25)
+    at db (/Users/alegramusenge/Documents/voxcoach-app/scripts/choir-verify/testAccounts.js:45:19)
+    at rows (/Users/alegramusenge/Documents/voxcoach-app/scripts/vl-read-limit/vlcheck.js:54:21)
+    at Object.caseA [as a] (/Users/alegramusenge/Documents/voxcoach-app/scripts/vl-read-limit/vlcheck.js:81:18)
+    at async Object.step (/Users/alegramusenge/Documents/voxcoach-app/scripts/runguard.js:93:17)
+    at async /Users/alegramusenge/Documents/voxcoach-app/scripts/vl-read-limit/vlcheck.js:152:32
+
+[cleanup] deleted 1 test account(s) this run created; 0 left of voxcoach-vlra-1796109064283@example.com
+
+VLCHECK (master): FAIL (0 passed, 3 failed)
