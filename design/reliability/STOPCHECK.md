@@ -74,3 +74,50 @@ vocal-load PUTs, all 200. With the account loaded, K's added code does nothing: 
 >   c) a read answering at 12 s: one session, not two; the shown total updates;
 >   d) unchanged against master: stopcheck (fixed), batch3c, the vocal-load checks, warm-up entries, bootcheck, scores4b, live.
 > - Secret check, push fix/vl-read-limit. Don't merge, don't deploy: it ships with the next app release (the speaker guard).
+
+## Step 2, part 1: result (2026-12-01): the test is fixed; it now finds an app bug, so not merged
+
+**Reproduced on purpose.** `scripts/localBackend.js` `hold(re, ms)`: the slow proxy holds the next matching request
+`ms` longer (Infinity: never). `stopcheck.js --hold-read 6000 --hold-case 2` arms it in case 2's "starts again" step.
+`scripts/stopcheck/fixcheck.sh repro` runs Sing With the Choir then Stay in Key. Case 2 is Sing With the Choir at
+2600 ms; its restart opens a vocal-load session at once. The next case is Stay in Key at 800 ms, as in K's production
+failure. Register Drills and a single tool didn't work for this: Register Drills' restart is stopped before it opens a
+session, and a 2600 ms case leaves after the late finish.
+- The stopcheck as it was (9a9a778): **fails**. Stay in Key at 800 ms: "#4 10769 ms after its end … NOT EXPLAINED"
+  (`logs/repro-old-…`).
+- Fixed (2bc7df2, 3f75c87): **passes**. The step waited 4.2 s more for the held session (`logs/repro-fixed-…`,
+  `repro-fixed2-…`).
+- A read held forever fails at the cap, naming the step: "Sing With the Choir at 2600 ms, "starts again": the session
+  it opened (#4) didn't finish within 20 s" (`logs/cap-…`).
+
+**The fix.** Every "starts again" step (and Eve/Five's and the Rift's restarts) marks the trace before Start. After
+stopAllActiveSessions it waits until every session opened since the mark has finished (vlFinish: vlDaySeq moves) and
+none is running. The cap is 20 s from stopAllActiveSessions; past it, the case fails and names the step. A case still
+accepts a finish only from its own session.
+
+**What the fixed test found: an app bug in Your Choir.** In every run, local 10/10 (slow proxy on,
+`logs/local10-2026-11-30T21-02-36`) and production K 3/3, 10 min apart (`logs/prod3-2026-12-01T00-03-21`, 0 test
+accounts left after each), the only failures were Your Choir take's two "starts again" steps. The session it opened was
+still running 20 s after stopAllActiveSessions. Nothing else failed, and there was no "NOT EXPLAINED" in any of the 13
+runs.
+- `scripts/stopcheck/ycprobe.js` (`logs/ycprobe-…`): Start, then stopAllActiveSessions 35-60 ms later, sampled every
+  0.5 s for 20 s. The take stays "cancelled" but its recorder runs, the choir plays (40 oscillators), and the mic feeds
+  the vocal load (~60 calls/s) for the whole take. Only at its end is it discarded as cancelled.
+- The mechanism: `ycStop()` (deploy/index.html:18894) sets `rec.cancelled` and stops `rec.recorder` only if it already
+  exists. A stop between `yourChoir.recording = rec` (18809) and recordShortClip's `onstart` (the awaits of
+  ycDecode, initAudio and MediaRecorder start) sets only the flag. `ycRecord` never checks it again: the recorder
+  starts, `onStart` plays the choir (`playChoir`), and the singing session's condition (18812: the recording is this
+  one and its recorder active) stays true for the whole take.
+- The old stopcheck didn't see it. Its "starts again" step waited at most 15 s for the take, with the timeout
+  swallowed, and the next tool's start covered the rest. On the first fixed run, with the cap counted from the end of
+  the step's waits, the take ran out inside the wait, its choir oscillators stayed listed, and Studio Mode and
+  Performance Director failed on "flags on choirOsc" (`logs/local10-2026-11-30T19-43-21`, stopped after 3 runs).
+  Counting the cap from stopAllActiveSessions puts the failure on Your Choir's own step.
+- Who it affects: someone who taps Record and leaves or stops within the take's first moments (before the recorder
+  starts: longer on a slow device, or with other parts' takes to decode). The choir plays on wherever they went, the
+  mic stays open, and the vocal load counts singing after the stop.
+- A likely fix (an app change, not made here): in ycRecord's onStart callback, `if(rec.cancelled){ recorder.stop();
+  return; }` before playChoir. That stops the recorder at once, so recordShortClip resolves and ycRecord ends as
+  cancelled.
+
+Not merged (it would leave stopcheck failing on master); step 2 (VL_READ_LIMIT) not started.
