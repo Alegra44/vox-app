@@ -2,7 +2,11 @@
 // (Start, wait until it's busy, stopAllActiveSessions, wait until the recording is gone), sampled every 0.5 s for 20 s:
 // the take, the choir playback and its oscillators, the vocal-load session and the calls feeding it.
 // Usage (local stack): VOX_BACKEND=local NODE_OPTIONS=--require=scripts/localBackend.js node scripts/stopcheck/ycprobe.js
+// --cases [--base <ref>]: release L's windows (ycwindows.js): a stop and a leave in each window of a take's start, a
+// double tap, the window stopcheck hits, and a normal take; --base serves that git ref's deploy/ (master, for contrast).
 const C = require('../design-verify/common'), S = require('../design-verify/stage'), CW = require('../design-verify/choir5'), VT = require('../vocal-load-verify/vltrace');
+const ARGV = process.argv, arg = k => ARGV.includes(k) ? ARGV[ARGV.indexOf(k) + 1] : null;
+if (ARGV.includes('--cases')) { require('./ycwindows')(arg('--base')).catch(e => { console.error(e); process.exit(1); }); return; }
 (async () => {
   const b0 = await C.chromium.launch();
   const { ctx, page: p0 } = await C.openPage(b0, { theme: 'light' }); await C.signUp(p0, 'dvc');

@@ -16988,7 +16988,7 @@ let choirGainNodes = {};
 let choirActiveOscillators = [];
 // Your Choir (phase 6): recorded takes playing into the part GainNodes, stopped with the synth oscillators.
 // playing = stacked playback of your takes; recording = {part, song, ...} while a take is being recorded.
-const yourChoir = {sources:[], playing:false, recording:null, exporting:null, mem:null, buffers:{}, raf:null}; // exporting: phase 10 WAV export in progress
+const yourChoir = {sources:[], playing:false, starting:null, recording:null, exporting:null, mem:null, buffers:{}, raf:null}; // exporting: phase 10 WAV export in progress
 let choirIsPlaying = false;
 let choirLoopTimeout = null; // cancel function from atAudioTime()
 // Runs fn once the audio clock reaches ctxTime. A plain wall-clock timer drifts from the audio clock
@@ -17236,7 +17236,7 @@ function cwMixerSync(){
   document.getElementById('choirLoopKey').setAttribute('aria-pressed', loop.checked ? 'true' : 'false');
 }
 document.getElementById('choirLoopKey').addEventListener('click', ()=>{ const c = document.getElementById('choirLoopCheck'); c.checked = !c.checked; cwMixerSync(); });
-document.getElementById('choirStopBtn').addEventListener('click', ()=>{ if(yourChoir.recording) ycStop(); else stopChoir(); });
+document.getElementById('choirStopBtn').addEventListener('click', ()=>{ if(yourChoir.starting || yourChoir.recording) ycStop(); else stopChoir(); });
 
 ['Soprano','Lead','Alto','Tenor','Bass'].forEach(part=>{
   document.getElementById('vol'+part).addEventListener('input', (e)=>{
@@ -18792,32 +18792,42 @@ function ycHeadroom(takes, synthPart=null){
   return p=> p===synthPart ? 1 : takes[p] ? takes[p].peak/CHOIR_ENV_PEAK : 0;
 }
 
+// Release L: a take is one take from the tap on Record. rec exists from the tap (yourChoir.starting until it becomes
+// yourChoir.recording); a stop, a leave or a second tap at any point while it starts ends it cleanly: each await checks
+// stopped(), onStart stops the recorder before the choir starts, and nothing is scheduled after a stopped playChoir.
+// Studio's Record (its gen check and stopSoon in onStart) is the model.
 async function ycRecord(part){
   if(!requireChoirWorld('Your Choir')) return;
-  if(yourChoir.recording) return;
+  if(yourChoir.recording || yourChoir.starting) return; // a second tap while the first take starts: no second take
   if(yourChoir.playing || choirIsPlaying) stopChoir();
   const tok = startGen;
-  if(!await initAudio() || typeof MediaRecorder==='undefined'){ ycSetStatus(t('yc_failed')); return; }
-  if(tok!==startGen) return;
-  if(!await sdGate() || tok!==startGen) return;
+  const rec = yourChoir.starting = {part, song:currentSongId, startCtx:null, recorder:null, cancelled:false, lastIdx:-3};
+  const stopped = ()=>rec.cancelled || tok!==startGen || (yourChoir.starting!==rec && yourChoir.recording!==rec);
+  const quit = ()=>{ if(yourChoir.starting===rec) yourChoir.starting = null; }; // a stopped start: the status is ycStop's
+  if(!await initAudio() || typeof MediaRecorder==='undefined'){ if(!stopped()) ycSetStatus(t('yc_failed')); quit(); return; }
+  if(stopped()){ quit(); return; }
+  if(!await sdGate() || stopped()){ quit(); return; }
   ensureChoirGainNodes();
   partRehearsal.active = false; // workspace mixing rules (Mute/Solo) apply
-  const song = currentSongId, takes = ycTakes(song);
+  const song = rec.song, takes = ycTakes(song);
   const beat = 60/SONG.tempo, total = songTotalDurMs()/1000;
   const others = [];
   for(const p of YC_PARTS) if(p!==part && takes[p]) others.push([p, await ycDecode(takes[p].base64)]);
-  const rec = yourChoir.recording = {part, song, startCtx:null, recorder:null, cancelled:false, lastIdx:-3};
+  if(stopped()){ quit(); return; } // stopped or left while the other parts' takes decoded
+  yourChoir.starting = null; yourChoir.recording = rec;
   cwVoiceReset(); cwLanePart = part; // the lanes show the part you're recording
   document.getElementById('ycTallyText').textContent = t('yc_tally_tpl').replace('{part}', partName(part));
-  singingSession(()=>yourChoir.recording===rec && (!rec.recorder || rec.recorder.state!=='inactive'), document.getElementById('ycStage')); // not while the take is saved
+  singingSession(()=>yourChoir.recording===rec && !rec.cancelled && (!rec.recorder || rec.recorder.state!=='inactive'), document.getElementById('ycStage')); // not while the take is saved
   choirHeadroomFx = ycHeadroom(takes, part);
   renderYourChoir();
   let started = null;
   const clip = await recordShortClip((beat*4 + total + YC_TAIL_SEC + YC_SAFETY_SEC)*1000, recorder=>{
     rec.recorder = recorder;
+    if(stopped()){ if(recorder.state!=='inactive') recorder.stop(); return; } // stopped before the recorder started: the choir never starts
     rec.startCtx = audioCtx.currentTime;
     started = (async ()=>{
       await playChoir({loop:false, leadIn:beat*4, fx:p=>p===part ? null : {gain:0}}); // the synth plays only your part
+      if(stopped()) return; // stopped during playChoir: nothing more is scheduled (stopChoir below silences it)
       scheduleRehearsalCountIn();
       others.forEach(([p, buf])=>ycStartSource(p, buf, takes[p]));
       rec.downbeat = choirStartCtxTime;
@@ -18832,7 +18842,7 @@ async function ycRecord(part){
   applyChoirHeadroom();
   // The view stays in its recording state until the take is decoded and saved, so nothing can start in between.
   const done = text=>{ yourChoir.recording = null; cwLanePart = null; ycSetStatus(text); renderYourChoir(); };
-  if(rec.cancelled){ done(t('yc_cancelled')); return; }
+  if(rec.cancelled || tok!==startGen){ done(t('yc_cancelled')); return; }
   if(!clip || rec.startCtx===null){ done(t('yc_failed')); return; }
   // The downbeat's position in the recording, and the take's real peak from there to the end of the song.
   const take = {...clip, lead: rec.downbeat - rec.startCtx, delayMs: sdDelayMs()};
@@ -18850,7 +18860,7 @@ async function ycRecord(part){
 }
 function ycRecTick(){
   const rec = yourChoir.recording;
-  if(!rec) return;
+  if(!rec || rec.cancelled) return; // stopped: the status says so until the take is dropped
   // Stop on the audio clock, which the song and the recorded samples both follow (a timer can drift from it).
   if(rec.end && audioCtx.currentTime >= rec.end && rec.recorder.state!=='inactive'){ rec.recorder.stop(); return; }
   const songT = audioCtx.currentTime - choirStartCtxTime, n = SONG.parts.Lead.notes.length;
@@ -18891,10 +18901,18 @@ async function ycPlay(){
   renderYourChoir();
 }
 function ycStop(){
-  if(yourChoir.recording){ yourChoir.recording.cancelled = true; if(yourChoir.recording.recorder && yourChoir.recording.recorder.state!=='inactive') yourChoir.recording.recorder.stop(); return; }
+  const st = yourChoir.starting; // a take still starting (initAudio, sdGate, the decodes): it doesn't go on
+  if(st){ st.cancelled = true; yourChoir.starting = null; ycSetStatus(t('yc_cancelled')); renderYourChoir(); return; }
+  if(yourChoir.recording){
+    const rec = yourChoir.recording;
+    rec.cancelled = true; ycSetStatus(t('yc_cancelled'));
+    if(rec.recorder && rec.recorder.state!=='inactive') rec.recorder.stop();
+    if(choirIsPlaying) stopChoir(); // now, not once the take is dropped (a stop during playChoir's await)
+    return;
+  }
   if(yourChoir.playing){ stopChoir(); ycSetStatus(''); }
 }
-function ycCancelAll(){ if(yourChoir.recording || yourChoir.playing) ycStop(); }
+function ycCancelAll(){ if(yourChoir.starting || yourChoir.recording || yourChoir.playing) ycStop(); }
 function ycDelete(part){
   if(yourChoir.recording || yourChoir.playing) return;
   const bySong = ycAll()[currentSongId];
@@ -19444,7 +19462,7 @@ function applyChoirWorldGateUI(){
     if(harmonyMemory.active) finishHarmonyMemory(false);
     if(challenge.active) finishChallenge(false);
     if(partRehearsal.active) stopPartRehearsal();
-    if(yourChoir.recording || yourChoir.playing) ycStop();
+    if(yourChoir.starting || yourChoir.recording || yourChoir.playing) ycStop();
     if(partRehearsal.acappella) setAcappella(false);
   }catch(e){ console.error('choir world stop error', e); }
   renderCwPreviews();
