@@ -52,7 +52,8 @@ const SAMPLE = async () => {
   const vlc0 = window.__vlc; await new Promise(r => setTimeout(r, 300));
   const saved = !!(ycAll()[currentSongId] || {}).Alto;
   let stored = false; try { stored = !!((JSON.parse(localStorage.getItem(YC_STORE_KEY)) || {})[currentSongId] || {}).Alto; } catch (e) {}
-  return { recording: window.__recs.filter(r => r.state === 'recording').length, sources: window.__live.size, osc: choirActiveOscillators.length,
+  return { recording: window.__recs.filter(r => r.state === 'recording').length, sources: [...window.__live].filter(n => !choirActiveOscillators.includes(n)).length,
+    osc: choirActiveOscillators.filter(o => window.__live.has(o)).length, // sounding ones: a take that ran to its end leaves ended ones in the array (master too)
     choir: !!choirIsPlaying, vlRun: !!vlRun, feeds: window.__vlc - vlc0, status: (document.getElementById('ycStatus') || {}).textContent || '',
     saved: saved || stored, take: yourChoir.recording ? 'recording' : yourChoir.starting ? 'starting' : null, countIn: window.__countIn,
     recorders: window.__recs.length, held: { ...window.__held } };

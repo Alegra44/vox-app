@@ -110,3 +110,22 @@ scores4b, live and the choir scripts, against master's numbers in the same sessi
   (master vs master, registerdrills, voicequality, mirror) clean this time. Neither tool's code differs.
 - Choir gate (choirregress working master, 126 runs, all exit 0): 19/21 pass; p5 1 moved → rerun pass; p7 4 moved →
   rerun 4 others moved; p7 A/A (master vs master) also moves (timing 11 → 21 ms): p7's values are noise.
+
+## The fix before deploy (2026-12-02, review of the report)
+
+The review found that ycRecord's start could throw with `yourChoir.starting` still set: `ycDecode` rejects on a damaged
+take (`atob` throws, or `decodeAudioData` rejects), and then every Record tap returned early until a Stop or a leave.
+The start phase (initAudio through the decode loop) is now inside one `try`: any error logs, shows `yc_failed` (unless
+the take was already stopped, whose status is ycStop's), and clears `starting` (`quit()`). A take that doesn't throw is
+unchanged (same calls, same order; the takes are still read after sdGate).
+
+- ycprobe --cases, new case "a damaged take": a damaged Soprano take (once garbage audio, once broken base64), Record twice:
+  each shows `yc_failed` ("Recording isn’t available — check microphone access."), `starting` and `recording` clear, no recorder started; the take deleted, Record records (count-in
+  once, the choir sounding, vocal load on) and saves. Branch **8/8** + the normal take (logs fix1-2026-12-02T06-06-46,
+  yc-fixprobe-*). Master 0/8: there a damaged take fails with no status at all.
+- stopcheck (fixed) ×3 on the local stack (slow proxy on): **3/3** (fix1-2026-12-02T06-06-46).
+- The probe's choir-oscillator count now counts only oscillators still sounding: a take that runs to its natural end
+  leaves its ended oscillators in `choirActiveOscillators` (stopChoir isn't called once choirIsPlaying is already false;
+  master the same, nothing audible), which the new case's full take left behind for the steps after it.
+- scripts/hooks/pre-push: the secret check as a pre-push hook (`git config core.hooksPath scripts/hooks`); it refused a
+  planted fake key (and a `.env` file) on a throwaway branch, pushing to a local bare repo, printing file:line only.
