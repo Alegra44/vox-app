@@ -7708,6 +7708,7 @@ const TRANSLATIONS = {
     yc_saved_memory_tpl:'{part} recorded, but this device’s storage is full: the take will be lost when you leave the page.',
     yc_cancelled:'Recording stopped — nothing was saved.',
     yc_failed:'Recording isn’t available — check microphone access.',
+    yc_take_damaged_tpl:"The {part} take can't be played. Delete it and record it again.",
     yc_none:'Record at least one part first.',
     yc_playing_tpl:'Playing {n} recorded parts: {parts}',
     yc_deleted_tpl:'{part} deleted.',
@@ -9499,6 +9500,7 @@ const TRANSLATIONS = {
     yc_saved_memory_tpl:'{part} enregistrée, mais le stockage de cet appareil est plein : la prise sera perdue en quittant la page.',
     yc_cancelled:'Enregistrement arrêté — rien n’a été conservé.',
     yc_failed:'L’enregistrement n’est pas disponible — vérifiez l’accès au micro.',
+    yc_take_damaged_tpl:"La prise {part} est illisible. Supprimez-la et enregistrez-la à nouveau.",
     yc_none:'Enregistrez d’abord au moins une voix.',
     yc_playing_tpl:'Lecture de {n} voix enregistrées : {parts}',
     yc_deleted_tpl:'{part} supprimée.',
@@ -11290,6 +11292,7 @@ const TRANSLATIONS = {
     yc_saved_memory_tpl:'{part} grabada, pero el almacenamiento de este dispositivo está lleno: la toma se perderá al salir de la página.',
     yc_cancelled:'Grabación detenida — no se guardó nada.',
     yc_failed:'La grabación no está disponible — revisa el acceso al micrófono.',
+    yc_take_damaged_tpl:"La toma de {part} no se puede reproducir. Bórrala y grábala de nuevo.",
     yc_none:'Graba al menos una voz primero.',
     yc_playing_tpl:'Reproduciendo {n} voces grabadas: {parts}',
     yc_deleted_tpl:'{part} borrada.',
@@ -13081,6 +13084,7 @@ const TRANSLATIONS = {
     yc_saved_memory_tpl:'{part} kaydedildi ancak bu cihazın depolama alanı dolu: sayfadan ayrıldığınızda kayıt kaybolacak.',
     yc_cancelled:'Kayıt durduruldu — hiçbir şey saklanmadı.',
     yc_failed:'Kayıt kullanılamıyor — mikrofon erişimini kontrol edin.',
+    yc_take_damaged_tpl:"{part} kaydı oynatılamıyor. Silip yeniden kaydedin.",
     yc_none:'Önce en az bir parti kaydedin.',
     yc_playing_tpl:'Kaydedilmiş {n} parti çalıyor: {parts}',
     yc_deleted_tpl:'{part} silindi.',
@@ -18836,7 +18840,7 @@ async function ycRecord(part){
   const stopped = ()=>rec.cancelled || tok!==startGen || (yourChoir.starting!==rec && yourChoir.recording!==rec);
   const quit = ()=>{ if(yourChoir.starting===rec) yourChoir.starting = null; }; // a stopped start: the status is ycStop's
   const song = rec.song, others = [];
-  let takes;
+  let takes, damaged = null;
   try{ // the start phase: any error (a damaged take: atob or decodeAudioData rejects) ends this take, never blocks the next
     if(!await initAudio() || typeof MediaRecorder==='undefined'){ if(!stopped()) ycSetStatus(t('yc_failed')); quit(); return; }
     if(stopped()){ quit(); return; }
@@ -18844,10 +18848,13 @@ async function ycRecord(part){
     ensureChoirGainNodes();
     partRehearsal.active = false; // workspace mixing rules (Mute/Solo) apply
     takes = ycTakes(song);
-    for(const p of YC_PARTS) if(p!==part && takes[p]) others.push([p, await ycDecode(takes[p].base64)]);
+    for(const p of YC_PARTS) if(p!==part && takes[p]){
+      try{ others.push([p, await ycDecode(takes[p].base64)]); }
+      catch(e){ damaged = p; throw e; } // that part's take can't be decoded: the status names it
+    }
   }catch(e){
     console.error('your choir start', e);
-    if(!stopped()) ycSetStatus(t('yc_failed'));
+    if(!stopped()) ycSetStatus(damaged ? t('yc_take_damaged_tpl').replace('{part}', partName(damaged)) : t('yc_failed'));
     quit(); return;
   }
   if(stopped()){ quit(); return; } // stopped or left while the other parts' takes decoded
