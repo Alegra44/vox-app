@@ -125,6 +125,9 @@ async function runOnce(page, F, { live }) {
   if (F.listening) await page.waitForFunction(F.listening, null, { timeout: 15000, polling: 20 }); // listening starts later than active
   const tStart = Date.now();
   await sleep(F.mid || 3000);
+  // the gauge moves once the session is built, when today's state has come back from the server (the slow proxy: up to
+  // a few seconds; the cap is release L's 10 s limit). Waiting for that, not a fixed 3 s, before reading it.
+  const readyMs = await page.waitForFunction(() => !vlRun || vlRun.ready, null, { timeout: 12000, polling: 50 }).then(() => Date.now() - tStart, () => null);
   const mid = await page.evaluate(() => {
     const tr = typeof micStream !== 'undefined' && micStream && micStream.getAudioTracks()[0], s = tr ? tr.getSettings() : {};
     let rms = null, freq = null;
@@ -139,6 +142,7 @@ async function runOnce(page, F, { live }) {
   const listened = (Date.now() - tStart) / 1000;
   await sleep(700);
   const result = F.snap && F.stopAfter ? F.snapped : await page.evaluate(F.result);
+  mid.readyMs = readyMs;
   return { result, mid, listened };
 }
 const uid = () => db(`select id from auth.users where email = '${email}'`)[0].id;
@@ -195,7 +199,7 @@ async function feature(page, F) {
   check(`stored load = active × ${TONE.rate.toFixed(6)} (hand), within 0.5%`, Math.abs(l - a * TONE.rate) <= 0.005 * a * TONE.rate, `stored ${l.toFixed(4)} vs hand ${(a * TONE.rate).toFixed(4)}`);
   check(`pitch stored ≈ ${TONE.midi}`, Math.abs(mine[0]?.p5_midi - TONE.midi) < 0.2 && Math.abs(mine[0]?.p95_midi - TONE.midi) < 0.2, `p5 ${Number(mine[0]?.p5_midi).toFixed(3)}, p95 ${Number(mine[0]?.p95_midi).toFixed(3)}`);
   // (a capture under 2 s, like Pitch Match's in batch1.js, can be over before today's state has come back from the server)
-  if (!F.shortCapture) check('gauge moved while the feature ran', m.pct > totalLoad / BUDGET * 100, `mid-run ${m.pct.toFixed(4)}% vs before ${(totalLoad / BUDGET * 100).toFixed(4)}%`);
+  if (!F.shortCapture) check('gauge moved while the feature ran', m.pct > totalLoad / BUDGET * 100, `mid-run ${m.pct.toFixed(4)}% vs before ${(totalLoad / BUDGET * 100).toFixed(4)}% (session ready ${m.readyMs == null ? 'not in 12 s' : m.readyMs + ' ms'} after start)`);
   totalLoad += l;
   g = await gauge(page, F.gauge);
   const p = totalLoad / BUDGET * 100;
