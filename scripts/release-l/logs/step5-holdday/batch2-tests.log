@@ -1,0 +1,87 @@
+== local deploy/ + production backend
+   mic: 261.63 Hz (MIDI 60)
+[localBackend] slow, shuffled answers: 200–1500 ms, swaps; VOX_SLOW_SEED=952122880 (VOX_SLOW=0: off)
+   signed up voxcoach-vlh-1796248447366@example.com
+[holdday] held 2000 ms: /functions/v1/api/me/vocal-load?day=2026-12-03&since=2026-12-02T18%3A30%3A00.000Z sent 21:54:14.240
+[holdday] held 2000 ms: /functions/v1/api/me/vocal-load?day=2026-12-02&since=2026-12-02T18%3A30%3A00.000Z sent 21:54:17.096
+  ✓ sidecar allowed in this browser (desktop Chromium; on the single stream there is no block at all) 
+
+-- Tuner (listens until stopped: 7 s)
+  ✓ reached through its hub, start button visible                      
+  ✓ gauge visible in the panel, today's total so far                   "Vocal load today" "0% of daily budget"
+  ✓ load feed stubbed out: no session stored, no register input opened opened [], rows 0
+[holdday] held 2000 ms: /functions/v1/api/me/vocal-load?day=2026-12-03&since=2026-12-02T18%3A30%3A00.000Z sent 21:54:39.227
+[holdday] held 2000 ms: /functions/v1/api/me/vocal-load?day=2026-12-02&since=2026-12-02T18%3A30%3A00.000Z sent 21:54:42.924
+  ✓ feature result identical with the load feed live                   off {"pitch":"100%","freq":261.7,"stability":100} | on {"pitch":"100%","freq":261.7,"stability":100}
+  ✓ one stream: the feature's analyser and the register input both on it, nothing opened for the load opened this run []
+  ✓ feature's own track still live, unmuted, NS/AGC/EC unchanged       on: ns false agc false ec true muted false | off: ns false agc false ec true
+  ✓ feature's own analyser hears the same tone                         on 261.7 Hz rms 0.265 | off 261.6 Hz rms 0.2703
+  ✓ stored: exactly 1 new session, ended                               [{"active_seconds":7.262,"ended":true,"load":13.9879321915821,"median_rms":0.266208959425268,"p5_midi":60.0027079244699,"p95_midi":60.0033113248561}]
+  ✓ active seconds ≈ time the feature listened (7.24 s, −1.8/+0.3)     7.262 s
+  ✓ stored load = active × 1.925926 (hand), within 0.5%                stored 13.9879 vs hand 13.9861
+  ✓ pitch stored ≈ 60                                                  p5 60.003, p95 60.003
+  ✓ gauge moved while the feature ran                                  mid-run 0.2048% vs before 0.0000% (at 3 s 0.0000%; last reading once ready 7200 ms in; session from 65 ms, ready 6800 ms)
+  ✓ gauge = today's stored total / 6800                                "0.2% of daily budget" pct 0.205705 vs 0.205705
+
+-- Breath Control (a held tone, stopped at 8 s)
+  ✓ reached through its hub, start button visible                      
+  ✓ gauge visible in the panel, today's total so far                   "Vocal load today" "0.2% of daily budget"
+  ✓ load feed stubbed out: no session stored, no register input opened opened [], rows 1
+[holdday] held 2000 ms: /functions/v1/api/me/vocal-load?day=2026-12-03&since=2026-12-02T18%3A30%3A00.000Z sent 21:55:03.054
+[holdday] held 2000 ms: /functions/v1/api/me/vocal-load?day=2026-12-02&since=2026-12-02T18%3A30%3A00.000Z sent 21:55:06.141
+  ✓ feature result identical with the load feed live                   off {"acc":"80%","samples":484} | on {"acc":"80%","samples":483}
+  ✓ one stream: the feature's analyser and the register input both on it, nothing opened for the load opened this run []
+  ✓ feature's own track still live, unmuted, NS/AGC/EC unchanged       on: ns false agc false ec true muted false | off: ns false agc false ec true
+  ✓ feature's own analyser hears the same tone                         on 261.7 Hz rms 0.2651 | off 261.7 Hz rms 0.2644
+  ✓ stored: exactly 1 new session, ended                               [{"active_seconds":8.034,"ended":true,"load":15.4752488294451,"median_rms":0.265913107921186,"p5_midi":60.002627746176,"p95_midi":60.0029924771098}]
+  ✓ active seconds ≈ time the feature listened (8.04 s, −1.8/+0.3)     8.034 s
+  ✓ stored load = active × 1.925926 (hand), within 0.5%                stored 15.4752 vs hand 15.4729
+  ✓ pitch stored ≈ 60                                                  p5 60.003, p95 60.003
+  ✓ gauge moved while the feature ran                                  mid-run 0.4324% vs before 0.2057% (at 3 s 0.2057%; last reading once ready 8003 ms in; session from 51 ms, ready 6304 ms)
+  ✓ gauge = today's stored total / 6800                                "0.4% of daily budget" pct 0.433282 vs 0.433282
+
+-- Real-Time Feedback (register input; stopped at 7 s)
+  ✓ reached through its hub, start button visible                      
+  ✓ gauge visible in the panel, today's total so far                   "Vocal load today" "0.4% of daily budget"
+  ✓ load feed stubbed out: no session stored                           opened [], rows 2
+[holdday] held 2000 ms: /functions/v1/api/me/vocal-load?day=2026-12-03&since=2026-12-02T18%3A30%3A00.000Z sent 21:55:31.556
+[holdday] held 2000 ms: /functions/v1/api/me/vocal-load?day=2026-12-02&since=2026-12-02T18%3A30%3A00.000Z sent 21:55:34.751
+  ✓ feature result identical with the load feed live                   off {"Pitch":"checklist-icon good In tune","Stability":"checklist-icon good Steady","Breath":"checklist-icon good Steady breath support","Register":"checklist-icon good Balanced tone"} | on {"Pitch":"checklist-icon good In tune","Stability":"checklist-icon good Steady","Breath":"checklist-icon good Steady breath support","Register":"checklist-icon good Balanced tone"}
+  ✓ no second register stream opened for the load                      on [] | off []
+  ✓ stored: exactly 1 new session, ended                               [{"active_seconds":7.036,"ended":true,"load":13.5529889209113,"median_rms":0.266001828381232,"p5_midi":60.0025607290413,"p95_midi":60.0029790800078}]
+  ✓ active seconds ≈ time the feature listened (7.04 s, −1.8/+0.3)     7.036 s
+  ✓ stored load = active × 1.925926 (hand), within 0.5%                stored 13.5530 vs hand 13.5508
+  ✓ pitch stored ≈ 60                                                  p5 60.003, p95 60.003
+  ✓ gauge moved while the feature ran                                  mid-run 0.6317% vs before 0.4333% (at 3 s 0.4333%; last reading once ready 7006 ms in; session from 54 ms, ready 5554 ms)
+  ✓ gauge = today's stored total / 6800                                "0.6% of daily budget" pct 0.632591 vs 0.632591
+  ✓ page errors                                                        none
+
+-- reload: every gauge resumes today's total from the server
+[holdday] held 2000 ms: /functions/v1/api/me/vocal-load?day=2026-11-20 sent 21:55:42.596
+  ✓ tuner: same total after reload, not 0                              "0.6% of daily budget"
+  ✓ breath: same total after reload, not 0                             "0.6% of daily budget"
+  ✓ livefb: same total after reload, not 0                             "0.6% of daily budget"
+  ✓ coach: same total after reload, not 0                              "0.6% of daily budget"
+  ✓ daily table = sum of every session                                 [{"day":"2026-12-03","total_load":43.0161699419384}] vs 43.0162
+
+-- all four languages (switched with the Profile language buttons)
+  ✓ fr: all 4 gauges' label and value in fr                            "Charge vocale du jour" "0,6 % du budget quotidien"
+  ✓ es: all 4 gauges' label and value in es                            "Carga vocal de hoy" "0,6 % del presupuesto diario"
+  ✓ tr: all 4 gauges' label and value in tr                            "Bugünkü ses yükü" "Günlük bütçe: %0,6"
+  ✓ en: all 4 gauges' label and value in en                            "Vocal load today" "0.6% of daily budget"
+  ✓ page errors                                                        none
+[holdday] held 2000 ms: /functions/v1/api/me/vocal-load?day=2026-11-20 sent 21:55:52.379
+
+-- Safari user agent: one stream, so sidecar features feed the load here too and show their gauge
+  ✓ no sidecar block left (VL_SIDECAR_BLOCKED gone)                    
+[holdday] held 2000 ms: /functions/v1/api/me/vocal-load?day=2026-12-03&since=2026-12-02T18%3A30%3A00.000Z sent 21:56:02.665
+[holdday] held 2000 ms: /functions/v1/api/me/vocal-load?day=2026-12-02&since=2026-12-02T18%3A30%3A00.000Z sent 21:56:06.076
+  ✓ tuner fed the load on the one stream: one session stored           opened [], rows 3→4
+  ✓ every feature's gauge shown                                        all shown
+
+-- signed out
+  ✓ every gauge hidden when signed out                                 all hidden
+
+[cleanup] deleted 1 test account(s) this run created; 0 left of voxcoach-vlh-1796248447366@example.com
+
+53 passed, 0 failed

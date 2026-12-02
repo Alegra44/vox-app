@@ -1,0 +1,58 @@
+== local deploy/ + production backend
+   mic: 261.63 Hz (MIDI 60)
+[localBackend] slow, shuffled answers: 200–1500 ms, swaps; VOX_SLOW_SEED=951263200 (VOX_SLOW=0: off)
+   signed up voxcoach-vlh-1796247586764@example.com
+  ✓ sidecar allowed in this browser (desktop Chromium; on the single stream there is no block at all) 
+
+-- Breath Control (a held tone, stopped at 8 s)
+  ✓ reached through its hub, start button visible                      
+  ✓ gauge visible in the panel, today's total so far                   "Vocal load today" "0% of daily budget"
+  ✓ load feed stubbed out: no session stored, no register input opened opened [], rows 0
+  ✗ feature result identical with the load feed live                   off {"acc":"80%","samples":484} | on {"acc":"90%","samples":606}
+  ✓ one stream: the feature's analyser and the register input both on it, nothing opened for the load opened this run []
+  ✓ feature's own track still live, unmuted, NS/AGC/EC unchanged       on: ns false agc false ec true muted false | off: ns false agc false ec true
+  ✓ feature's own analyser hears the same tone                         on 261.7 Hz rms 0.2718 | off 261.7 Hz rms 0.2645
+  ✓ stored: exactly 1 new session, ended                               [{"active_seconds":10.083,"ended":true,"load":19.4212273058472,"median_rms":0.266093358879377,"p5_midi":60.0026221449365,"p95_midi":60.0029346155535}]
+  ✓ active seconds ≈ time the feature listened (10.09 s, −1.8/+0.3)    10.083 s
+  ✓ stored load = active × 1.925926 (hand), within 0.5%                stored 19.4212 vs hand 19.4191
+  ✓ pitch stored ≈ 60                                                  p5 60.003, p95 60.003
+  ✓ gauge moved while the feature ran                                  mid-run 0.2842% vs before 0.0000% (session ready 10032 ms after start)
+  ✓ gauge = today's stored total / 6800                                "0.3% of daily budget" pct 0.285606 vs 0.285606
+
+-- Real-Time Feedback (register input; stopped at 7 s)
+  ✓ reached through its hub, start button visible                      
+  ✓ gauge visible in the panel, today's total so far                   "Vocal load today" "0.3% of daily budget"
+  ✓ load feed stubbed out: no session stored                           opened [], rows 1
+  ✓ feature result identical with the load feed live                   off {"Pitch":"checklist-icon good In tune","Stability":"checklist-icon good Steady","Breath":"checklist-icon good Steady breath support","Register":"checklist-icon good Balanced tone"} | on {"Pitch":"checklist-icon good In tune","Stability":"checklist-icon good Steady","Breath":"checklist-icon good Steady breath support","Register":"checklist-icon good Balanced tone"}
+  ✓ no second register stream opened for the load                      on [] | off []
+  ✓ stored: exactly 1 new session, ended                               [{"active_seconds":10.069,"ended":true,"load":19.3940783797725,"median_rms":0.266077203453248,"p5_midi":60.0025860252275,"p95_midi":60.0030078425915}]
+  ✓ active seconds ≈ time the feature listened (10.07 s, −1.8/+0.3)    10.069 s
+  ✓ stored load = active × 1.925926 (hand), within 0.5%                stored 19.3941 vs hand 19.3921
+  ✓ pitch stored ≈ 60                                                  p5 60.003, p95 60.003
+  ✓ gauge moved while the feature ran                                  mid-run 0.5695% vs before 0.2856% (session ready 10014 ms after start)
+  ✓ gauge = today's stored total / 6800                                "0.6% of daily budget" pct 0.570813 vs 0.570813
+  ✓ page errors                                                        none
+
+-- reload: every gauge resumes today's total from the server
+  ✓ breath: same total after reload, not 0                             "0.6% of daily budget"
+  ✓ livefb: same total after reload, not 0                             "0.6% of daily budget"
+  ✓ coach: same total after reload, not 0                              "0.6% of daily budget"
+  ✓ daily table = sum of every session                                 [{"day":"2026-12-03","total_load":38.8153056856196}] vs 38.8153
+
+-- all four languages (switched with the Profile language buttons)
+  ✓ fr: all 3 gauges' label and value in fr                            "Charge vocale du jour" "0,6 % du budget quotidien"
+  ✓ es: all 3 gauges' label and value in es                            "Carga vocal de hoy" "0,6 % del presupuesto diario"
+  ✓ tr: all 3 gauges' label and value in tr                            "Bugünkü ses yükü" "Günlük bütçe: %0,6"
+  ✓ en: all 3 gauges' label and value in en                            "Vocal load today" "0.6% of daily budget"
+  ✓ page errors                                                        none
+
+-- Safari user agent: one stream, so sidecar features feed the load here too and show their gauge
+  ✓ no sidecar block left (VL_SIDECAR_BLOCKED gone)                    
+  ✓ every feature's gauge shown                                        all shown
+
+-- signed out
+  ✓ every gauge hidden when signed out                                 all hidden
+
+[cleanup] deleted 1 test account(s) this run created; 0 left of voxcoach-vlh-1796247586764@example.com
+
+37 passed, 1 failed

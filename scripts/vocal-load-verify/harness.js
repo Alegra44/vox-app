@@ -124,10 +124,17 @@ async function runOnce(page, F, { live }) {
   await page.waitForFunction(F.active, null, { timeout: 15000 });
   if (F.listening) await page.waitForFunction(F.listening, null, { timeout: 15000, polling: 20 }); // listening starts later than active
   const tStart = Date.now();
+  // The gauge moves once the session is built, when today's state has come back from the server (the slow proxy: up
+  // to a few seconds; release L caps it at 10 s). A page-side watcher keeps the latest gauge reading taken once the
+  // session is ready, from the mid point on, while the feature runs: read at its end, not at a fixed 3 s. It doesn't
+  // wait, so the feature's own timing (stopAfter) is unchanged.
+  await page.evaluate(midMs => { const t0 = performance.now(); window.__vlMid = null; clearInterval(window.__vlMidTimer);
+    window.__vlSeen = { run: null, ready: null };
+    window.__vlMidTimer = setInterval(() => { const at = performance.now() - t0;
+      if (vlRun && window.__vlSeen.run === null) window.__vlSeen.run = Math.round(at);
+      if (vlRun && vlRun.ready && window.__vlSeen.ready === null) window.__vlSeen.ready = Math.round(at);
+      if (at >= midMs && vlRun && vlRun.ready && !vlRun.ending) window.__vlMid = { pct: vlPercent(), readyMs: Math.round(at) }; }, 50); }, F.mid || 3000);
   await sleep(F.mid || 3000);
-  // the gauge moves once the session is built, when today's state has come back from the server (the slow proxy: up to
-  // a few seconds; the cap is release L's 10 s limit). Waiting for that, not a fixed 3 s, before reading it.
-  const readyMs = await page.waitForFunction(() => !vlRun || vlRun.ready, null, { timeout: 12000, polling: 50 }).then(() => Date.now() - tStart, () => null);
   const mid = await page.evaluate(() => {
     const tr = typeof micStream !== 'undefined' && micStream && micStream.getAudioTracks()[0], s = tr ? tr.getSettings() : {};
     let rms = null, freq = null;
@@ -142,7 +149,10 @@ async function runOnce(page, F, { live }) {
   const listened = (Date.now() - tStart) / 1000;
   await sleep(700);
   const result = F.snap && F.stopAfter ? F.snapped : await page.evaluate(F.result);
-  mid.readyMs = readyMs;
+  const late = await page.evaluate(() => { clearInterval(window.__vlMidTimer); return window.__vlMid; });
+  mid.seen = await page.evaluate(() => window.__vlSeen);
+  mid.pct3 = mid.pct; mid.readyMs = late ? late.readyMs : null;
+  if (late && late.pct > mid.pct) mid.pct = late.pct; // the gauge's last reading while the feature ran, once the session was ready
   return { result, mid, listened };
 }
 const uid = () => db(`select id from auth.users where email = '${email}'`)[0].id;
@@ -199,7 +209,7 @@ async function feature(page, F) {
   check(`stored load = active × ${TONE.rate.toFixed(6)} (hand), within 0.5%`, Math.abs(l - a * TONE.rate) <= 0.005 * a * TONE.rate, `stored ${l.toFixed(4)} vs hand ${(a * TONE.rate).toFixed(4)}`);
   check(`pitch stored ≈ ${TONE.midi}`, Math.abs(mine[0]?.p5_midi - TONE.midi) < 0.2 && Math.abs(mine[0]?.p95_midi - TONE.midi) < 0.2, `p5 ${Number(mine[0]?.p5_midi).toFixed(3)}, p95 ${Number(mine[0]?.p95_midi).toFixed(3)}`);
   // (a capture under 2 s, like Pitch Match's in batch1.js, can be over before today's state has come back from the server)
-  if (!F.shortCapture) check('gauge moved while the feature ran', m.pct > totalLoad / BUDGET * 100, `mid-run ${m.pct.toFixed(4)}% vs before ${(totalLoad / BUDGET * 100).toFixed(4)}% (session ready ${m.readyMs == null ? 'not in 12 s' : m.readyMs + ' ms'} after start)`);
+  if (!F.shortCapture) check('gauge moved while the feature ran', m.pct > totalLoad / BUDGET * 100, `mid-run ${m.pct.toFixed(4)}% vs before ${(totalLoad / BUDGET * 100).toFixed(4)}% (at 3 s ${m.pct3.toFixed(4)}%; ${m.readyMs == null ? 'no reading once ready' : 'last reading once ready ' + m.readyMs + ' ms in'}; session from ${m.seen && m.seen.run} ms, ready ${m.seen && m.seen.ready} ms)`);
   totalLoad += l;
   g = await gauge(page, F.gauge);
   const p = totalLoad / BUDGET * 100;

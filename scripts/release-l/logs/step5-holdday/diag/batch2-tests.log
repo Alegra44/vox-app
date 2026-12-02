@@ -1,0 +1,50 @@
+== local deploy/ + production backend
+   mic: 261.63 Hz (MIDI 60)
+[localBackend] slow, shuffled answers: 200–1500 ms, swaps; VOX_SLOW_SEED=951878897 (VOX_SLOW=0: off)
+   signed up voxcoach-vlh-1796248202506@example.com
+[holdday] held 3500 ms: /functions/v1/api/me/vocal-load?day=2026-12-03&since=2026-12-02T18%3A30%3A00.000Z sent 21:50:10.672
+[holdday] held 3500 ms: /functions/v1/api/me/vocal-load?day=2026-12-02&since=2026-12-02T18%3A30%3A00.000Z sent 21:50:15.437
+  ✓ sidecar allowed in this browser (desktop Chromium; on the single stream there is no block at all) 
+
+-- Breath Control (a held tone, stopped at 8 s)
+  ✓ reached through its hub, start button visible                      
+  ✓ gauge visible in the panel, today's total so far                   "Vocal load today" "0% of daily budget"
+  ✓ load feed stubbed out: no session stored, no register input opened opened [], rows 0
+[holdday] held 3500 ms: /functions/v1/api/me/vocal-load?day=2026-12-03&since=2026-12-02T18%3A30%3A00.000Z sent 21:50:39.605
+  ✓ feature result identical with the load feed live                   off {"acc":"80%","samples":483} | on {"acc":"80%","samples":483}
+  ✓ one stream: the feature's analyser and the register input both on it, nothing opened for the load opened this run []
+  ✓ feature's own track still live, unmuted, NS/AGC/EC unchanged       on: ns false agc false ec true muted false | off: ns false agc false ec true
+  ✓ feature's own analyser hears the same tone                         on 261.7 Hz rms 0.2653 | off 261.7 Hz rms 0.272
+[holdday] held 3500 ms: /functions/v1/api/me/vocal-load?day=2026-12-02&since=2026-12-02T18%3A30%3A00.000Z sent 21:50:43.610
+  ✓ stored: exactly 1 new session, ended                               [{"active_seconds":8.035,"ended":true,"load":15.475624944682,"median_rms":0.266076521501304,"p5_midi":60.0025741115188,"p95_midi":60.0029902183404}]
+  ✓ active seconds ≈ time the feature listened (8.04 s, −1.8/+0.3)     8.035 s
+  ✓ stored load = active × 1.925926 (hand), within 0.5%                stored 15.4756 vs hand 15.4748
+  ✓ pitch stored ≈ 60                                                  p5 60.003, p95 60.003
+  ✗ gauge moved while the feature ran                                  mid-run 0.0000% vs before 0.0000% (at 3 s 0.0000%; no reading once ready; session from 50 ms, ready null ms)
+  ✓ gauge = today's stored total / 6800                                "0.2% of daily budget" pct 0.227583 vs 0.227583
+  ✓ page errors                                                        none
+
+-- reload: every gauge resumes today's total from the server
+[holdday] held 3500 ms: /functions/v1/api/me/vocal-load?day=2026-12-03&since=2026-12-02T18%3A30%3A00.000Z sent 21:50:51.191
+  ✓ breath: same total after reload, not 0                             "0.2% of daily budget"
+  ✓ coach: same total after reload, not 0                              "0.2% of daily budget"
+  ✓ daily table = sum of every session                                 [{"day":"2026-12-03","total_load":15.475624944682}] vs 15.4756
+
+-- all four languages (switched with the Profile language buttons)
+  ✓ fr: all 2 gauges' label and value in fr                            "Charge vocale du jour" "0,2 % du budget quotidien"
+  ✓ es: all 2 gauges' label and value in es                            "Carga vocal de hoy" "0,2 % del presupuesto diario"
+  ✓ tr: all 2 gauges' label and value in tr                            "Bugünkü ses yükü" "Günlük bütçe: %0,2"
+  ✓ en: all 2 gauges' label and value in en                            "Vocal load today" "0.2% of daily budget"
+  ✓ page errors                                                        none
+
+-- Safari user agent: one stream, so sidecar features feed the load here too and show their gauge
+  ✓ no sidecar block left (VL_SIDECAR_BLOCKED gone)                    
+  ✓ every feature's gauge shown                                        all shown
+
+-- signed out
+[holdday] held 3500 ms: /functions/v1/api/me/vocal-load?day=2026-11-20 sent 21:51:05.632
+  ✓ every gauge hidden when signed out                                 all hidden
+
+[cleanup] deleted 1 test account(s) this run created; 0 left of voxcoach-vlh-1796248202506@example.com
+
+25 passed, 1 failed
