@@ -4,11 +4,12 @@ State of the project when it moved machines. The detailed history of every featu
 and the commit messages carry deploy IDs and check results. This file covers what's in flight, what's waiting
 on a decision, and how to set the machine up again. It contains no secrets.
 
-## Branches on GitHub (2026-11-30)
+## Branches on GitHub (2026-12-02)
 
 | Branch | What it is |
 |---|---|
-| `master` | Everything, through release K, /me's real statuses and the page kept signed in (merge 16759c4), live as dpl_FVSxDQz1TrRWonDPV7tiQS3gHp62 with the api Edge Function version 12 |
+| `master` | Everything, through release L, a stopped Your Choir take stops and the vocal-load start's 10 s limit (merge 80bd851), live as dpl_FgrbWzCA54s6zv21jxhp9aShJXFW with the api Edge Function version 12 |
+| `review/l-prod` | Release L's production checks (design/reliability/review-l-prod/NOTES.md), prodL.sh and its logs; not on master |
 | `review/k-prod` | Release K's production checks (design/reliability/review-k-prod/NOTES.md), prodK.sh, kcheck on DV_URL; not on master |
 | `survey/octave` | Survey I, octave slips in noisy rooms (design/accuracy/SURVEY_I.md, scripts/survey-i/): kept as its record |
 | `accuracy/g` | Release G, the octave hold in Pitch Dragon and the Rift: failed its gate, not shipping (design/accuracy/RELEASE_G.md); kept as a record, never to merge |
@@ -37,7 +38,10 @@ its worktree removed).
 
 **The House Lights redesign is complete (phases 1–10, HOUSE_LIGHTS.md v3.0).**
 
-Production: https://deploy-alegra1122.vercel.app (Vercel project `deploy`, scope `alegra1122`). Live since 2026-11-29:
+Production: https://deploy-alegra1122.vercel.app (Vercel project `deploy`, scope `alegra1122`). Live since 2026-12-02:
+release L, **dpl_FgrbWzCA54s6zv21jxhp9aShJXFW** (master's merge 80bd851; deploy-gimichugy-alegra1122.vercel.app), app only,
+the api still **version 12**. **The rollback target stays K (below) until the scores4b/live question is settled**
+(release L, below). Before L, from 2026-11-29:
 release K, **dpl_FVSxDQz1TrRWonDPV7tiQS3gHp62** (master's merge 16759c4; deploy-mqco91pvj-alegra1122.vercel.app), **the
 app's rollback target from now on**, with the api Edge Function **version 12** (K's statuses; no migration). Rollback:
 the app to J (dpl_4gvARESCEVUC1QYcLcWqAkTvHSyv) and the api from master before K's merge (05a4500); an older app treats
@@ -933,6 +937,18 @@ Spec, results and the user's review: design/warmup/RELEASE_F.md (the survey: des
   next case's window, when one GET /me/vocal-load?day read is slow (5.1 s seen; median ~0.65 s). Production K 2/10 vs
   J 0/10; the same origin K 0/10 vs J 1/10; K and J send identical requests. Rerun it; a test-side fix is in STOPCHECK.md.
   This closes ME404's uncovered case (an episode past 30 s + 7.75 s): now 503, signed in, retried.
+- **Release L (2026-12-02), live: dpl_FgrbWzCA54s6zv21jxhp9aShJXFW; api still version 12. The rollback target stays K,
+  dpl_FVSxDQz1TrRWonDPV7tiQS3gHp62, until the scores4b/live question below is settled.** App only
+  (design/reliability/RELEASE_L.md): a Your Choir take exists from the tap on Record, so a stop, a leave or a second tap
+  while it starts ends it cleanly (the window stopcheck kept hitting: after Record, before the recorder starts), and a
+  start that throws (a damaged take) clears it with `yc_failed`; the vocal-load session is built at most 10 s after it
+  starts, from the last good day read's cached sessions when the read hasn't answered (VL_READ_LIMIT.md). Merged
+  --no-ff (80bd851), deployed by the user, cv-live IDENTICAL. Production (review/l-prod, NOTES.md): ycprobe's stop
+  cases 8/8 on the live page, stopcheck 3/3 (10 min apart), prod.sh core all pass but scores4b and live, which failed
+  on the first run and on the rerun, each time on different values in tools L doesn't touch, while K's deployment
+  passed both in the same session. **Open:** three more runs of each on L and K alternating (user, 2026-12-02); real
+  only if a value moves the same way in every L run and sits outside every K run. Deleted 2026-12-02: fix/l (231dee2,
+  merged) and fix/stopcheck (0a36395, merged with fix/l).
 - Octave slips: closed (user, 2026-11-30). Survey I's continuity rule gained 13–19% at 10 dB; Survey I2's first peak
   within k of the highest moves right readings an octave up on clean vibrato (k 0.85: 228 frames). No next step.
   (design/accuracy/SURVEY_I.md, SURVEY_I2.md.)
@@ -1015,5 +1031,11 @@ billing columns server-only · vibrato tolerance in pitch graders.
    - **SQL by hand:** `npx supabase db query --local "…"`, or
      `docker exec -i supabase_db_voxcoach-app psql -U postgres` (several statements in one session).
 
-9. **Claude Code memory.** Claude's notes were stored on the Windows machine and won't come along. This file
+9. **Git hooks: the secret check before every push.** `scripts/hooks/pre-push` runs the secret check
+   (scripts/secretcheck.sh's patterns) on what a push sends and refuses it on any hit, printing file and line, never
+   the value. A fresh clone needs it switched on again: `git config core.hooksPath scripts/hooks`. **`--no-verify` is
+   never used**: a refused push means the commit is rewritten without the secret. This Mac has `core.fileMode false`,
+   so a new script's executable bit goes in with `git update-index --chmod=+x <file>`.
+
+10. **Claude Code memory.** Claude's notes were stored on the Windows machine and won't come along. This file
    replaces them. On the Mac, ask Claude to read `HANDOFF.md` and `CHOIR_WORLD_ROADMAP.md` first.
