@@ -40,8 +40,8 @@ its worktree removed).
 
 Production: https://deploy-alegra1122.vercel.app (Vercel project `deploy`, scope `alegra1122`). Live since 2026-12-02:
 release L, **dpl_FgrbWzCA54s6zv21jxhp9aShJXFW** (master's merge 80bd851; deploy-gimichugy-alegra1122.vercel.app), app only,
-the api still **version 12**. **The rollback target stays K (below) until the scores4b/live question is settled**
-(release L, below). Before L, from 2026-11-29:
+the api still **version 12**, **the app's rollback target from now on** (scores4b/live settled as noise, 2026-12-03:
+release L, below). Rollback: the app to K (dpl_FVSxDQz1TrRWonDPV7tiQS3gHp62). Before L, from 2026-11-29:
 release K, **dpl_FVSxDQz1TrRWonDPV7tiQS3gHp62** (master's merge 16759c4; deploy-mqco91pvj-alegra1122.vercel.app), **the
 app's rollback target from now on**, with the api Edge Function **version 12** (K's statuses; no migration). Rollback:
 the app to J (dpl_4gvARESCEVUC1QYcLcWqAkTvHSyv) and the api from master before K's merge (05a4500); an older app treats
@@ -82,6 +82,14 @@ the allow-list are live with B; a rollback of the app leaves both.
 - The fake mic drops out under memory pressure. Check free RAM before long prod runs.
 - About 35 headless sessions in about 10 minutes triggers Vercel's automatic IP challenge (403). Pace prod runs
   (`REG_PACE_MS`, `VF_PACE_MS`).
+- **The rollback rule** (production checks after a deploy): a failure that repeats on a rerun and isn't a network
+  error or a Supabase 503 means stop and tell the user. Before calling it, run the failing check against the previous
+  deployment (the rollback target) in the same session. If it's a rollback, the user promotes the previous deployment
+  and Claude reverts the merge on master. **For the known-noisy checks, scores4b and live, a repeated failure triggers
+  an A/B against the previous deployment, not a rollback by itself** (user, 2026-12-02): three more runs of each on
+  the new and the previous deployment, alternating, in one session; real only if a value moves the same way in every
+  run of the new one and sits outside every run of the previous one (scripts/release-l/settle.sh and settle.js on
+  review/l-prod; release L's settle, below).
 
 ## Order of work (set by the user, 2026-10-02)
 
@@ -937,8 +945,8 @@ Spec, results and the user's review: design/warmup/RELEASE_F.md (the survey: des
   next case's window, when one GET /me/vocal-load?day read is slow (5.1 s seen; median ~0.65 s). Production K 2/10 vs
   J 0/10; the same origin K 0/10 vs J 1/10; K and J send identical requests. Rerun it; a test-side fix is in STOPCHECK.md.
   This closes ME404's uncovered case (an episode past 30 s + 7.75 s): now 503, signed in, retried.
-- **Release L (2026-12-02), live: dpl_FgrbWzCA54s6zv21jxhp9aShJXFW; api still version 12. The rollback target stays K,
-  dpl_FVSxDQz1TrRWonDPV7tiQS3gHp62, until the scores4b/live question below is settled.** App only
+- **Release L (2026-12-02), live: dpl_FgrbWzCA54s6zv21jxhp9aShJXFW, the app's rollback target (from 2026-12-03); api
+  still version 12.** App only
   (design/reliability/RELEASE_L.md): a Your Choir take exists from the tap on Record, so a stop, a leave or a second tap
   while it starts ends it cleanly (the window stopcheck kept hitting: after Record, before the recorder starts), and a
   start that throws (a damaged take) clears it with `yc_failed`; the vocal-load session is built at most 10 s after it
@@ -946,9 +954,18 @@ Spec, results and the user's review: design/warmup/RELEASE_F.md (the survey: des
   --no-ff (80bd851), deployed by the user, cv-live IDENTICAL. Production (review/l-prod, NOTES.md): ycprobe's stop
   cases 8/8 on the live page, stopcheck 3/3 (10 min apart), prod.sh core all pass but scores4b and live, which failed
   on the first run and on the rerun, each time on different values in tools L doesn't touch, while K's deployment
-  passed both in the same session. **Open:** three more runs of each on L and K alternating (user, 2026-12-02); real
-  only if a value moves the same way in every L run and sits outside every K run. Deleted 2026-12-02: fix/l (231dee2,
-  merged) and fix/stopcheck (0a36395, merged with fix/l).
+  passed both in the same session. **Settled as noise (2026-12-03):** three more runs of each on L and K alternating
+  in one session (scripts/release-l/settle.sh; L 5 and K 4 of each with the first ones); real only if a value moves
+  the same way in every L run and sits outside every K run: none (scripts/release-l/settle.js; at most 2 of 5 L runs
+  for any value). K failed scores4b in 2 of 4 runs and live in 3 of 4 (one of them a timeout) itself. The level of a
+  value drifts between sessions on both sides together (Register Coach chest: the local base build reads 67-68 in some
+  sessions and 71-72 in others, the site 1 below it either way), so a fixed gate from the local base build false-alarms.
+  Per-value tolerances from K's production runs (the site minus base difference, symmetric, never tighter than ±2) do
+  not hold: left out one at a time, a K run breaks the other K runs' tolerances on 2-5 values, and even all nine runs
+  as A/As leave 1-6 values outside in 7 of 9 (heavy tails: Resonance ripple jumps by up to 54 either way, Voice
+  Quality centroid by 6 Hz, Register Drills chest by 6). Not wired into the checks; results on review/l-prod
+  (settle-2026-12-02T17-56-56/). Deleted 2026-12-02: fix/l (231dee2, merged) and fix/stopcheck (0a36395, merged with
+  fix/l).
 - Octave slips: closed (user, 2026-11-30). Survey I's continuity rule gained 13–19% at 10 dB; Survey I2's first peak
   within k of the highest moves right readings an octave up on clean vibrato (k 0.85: 228 frames). No next step.
   (design/accuracy/SURVEY_I.md, SURVEY_I2.md.)
