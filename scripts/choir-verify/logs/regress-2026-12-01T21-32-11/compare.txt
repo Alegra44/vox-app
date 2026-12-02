@@ -1,0 +1,17 @@
+Choir regress: scripts/choir-verify/logs/regress-2026-12-01T21-32-11 (A/A ranges scripts/choir-verify/aa-ranges.json)
+
+pass  p5: runs passed base 3/3, branch 3/3 | 864 numbers compared, 0 moved | 35 variable lines (not compared) | lines only on base 1, only on branch 2
+    only on base:   t=18.336 chord 6 tempo 72 | Soprano mix 0.65 fx 1 rms 0.4135 Δ35¢ | Lead mix 0.85 fx 1 rms 0.5411 Δ35¢ | Alto mix 0.7 fx 1 rms 0.4454 Δ0¢ | Tenor mix 0.7 fx 1 r
+    only on branch: t=15.008 chord 5 tempo 72 | Soprano mix 0.65 fx 1 rms 0.4136 Δ-35¢ | Lead mix 0.85 fx 1 rms 0.5401 Δ-35¢ | Alto mix 0.7 fx 1 rms 0.4452 Δ0¢ | Tenor mix 0.7 fx 1
+    only on branch: t=18.347 chord 6 tempo 72 | Soprano mix 0.65 fx 1 rms 0.4136 Δ-35¢ | Lead mix 0.85 fx 1 rms 0.5419 Δ-35¢ | Alto mix 0.7 fx 1 rms 0.4457 Δ0¢ | Tenor mix 0.7 fx 1
+FAIL  p7: runs passed base 3/3, branch 3/3 | 584 numbers compared, 4 moved | 21 variable lines (not compared) | lines only on base 0, only on branch 0
+    moved: Timing5/6 notes heard: your voice arrived in the first 40% of the note · median 16 ms after it started92
+      slot 3: base [16,16,16] median 16 | branch [13,16,5] median 13 | moved -3, allowed ±2
+    moved: [report]  Tu actuación Notas sostenidas4/8 notas sostenidas a ±50 cents50AfinaciónNormalmente a 38 cents del objetivo en las 6 notas oídas77Ritmo5/6 n
+      slot 9: base [16,16,16] median 16 | branch [13,16,5] median 13 | moved -3, allowed ±2
+    moved: [report]  Performansınız Tutulan notalar4/8 nota ±50 sent içinde tutuldu50PerdeDuyulan 6 notada hedeften genellikle 38 sent uzakta77ZamanlamaDuyulan 6
+      slot 10: base [16,16,16] median 16 | branch [13,16,5] median 13 | moved -3, allowed ±2
+    moved: [report]  Your performance Notes held4/8 notes held within ±50 cents50PitchTypically 38 cents from the target across the 6 notes heard77Timing5/6 note
+      slot 9: base [16,16,16] median 16 | branch [13,16,5] median 13 | moved -3, allowed ±2
+
+GATE: FAIL (1 of 2 scripts)

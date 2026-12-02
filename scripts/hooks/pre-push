@@ -1,0 +1,31 @@
+#!/bin/bash
+# Refuses a push when what it sends adds a likely secret (scripts/secretcheck.sh's patterns). Prints the file and line of
+# each hit, never the value. Enabled with: git config core.hooksPath scripts/hooks
+# Range per ref: remote sha..local sha; a new branch: the commits not yet on any remote ref.
+cd "$(git rev-parse --show-toplevel)" || exit 1
+PAT="eyJ[A-Za-z0-9_-]{20,}\.|sb_secret_|super-secret-jwt|service_role_key|SERVICE_ROLE_KEY=|sk_(live|test)_|BEGIN [A-Z ]*PRIVATE|ghp_|whsec_|S3_PROTOCOL_ACCESS|Bearer [A-Za-z0-9]{12}|password[\"' ]*[:=] *[\"'][^\"']{6,}"
+FILES='\.env|secret|credential|\.pem|\.key$'
+Z=0000000000000000000000000000000000000000
+hits=0
+while read -r lref lsha rref rsha; do
+  [ "$lsha" = "$Z" ] && continue                                   # a delete sends nothing
+  if [ "$rsha" = "$Z" ]; then
+    base=$(git rev-list "$lsha" --not --remotes 2>/dev/null | tail -1)
+    [ -z "$base" ] && continue                                     # nothing new
+    range=("$base^" "$lsha"); git rev-parse -q --verify "$base^" >/dev/null || range=("$(git hash-object -t tree /dev/null)" "$lsha")
+  else range=("$rsha" "$lsha"); fi
+  # added lines: file:line (new side), no content; the hook and secretcheck.sh carry the patterns themselves
+  out=$(git diff -U0 "${range[@]}" -- . ':!scripts/secretcheck.sh' ':!scripts/hooks/pre-push' | PAT="$PAT" awk '
+    /^\+\+\+ / { f=substr($0,7); next }
+    /^@@/ { split($3,a,","); n=substr(a[1],2)+0; next }
+    /^\+/ { if (substr($0,2) ~ ENVIRON["PAT"]) print "  " f ":" n; n++; next }
+    /^ / { n++ }')
+  names=$(git diff --name-only --diff-filter=AM "${range[@]}" -- . ':!scripts/secretcheck.sh' ':!scripts/hooks/pre-push' | grep -iE "$FILES")
+  if [ -n "$out$names" ]; then
+    hits=1; echo "pre-push: likely secret in $lref (values not shown):" >&2
+    [ -n "$out" ] && echo "$out" >&2
+    [ -n "$names" ] && echo "$names" | sed 's/^/  file name: /' >&2
+  fi
+done
+[ $hits = 1 ] && { echo "pre-push: push refused. Remove it (rewrite the commit), then push again." >&2; exit 1; }
+exit 0

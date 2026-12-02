@@ -1,0 +1,50 @@
+Choir regress: scripts/choir-verify/logs/regress-2026-12-01T14-14-42 (A/A ranges scripts/choir-verify/aa-ranges.json)
+
+pass  desc: runs passed base 3/3, branch 3/3 | 66 numbers compared, 0 moved | 0 variable lines (not compared) | lines only on base 0, only on branch 0
+pass  fix: runs passed base 3/3, branch 3/3 | 78 numbers compared, 0 moved | 3 variable lines (not compared) | lines only on base 0, only on branch 0
+pass  live: runs passed base 3/3, branch 3/3 | 144 numbers compared, 0 moved | 0 variable lines (not compared) | lines only on base 1, only on branch 1
+    only on base:   live sha acae9792ffa113aa local sha 30858850caa1c6b4 DIFFERENT
+    only on branch: live sha 30858850caa1c6b4 local sha 30858850caa1c6b4 IDENTICAL
+pass  live5: runs passed base 3/3, branch 3/3 | 65 numbers compared, 0 moved | 16 variable lines (not compared) | lines only on base 1, only on branch 1
+    only on base:   live sha acae9792ffa113aa local sha 30858850caa1c6b4 DIFFERENT
+    only on branch: live sha 30858850caa1c6b4 local sha 30858850caa1c6b4 IDENTICAL
+pass  live6: runs passed base 3/3, branch 3/3 | 129 numbers compared, 0 moved | 1 variable lines (not compared) | lines only on base 1, only on branch 1
+    only on base:   live sha acae9792ffa113aa local sha 30858850caa1c6b4 DIFFERENT
+    only on branch: live sha 30858850caa1c6b4 local sha 30858850caa1c6b4 IDENTICAL
+pass  live7: runs passed base 3/3, branch 3/3 | 72 numbers compared, 0 moved | 13 variable lines (not compared) | lines only on base 1, only on branch 1
+    only on base:   live HTML DIFFERENT (live 1920479 B, local 1924450 B)
+    only on branch: live HTML IDENTICAL to deploy/index.html
+pass  live9: runs passed base 3/3, branch 3/3 | 10 numbers compared, 0 moved | 1 variable lines (not compared), 2 not gated (network) | lines only on base 1, only on branch 1
+    only on base:   live HTML identical to deploy/index.html: false (1920479 bytes)
+    only on branch: live HTML identical to deploy/index.html: true (1924450 bytes)
+pass  modalz: runs passed base 3/3, branch 3/3 | 18 numbers compared, 0 moved | 0 variable lines (not compared) | lines only on base 0, only on branch 0
+pass  p10: runs passed base 3/3, branch 3/3 | 302 numbers compared, 0 moved | 2 variable lines (not compared) | lines only on base 0, only on branch 0
+FAIL  p5: runs passed base 3/3, branch 3/3 | 864 numbers compared, 1 moved | 36 variable lines (not compared) | lines only on base 1, only on branch 3
+    moved: '    Notes held4/8 notes held within ±50 cents50PitchTypically 46 cents from the target across the 8 notes heard72Timing8/8 notes heard: your voice ar
+      slot 9: base [16,16,16] median 16 | branch [11,11,21] median 11 | moved -5, allowed ±2
+    only on base:   t=5.008 chord 2 tempo 72 | Soprano mix 0.65 fx 1 rms 0.4138 Δ-35¢ | Lead mix 0.85 fx 1 rms 0.5404 Δ-35¢ | Alto mix 0.7 fx 1 rms 0.4449 Δ0¢ | Tenor mix 0.7 fx 1 
+    only on branch: t=15.008 chord 5 tempo 72 | Soprano mix 0.65 fx 1 rms 0.4139 Δ35¢ | Lead mix 0.85 fx 1 rms 0.5411 Δ35¢ | Alto mix 0.7 fx 1 rms 0.4452 Δ0¢ | Tenor mix 0.7 fx 1 r
+    only on branch: t=21.685 chord 7 tempo 72 | Soprano mix 0.65 fx 1 rms 0.4134 Δ0¢ | Lead mix 0.85 fx 1 rms 0.5406 Δ0¢ | Alto mix 0.7 fx 1 rms 0.4454 Δ0¢ | Tenor mix 0.7 fx 1 rms
+    only on branch: t=5.008 chord 2 tempo 72 | Soprano mix 0.65 fx 0 rms 0 Δnull¢ | Lead mix 0.85 fx 0 rms 0 Δnull¢ | Alto mix 0.7 fx 1 rms 0.4448 Δ0¢ | Tenor mix 0.7 fx 0 rms 0 Δn
+FAIL  p7: runs passed base 3/3, branch 3/3 | 608 numbers compared, 4 moved | 12 variable lines (not compared) | lines only on base 0, only on branch 1
+    moved: What the mic heardMedian pitch G4 +24 cents (397.5 Hz), which is +24 cents from the target. 2 of 2 readings were within ±50 cents. Your voice was firs
+      slot 2: base [24,36,36] median 36 | branch [12,12,14] median 12 | moved -24, allowed ±12
+    moved: What the mic heardMedian pitch G4 +24 cents (397.5 Hz), which is +24 cents from the target. 2 of 2 readings were within ±50 cents. Your voice was firs
+      slot 3: base [397.5,400.2,400.2] median 400.2 | branch [394.7,394.7,395.2] median 394.7 | moved -5.5, allowed ±2.6999999999999886
+    moved: What the mic heardMedian pitch G4 +24 cents (397.5 Hz), which is +24 cents from the target. 2 of 2 readings were within ±50 cents. Your voice was firs
+      slot 4: base [24,36,36] median 36 | branch [12,12,14] median 12 | moved -24, allowed ±12
+    moved: What the mic heardMedian pitch G4 +24 cents (397.5 Hz), which is +24 cents from the target. 2 of 2 readings were within ±50 cents. Your voice was firs
+      slot 8: base [11,11,11] median 11 | branch [21,16,11] median 16 | moved 5, allowed ±2
+    only on branch: │ 0       │ 1     │ 'G4'   │ 181    │ 2      │ 16      │ 3133   │ 'held'      │
+pass  p7signed: runs passed base 3/3, branch 3/3 | 86 numbers compared, 0 moved | 5 variable lines (not compared) | lines only on base 0, only on branch 0
+pass  p8: runs passed base 3/3, branch 3/3 | 146 numbers compared, 0 moved | 0 variable lines (not compared) | lines only on base 0, only on branch 0
+pass  p9: runs passed base 3/3, branch 3/3 | 207 numbers compared, 0 moved | 3 variable lines (not compared) | lines only on base 0, only on branch 0
+pass  paywall: runs passed base 3/3, branch 3/3 | 31 numbers compared, 0 moved | 0 variable lines (not compared) | lines only on base 0, only on branch 0
+pass  peaks: runs passed base 3/3, branch 3/3 | 96 numbers compared, 0 moved | 8 variable lines (not compared) | lines only on base 0, only on branch 0
+pass  s6fr: runs passed base 3/3, branch 3/3 | 66 numbers compared, 0 moved | 0 variable lines (not compared) | lines only on base 0, only on branch 0
+pass  shot: runs passed base 3/3, branch 3/3 | 8 numbers compared, 0 moved | 0 variable lines (not compared) | lines only on base 0, only on branch 0
+pass  timing: runs passed base 3/3, branch 3/3 | 56 numbers compared, 0 moved | 0 variable lines (not compared) | lines only on base 0, only on branch 0
+pass  verify: runs passed base 3/3, branch 3/3 | 389 numbers compared, 0 moved | 9 variable lines (not compared) | lines only on base 0, only on branch 0
+pass  yc: runs passed base 3/3, branch 3/3 | 458 numbers compared, 0 moved | 1 variable lines (not compared) | lines only on base 0, only on branch 0
+
+GATE: FAIL (2 of 21 scripts)

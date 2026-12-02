@@ -1,0 +1,60 @@
+[localBackend] slow, shuffled answers: 200–1500 ms, swaps; VOX_SLOW_SEED=775925714 (VOX_SLOW=0: off)
+✓ eve stopped at 800 ms: enabled within 5 s true · {"disabled":false,"label":"Begin the loop","runner":"none","house":"up"} · restarts true · restart: nothing left to finish
+✓ eve stopped at 2600 ms: enabled within 5 s true · {"disabled":false,"label":"Begin the loop","runner":"none","house":"up"} · restarts true · restart: nothing left to finish
+✓ five stopped at 800 ms: enabled within 5 s true · {"disabled":false,"label":"Begin","runner":"none","house":"up"} · restarts true · restart: nothing left to finish
+✓ five stopped at 2600 ms: enabled within 5 s true · {"disabled":false,"label":"Begin","runner":"none","house":"up"} · restarts true · restart: nothing left to finish
+✗ Your Choir take left at 800 ms: house up, marks 0 · mic loop calls on Home {"autoCorrelate":0,"readRegisterFrame":0,"vlFeed":0} · vlFeed after leaving none · flags on none · vocal load 22.80 → 24.76, settled (allowed) #9 1154 ms after its end 22.8 → 24.76 · back: starting state true, starts again true · FAILED: Your Choir take at 800 ms, "starts again": the session it opened (#10, still running) didn't finish within 20 s of stopAllActiveSessions
+      49872 ── start Your Choir take
+      49878 end   (none open) by vlSidecar:15739 < singingSession:23016 < ycRecord:18812
+      49881 start #9 by vlFeed:15602 < window.<computed>:3 < tick:15745 < vlSidecar:15749
+      49881 feed  #9 on choir × 50 until 50674
+      50677 ── leave
+      50684 end   #9 OPENER DIFFERS (server state not in yet: deferred) by tick:15743 (opened by vlFeed:15602 < window.<computed>:3 < tick:15745 < vlSidecar:15749)
+      51837 write #9 ended 0.8 s → ok
+      51838 finish #9 DEFERRED, 1154 ms after its end · vlDay 22.8 → 24.76
+      58191 ── window ends
+      32699 net   GET /functions/v1/api/me/vocal-load?day → 200 in 825 ms
+      33524 net   GET /functions/v1/api/me/vocal-load?day → 200 in 369 ms
+      33894 net   PUT /functions/v1/api/me/vocal-load/sessions/:id → 200 in 1072 ms
+      38011 net   GET /functions/v1/api/me/vocal-load?day → 200 in 685 ms
+      38696 net   GET /functions/v1/api/me/vocal-load?day → 200 in 919 ms
+      40621 net   PUT /functions/v1/api/me/vocal-load/sessions/:id → 200 in 1152 ms
+      44544 net   GET /functions/v1/api/me/vocal-load?day → 200 in 551 ms
+      45096 net   GET /functions/v1/api/me/vocal-load?day → 200 in 1532 ms
+      46630 net   PUT /functions/v1/api/me/vocal-load/sessions/:id → 200 in 1339 ms
+      49885 net   GET /functions/v1/api/me/vocal-load?day → 200 in 564 ms
+      49943 net   PATCH /functions/v1/api/me/progress → 200 in 705 ms
+      50650 net   PATCH /functions/v1/api/me/progress → 200 in 1185 ms
+      50449 net   GET /functions/v1/api/me/vocal-load?day → 200 in 1386 ms
+      51839 net   PUT /functions/v1/api/me/vocal-load/sessions/:id → 200 in 1196 ms
+✗ Your Choir take left at 2600 ms: house up, marks 0 · mic loop calls on Home {"autoCorrelate":0,"readRegisterFrame":0,"vlFeed":0} · vlFeed after leaving none · flags on none · vocal load 74.40 → 80.82, settled (allowed) #11 at its end 74.4 → 80.82 · back: starting state true, starts again true · FAILED: Your Choir take at 2600 ms, "starts again": the session it opened (#12, still running) didn't finish within 20 s of stopAllActiveSessions
+      80540 ── start Your Choir take
+      80543 end   (none open) by vlSidecar:15739 < singingSession:23016 < ycRecord:18812
+      80553 start #11 by vlFeed:15602 < window.<computed>:3 < tick:15745 < vlSidecar:15749
+      80554 feed  #11 on choir × 158 until 83140
+      83144 ── leave
+      83150 end   #11 OPENER DIFFERS by tick:15743 (opened by vlFeed:15602 < window.<computed>:3 < tick:15745 < vlSidecar:15749)
+      83150 write #11 ended 2.6 s → ok
+      83150 finish #11 · vlDay 74.4 → 80.82
+      90658 ── window ends
+      60008 net   GET /functions/v1/api/me/vocal-load?day → 200 in 1026 ms
+      60314 net   PATCH /functions/v1/api/me/progress → 200 in 1231 ms
+      79335 net   PUT /functions/v1/api/me/vocal-load/sessions/:id → 200 in 898 ms
+      80599 net   PATCH /functions/v1/api/me/progress → 200 in 1074 ms
+      80581 net   GET /functions/v1/api/me/vocal-load?day → 200 in 1094 ms
+      81676 net   PATCH /functions/v1/api/me/progress → 200 in 1337 ms
+      81676 net   GET /functions/v1/api/me/vocal-load?day → 200 in 1456 ms
+      83155 net   PUT /functions/v1/api/me/vocal-load/sessions/:id → 200 in 723 ms
+✓ Studio Mode left at 800 ms: house up, marks 0 · mic loop calls on Home {"autoCorrelate":0,"readRegisterFrame":0,"vlFeed":0} · vlFeed after leaving none · flags on none · vocal load 130.48 → 132.46, settled (allowed) #13 1611 ms after its end 130.48 → 132.46 · back: starting state true, starts again true · skill scores after leaving none · result shown false · takes 0 → 0 · muted [] → [] · solo [] → [] · restart: nothing left to finish
+✓ Studio Mode left at 2600 ms: house up, marks 0 · mic loop calls on Home {"autoCorrelate":0,"readRegisterFrame":0,"vlFeed":0} · vlFeed after leaving none · flags on none · vocal load 132.52 → 138.98, settled (allowed) #15 at its end 132.52 → 138.98 · back: starting state true, starts again true · skill scores after leaving none · result shown false · takes 0 → 0 · muted [] → [] · solo [] → [] · restart: nothing left to finish
+✓ The Rift, "Back to Vocal World" at 800 ms: riftActive false · house up · Rift shown false, hub shown true · mic loop calls after {"autoCorrelate":0,"vlFeed":0} · vlRun false · back: starting state true, starts again true · restart: nothing left to finish
+✓ The Rift, "Back to Vocal World" at 2600 ms: riftActive false · house up · Rift shown false, hub shown true · mic loop calls after {"autoCorrelate":0,"vlFeed":0} · vlRun false · back: starting state true, starts again true · restart: nothing left to finish
+requests (count, median ms, max ms, statuses):
+  GET /functions/v1/api/me: 1, 668, 668, {"200":1}
+  GET /functions/v1/api/me/progress: 1, 1122, 1122, {"200":1}
+  GET /functions/v1/api/me/vocal-load?day: 55, 1072, 1707, {"200":55}
+  PATCH /functions/v1/api/me/progress: 9, 1126, 1403, {"200":9}
+  PUT /functions/v1/api/me/vocal-load/sessions/:id: 17, 1137, 1628, {"200":17}
+
+[cleanup] deleted 1 test account(s) this run created; 0 left of voxcoach-dvc-1796072254539@example.com
+2 failed

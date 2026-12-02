@@ -35,8 +35,30 @@ const arg = n => { const i = process.argv.indexOf(n); return i > 0 ? process.arg
 const ONLY4B = process.argv.includes('--only4b'), ONLYCHOIR = process.argv.includes('--onlychoir'), ONLY6 = process.argv.includes('--only6'), ONLY = arg('--tools') ? arg('--tools').split(',') : null;
 const CW = require('./choir5'), T6 = require('./tools6'), G8 = require('./games8');
 const ONLY8 = process.argv.includes('--only8');
+// --hold-read <ms> (local stack only, STOPCHECK): in the "starts again" step of case --hold-case <n> (default 1, counted
+// across the run), the slow proxy holds that session's GET /me/vocal-load?day=… <ms> longer (localBackend.hold), a slow
+// server read on purpose. Its timing is printed with that case.
+const HOLD_READ = Number(arg('--hold-read')) || 0, HOLD_CASE = Number(arg('--hold-case')) || 1;
+if (HOLD_READ && typeof global.__voxHold !== 'function') { console.error('--hold-read needs the local stack (VOX_BACKEND=local, localBackend.js) with the slow proxy'); process.exit(2); }
+let caseNo = 0;
 const TRACE = process.argv.includes('--trace'), SLOW_INPUT = Number(arg('--slow-input')) || 0, SLOW_STATE = Number(arg('--slow-state')) || 0;
+// STOPCHECK (design/reliability/STOPCHECK.md): every request the page makes to the backend, with its start and end on
+// the page's clock (performance.now), so a failed case prints the requests around it (which one was slow, and whether
+// the page sent anything else meanwhile); a count by kind at the end.
+const NET = [];
+let netOff = 0;
+const netKind = u => { const x = new URL(u); return x.pathname.replace(/[0-9a-f]{8}-[0-9a-f-]{27}/g, ':id') + (x.searchParams.has('day') ? '?day' : ''); };
+function netWatch(ctx) { // on the context: from the page's first request (the account load included)
+  const open = new Map();
+  ctx.on('request', r => { if (/supabase\.co|\/functions\/v1\//.test(r.url())) open.set(r, { t0: Date.now(), m: r.method(), k: netKind(r.url()) }); });
+  const done = (r, st) => { const e = open.get(r); if (!e) return; open.delete(r); NET.push({ ...e, t1: Date.now(), st }); };
+  ctx.on('requestfinished', async r => { const res = await r.response().catch(() => null); done(r, res ? res.status() : '?'); });
+  ctx.on('requestfailed', r => done(r, 'failed ' + ((r.failure() || {}).errorText || '')));
+}
+const netAround = (from, to) => NET.filter(e => e.t1 - netOff >= from && e.t0 - netOff <= to).map(e =>
+  `      ${Math.round(e.t0 - netOff)} net   ${e.m} ${e.k} → ${e.st} in ${e.t1 - e.t0} ms`).join('\n');
 const prepare = async ctx => {
+  netWatch(ctx);
   await ctx.addInitScript(VT.INIT);
   // warmupGate() is the first await of every mic opener (initAudio, openRegisterInput, vqCapture): delaying it delays them all
   if (SLOW_INPUT) await ctx.addInitScript(ms => document.addEventListener('DOMContentLoaded', () => {
@@ -51,6 +73,26 @@ const COUNTERS = () => {
   const wrap = (name, k) => { const f = window[name]; window[name] = function () { window.__cnt[k]++; return f.apply(this, arguments); }; };
   wrap('autoCorrelate', 'ac'); wrap('readRegisterFrame', 'reg'); wrap('vlFeed', 'vl');
 };
+// STOPCHECK fix: a "starts again" step opens a vocal-load session; stopAllActiveSessions ends it, but if its server
+// state hadn't arrived yet (a slow GET /me/vocal-load?day) vlEnd defers it and it finishes (vlFinish: vlDaySeq moves)
+// whenever that answer comes, which could be inside the next case's window, where it isn't that case's own session.
+// So the step waits, after stopAllActiveSessions, until every session opened since restartMark() has finished, up to
+// 20 s; past that, the step fails and says so. A case still accepts a finish only from its own session.
+const RESTART_CAP_MS = 20000;
+const restartMark = page => VT.mark(page, 'restart');
+async function restartSettled(page, step, tStop) { // tStop: Date.now() at stopAllActiveSessions; the cap counts from there
+  const pending = () => { // the sessions opened since the last 'restart' mark that haven't finished, and whether one is still running
+    const b = window.__vlTrace || []; let i = b.length - 1; while (i >= 0 && !(b[i].op === 'mark' && b[i].label === 'restart')) i--;
+    const after = b.slice(i + 1), done = new Set(after.filter(e => e.op === 'finish').map(e => e.run));
+    return { open: after.filter(e => e.op === 'start' && e.run != null && !done.has(e.run)).map(e => e.run), running: vlRun !== null, seq: vlDaySeq };
+  };
+  const t0 = Date.now(), p0 = await page.evaluate(pending);
+  const left = Math.max(1, RESTART_CAP_MS - (t0 - tStop));
+  const ok = await page.waitForFunction(`(${pending})().open.length === 0 && !(${pending})().running`, null, { timeout: left, polling: 100 }).then(() => true, () => false);
+  const p1 = await page.evaluate(pending), ms = Date.now() - t0, since = Date.now() - tStop;
+  return ok ? { ok, detail: p0.open.length ? `restart's session #${p0.open.join(', #')} finished ${since} ms after stopAllActiveSessions (waited ${ms} ms more; vlDaySeq ${p0.seq} → ${p1.seq})` : 'restart: nothing left to finish' }
+    : { ok, detail: `FAILED: ${step}: the session it opened (#${p1.open.join(', #') || '?'}${p1.running ? ', still running' : ''}) didn't finish within ${RESTART_CAP_MS / 1000} s of stopAllActiveSessions` };
+}
 async function leaveChecks(page, log, tools = T4.TOOLS) {
   let bad = 0;
   await page.evaluate(COUNTERS);
@@ -91,19 +133,23 @@ async function leaveChecks(page, log, tools = T4.TOOLS) {
       if (tool.flags) await tool.open(page); else await C.showPanel(page, tool.panel);
       await C.clearOverlays(page); await C.sleep(400);
       const idle = await page.evaluate(`(${tool.idleOk})()`);
+      const held = HOLD_READ && ++caseNo === HOLD_CASE ? global.__voxHold(/\/me\/vocal-load\?day=/, HOLD_READ) : null;
+      if (held) held.then(h => log(`      [hold] case ${HOLD_CASE} (${tool.name} at ${at} ms), "starts again": GET ${h.path.split('?')[0]}?day held ${HOLD_READ} ms, sent ${h.sentAt - h.armedAt} ms after arming, answered ${h.answeredAt ? h.answeredAt - h.sentAt + ' ms after it was sent' : 'never'}`));
+      await restartMark(page);
       await tool.act(page);
       const again = await page.waitForFunction(`(${tool.busy})()`, null, { timeout: 6000 }).then(() => true, () => false);
-      await page.evaluate(() => stopAllActiveSessions()); await C.sleep(tool.key === 'mirror' ? 4500 : 3500);
+      await page.evaluate(() => stopAllActiveSessions()); const tStop = Date.now(); await C.sleep(tool.key === 'mirror' ? 4500 : 3500);
       if (tool.key === 'yctake') await page.waitForFunction(() => !yourChoir.recording, null, { timeout: 15000 }).catch(() => {}); // a cancelled take finishes
       if (tool.drain) await page.waitForFunction(`!(${tool.busy})()`, null, { timeout: 20000 }).catch(() => {}); // a take stopAllActiveSessions didn't end runs out
+      const rs = await restartSettled(page, `${tool.name} at ${at} ms, "starts again"`, tStop);
       const ot = tool.key === 'onetake' ? !z.onetake.saved && !z.onetake.last : true;
-      const pass = z.house === 'up' && !z.marks && loop && idle && again && ot && kept.ok;
+      const pass = z.house === 'up' && !z.marks && loop && idle && again && ot && kept.ok && rs.ok;
       if (!pass) bad++;
       log(`${pass ? '✓' : '✗'} ${tool.name} left at ${at} ms: house ${z.house}, marks ${z.marks} · mic loop calls on Home ${JSON.stringify(calls)}`
         + ` · vlFeed after leaving ${fedAfter} · flags on ${z.flags.join(', ') || 'none'} · vocal load ${left.toFixed(2)} → ${z.load.toFixed(2)}, settled (allowed) ${settled}${settleOk ? '' : ' NOT EXPLAINED'}`
         + ` · back: starting state ${idle}, starts again ${again}${tool.key === 'onetake' ? ` · take saved ${z.onetake.saved}, today used ${z.onetake.last}` : ''}`
-        + (tool.leaveOk ? ` · ${kept.detail}` : ''));
-      if (TRACE || !pass) log(VT.format(tr));
+        + (tool.leaveOk ? ` · ${kept.detail}` : '') + ` · ${rs.detail}`);
+      if (TRACE || !pass) { log(VT.format(tr)); const t0 = tr.length ? tr[0].t : 0; log(netAround(t0 - 20000, tr.length ? tr[tr.length - 1].t : 1e12)); }
     }
     await T.restoreRange(page);
   }
@@ -128,13 +174,14 @@ async function riftBack(page, log) {
     const calls = { autoCorrelate: z.ac - a.ac, vlFeed: z.vl - a.vl };
     await rift.open(page); await C.sleep(400);
     const idle = await page.evaluate(`(${rift.idleOk})()`);
-    await rift.act(page);
+    await restartMark(page); await rift.act(page);
     const again = await page.waitForFunction(() => riftActive, null, { timeout: 8000 }).then(() => true, () => false);
-    await page.evaluate(() => stopAllActiveSessions()); await C.sleep(3000);
-    const pass = !z.rift && z.house === 'up' && !z.riftShown && z.hubShown && !calls.autoCorrelate && !calls.vlFeed && !z.vlRun && idle && again;
+    await page.evaluate(() => stopAllActiveSessions()); const tStop = Date.now(); await C.sleep(3000);
+    const rs = await restartSettled(page, `The Rift "Back to Vocal World" at ${at} ms, "starts again"`, tStop);
+    const pass = !z.rift && z.house === 'up' && !z.riftShown && z.hubShown && !calls.autoCorrelate && !calls.vlFeed && !z.vlRun && idle && again && rs.ok;
     if (!pass) bad++;
     log(`${pass ? '✓' : '✗'} The Rift, "Back to Vocal World" at ${at} ms: riftActive ${z.rift} · house ${z.house} · Rift shown ${z.riftShown}, hub shown ${z.hubShown}`
-      + ` · mic loop calls after ${JSON.stringify(calls)} · vlRun ${z.vlRun} · back: starting state ${idle}, starts again ${again}`);
+      + ` · mic loop calls after ${JSON.stringify(calls)} · vlRun ${z.vlRun} · back: starting state ${idle}, starts again ${again} · ${rs.detail}`);
   }
   return bad;
 }
@@ -145,7 +192,7 @@ async function riftBack(page, log) {
   const state = await ctx.storageState(); await ctx.close(); await b0.close();
   S.ensureStimuli(); const b = await S.launchMic(S.STIM.steady); let bad = 0;
   try {
-    const { page } = await C.openPage(b, { dir, theme: 'light', storageState: state, prepare });
+    const { page } = await C.openPage(b, { dir, theme: 'light', storageState: state, prepare }); netOff = await page.evaluate(() => Date.now() - performance.now());
     await C.clearOverlays(page); await S.warmMic(page);
     for (const [key, btn, label, flag] of ONLY4B || ONLYCHOIR || ONLY6 || ONLY8 ? [] : [['eve', 'eveStartBtn', 'eveStartLabel', 'eveActive'], ['five', 'fiveStartBtn', 'fiveStartLabel', 'fiveActive']]) {
       for (const at of [800, 2600]) {
@@ -156,18 +203,24 @@ async function riftBack(page, log) {
         await C.sleep(3500); // any later step of the stopped loop has run by now
         const st = await page.evaluate(({ btn, label, key }) => ({ disabled: document.getElementById(btn).disabled, label: document.getElementById(label).textContent,
           runner: document.getElementById(key + 'RunnerCard').style.display, house: document.body.dataset.house }), { btn, label, key });
-        await page.evaluate(id => document.getElementById(id).click(), btn); await C.sleep(600);
+        await restartMark(page); await page.evaluate(id => document.getElementById(id).click(), btn); await C.sleep(600);
         const again = await page.evaluate(f => window[f] === true || eval(f), flag);
-        await page.evaluate(() => stopAllActiveSessions()); await C.sleep(3500);
-        const pass = ok && !st.disabled && st.runner === 'none' && again;
+        await page.evaluate(() => stopAllActiveSessions()); const tStop = Date.now(); await C.sleep(3500);
+        const rs = await restartSettled(page, `${key} stopped at ${at} ms, restart`, tStop);
+        const pass = ok && !st.disabled && st.runner === 'none' && again && rs.ok;
         if (!pass) bad++;
-        console.log(`${pass ? '✓' : '✗'} ${key} stopped at ${at} ms: enabled within 5 s ${ok} · ${JSON.stringify(st)} · restarts ${again}`);
+        console.log(`${pass ? '✓' : '✗'} ${key} stopped at ${at} ms: enabled within 5 s ${ok} · ${JSON.stringify(st)} · restarts ${again} · ${rs.detail}`);
       }
     }
     if (!ONLYCHOIR && !ONLY6 && !ONLY8) bad += await leaveChecks(page, console.log);
     if (!ONLY4B && !ONLY6 && !ONLY8) bad += await leaveChecks(page, console.log, CW.TOOLS);
     if (!ONLY4B && !ONLYCHOIR && !ONLY8) bad += await leaveChecks(page, console.log, T6.TOOLS);
     if (!ONLY4B && !ONLYCHOIR && !ONLY6) { bad += await leaveChecks(page, console.log, G8.GAMES); bad += await riftBack(page, console.log); }
-  } finally { await b.close(); await C.cleanup(); }
+  } finally {
+    const by = {}, sts = {}; for (const e of NET) { const k = `${e.m} ${e.k}`; (by[k] = by[k] || []).push(e.t1 - e.t0); (sts[k] = sts[k] || {})[e.st] = (sts[k][e.st] || 0) + 1; }
+    console.log('requests (count, median ms, max ms, statuses):');
+    for (const [k, v] of Object.entries(by).sort()) { v.sort((a, b) => a - b); console.log(`  ${k}: ${v.length}, ${v[v.length >> 1]}, ${v[v.length - 1]}, ${JSON.stringify(sts[k])}`); }
+    await b.close(); await C.cleanup();
+  }
   console.log(bad ? `${bad} failed` : 'all passed'); process.exit(bad ? 1 : 0);
 })();
