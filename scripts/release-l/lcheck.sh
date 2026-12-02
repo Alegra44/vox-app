@@ -8,6 +8,7 @@
 #          batch1, batch2, batch3a, batch3b, batch3c, verify, persist, outbox, pilot, hearme (the vocal-load checks),
 #          warmup-entries, bootcheck; house, scores4b and live (each compares --base master itself); the choir scripts
 #          (choirregress.sh working master: 21 scripts, 3 runs a side, choircompare.js)
+#   fix1   the damaged-take fix: ycprobe --cases (working copy) and stopcheck ×3
 #   <name …>  just those steps of full (e.g. "pairs", "stopcheck", "choir")
 # Usage: bash scripts/release-l/lcheck.sh <step> [tag]
 cd "$(dirname "$0")/../.."
@@ -59,6 +60,9 @@ case $STEP in
       if [[ $STEP = full || $STEP = choir ]]; then
         one choir 900 "${LOCALENV[@]}" bash scripts/choir-verify/choirregress.sh working master
       fi ;;
+  fix1) # the damaged-take fix (2026-12-02): ycprobe --cases on the working copy (8/8), stopcheck (fixed) ×3
+      one yc-branch 18 "${LOCALENV[@]}" node scripts/stopcheck/ycprobe.js --cases
+      for i in 1 2 3; do one stopcheck-$i 38 "${LOCALENV[@]}" node scripts/design-verify/stopcheck.js; done ;;
   reruns) # step 4's known flakes, once each: the slow proxy's gauge timing (batch2 master, batch3a branch), scores4b,
           # live, and the choir gate's two moved scripts (p5, p7)
       (cd "$M_DIR" && one batch2-master 26 env VOX_BACKEND=local NODE_OPTIONS="--require $M_DIR/scripts/localBackend.js" DV_URL= node scripts/vocal-load-verify/batch2.js)

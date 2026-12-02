@@ -18835,16 +18835,23 @@ async function ycRecord(part){
   const rec = yourChoir.starting = {part, song:currentSongId, startCtx:null, recorder:null, cancelled:false, lastIdx:-3};
   const stopped = ()=>rec.cancelled || tok!==startGen || (yourChoir.starting!==rec && yourChoir.recording!==rec);
   const quit = ()=>{ if(yourChoir.starting===rec) yourChoir.starting = null; }; // a stopped start: the status is ycStop's
-  if(!await initAudio() || typeof MediaRecorder==='undefined'){ if(!stopped()) ycSetStatus(t('yc_failed')); quit(); return; }
-  if(stopped()){ quit(); return; }
-  if(!await sdGate() || stopped()){ quit(); return; }
-  ensureChoirGainNodes();
-  partRehearsal.active = false; // workspace mixing rules (Mute/Solo) apply
-  const song = rec.song, takes = ycTakes(song);
-  const beat = 60/SONG.tempo, total = songTotalDurMs()/1000;
-  const others = [];
-  for(const p of YC_PARTS) if(p!==part && takes[p]) others.push([p, await ycDecode(takes[p].base64)]);
+  const song = rec.song, others = [];
+  let takes;
+  try{ // the start phase: any error (a damaged take: atob or decodeAudioData rejects) ends this take, never blocks the next
+    if(!await initAudio() || typeof MediaRecorder==='undefined'){ if(!stopped()) ycSetStatus(t('yc_failed')); quit(); return; }
+    if(stopped()){ quit(); return; }
+    if(!await sdGate() || stopped()){ quit(); return; }
+    ensureChoirGainNodes();
+    partRehearsal.active = false; // workspace mixing rules (Mute/Solo) apply
+    takes = ycTakes(song);
+    for(const p of YC_PARTS) if(p!==part && takes[p]) others.push([p, await ycDecode(takes[p].base64)]);
+  }catch(e){
+    console.error('your choir start', e);
+    if(!stopped()) ycSetStatus(t('yc_failed'));
+    quit(); return;
+  }
   if(stopped()){ quit(); return; } // stopped or left while the other parts' takes decoded
+  const beat = 60/SONG.tempo, total = songTotalDurMs()/1000;
   yourChoir.starting = null; yourChoir.recording = rec;
   cwVoiceReset(); cwLanePart = part; // the lanes show the part you're recording
   document.getElementById('ycTallyText').textContent = t('yc_tally_tpl').replace('{part}', partName(part));

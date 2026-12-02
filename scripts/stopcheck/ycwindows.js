@@ -5,7 +5,8 @@
 //   recorder  MediaRecorder.start (so the recorder's start event, ycRecord's onStart) is held 1.5 s
 //   playchoir playChoir resolves 1.5 s after it has scheduled the choir (the chain's await)
 // In each, a stop (the Stop button) and a leave (stopAllActiveSessions, as stopcheck does); then a double tap on Record
-// during the decodes. Each is sampled 1 s after the stop and again 6 s after (once every hold has let go): no
+// during the decodes, and a damaged take stored for another part (Record fails cleanly; once it is deleted Record
+// records). Each stop case is sampled 1 s after the stop and again 6 s after (once every hold has let go): no
 // MediaRecorder recording, no oscillator or buffer source playing, the vocal-load session ended (vlRun null, vlFeed no
 // longer called), the status "nothing was saved", no take saved for the part (memory and localStorage).
 // Then: the window stopcheck's "starts again" step hits (Record, wait until busy, stopAllActiveSessions: what exists at
@@ -129,6 +130,41 @@ module.exports = async function (base) {
       out.cases.push(r);
       console.log(`${r.pass ? 'PASS' : 'FAIL'} double tap during the decodes: ${JSON.stringify(during)}${bad.length ? '\n     ' + bad.join('\n     ') : ''}`);
       console.log(`     1 s ${JSON.stringify(s1)}\n     6 s ${JSON.stringify(s6)}`);
+    }
+    { // a damaged take stored for another part (Soprano): Record shows the failed status, the start is cleared (a second
+      // Record runs again rather than returning), and once that take is deleted the next Record records normally
+      const failed = await page.evaluate(() => t('yc_failed'));
+      const bad = [], steps = [];
+      for (const [kind, b64] of [['decodeAudioData rejects', 'data:audio/wav;base64,' + Buffer.from('not audio at all, just bytes').toString('base64')],
+                                 ['atob throws', 'data:audio/wav;base64,@@not*base64@@']]) {
+        await reset({ decode: 0, start: 0, pc: 0 });
+        await page.evaluate(b => { const all = ycAll(); all[currentSongId] = { Soprano: { ...window.__sopTake, base64: b } }; ycPersist(); yourChoir.buffers = {}; }, b64);
+        for (const tap of [1, 2]) {
+          await page.evaluate(() => ycSetStatus(''));
+          await yc.act(page);
+          await page.waitForFunction(f => (document.getElementById('ycStatus') || {}).textContent === f, failed, { timeout: 15000 }).catch(() => {});
+          await C.sleep(500);
+          const s = await page.evaluate(() => ({ status: document.getElementById('ycStatus').textContent, starting: !!yourChoir.starting,
+            recording: !!yourChoir.recording, recorders: window.__recs.length }));
+          steps.push({ kind, tap, ...s });
+          if (s.status !== failed) bad.push(`${kind}, tap ${tap}: status "${s.status}"`);
+          if (s.starting || s.recording) bad.push(`${kind}, tap ${tap}: still ${s.starting ? 'starting' : 'recording'}`);
+          if (s.recorders) bad.push(`${kind}, tap ${tap}: ${s.recorders} recorder(s) started`);
+        }
+      }
+      // delete the damaged take, then Record: a normal take, recorded to the end and saved
+      await page.evaluate(() => { const all = ycAll(); delete all[currentSongId]; ycPersist(); ycSetStatus(''); renderYourChoir(); });
+      await yc.act(page);
+      const rec = await page.waitForFunction(() => yourChoir.recording && yourChoir.recording.recorder && yourChoir.recording.recorder.state === 'recording', null, { timeout: 15000 }).then(() => true, () => false);
+      const mid = await page.evaluate(() => new Promise(r => setTimeout(() => r({ countIn: window.__countIn, osc: choirActiveOscillators.length, vlRun: !!vlRun }), 6000)));
+      await page.waitForFunction(() => !yourChoir.recording, null, { timeout: 120000, polling: 500 }).catch(() => {});
+      const after = await page.evaluate(() => { const tk = (ycAll()[currentSongId] || {}).Alto; return { saved: !!tk, dur: tk && tk.dur, status: document.getElementById('ycStatus').textContent }; });
+      if (!rec) bad.push('after deleting it: no recorder recording');
+      if (!(mid.countIn === 1 && mid.osc > 0 && mid.vlRun)) bad.push(`after deleting it, while recording: ${JSON.stringify(mid)}`);
+      if (!after.saved || !(after.dur > 0)) bad.push(`after deleting it: take not saved ${JSON.stringify(after)}`);
+      const r = { win: 'damaged take', how: 'Record, Record, delete it, Record', steps, mid, after, pass: !bad.length, bad };
+      out.cases.push(r);
+      console.log(`${r.pass ? 'PASS' : 'FAIL'} a damaged take: ${JSON.stringify(steps)}; after deleting it ${JSON.stringify({ rec, mid, after })}${bad.length ? '\n     ' + bad.join('\n     ') : ''}`);
     }
     // the window stopcheck's "starts again" step hits: Record, wait until busy, stopAllActiveSessions (no holds)
     for (let i = 0; i < 5; i++) {
