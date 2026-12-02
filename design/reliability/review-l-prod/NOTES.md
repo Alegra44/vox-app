@@ -33,7 +33,7 @@ between deployments). With the first three: L 5 runs, K 4 runs of each. Every ru
 
 | Run | scores4b ✗ | live ✗ | prod dir |
 |---|---|---|---|
-| L1 | 1 (Rhythm onbeat average) | 7 | prod-2026-12-02T08-50-40 |
+| L1 | 2 (Rhythm onbeat average, result: average) | 7 | prod-2026-12-02T08-50-40 |
 | L2 | 3 (Emotion Mode) | 2 | prod-2026-12-02T13-27-53 |
 | K1 | 0 | 0 | prod-2026-12-02T14-13-06 |
 | L3 | 6 (Register Drills chest ×4, Emotion Mode ×2) | 0 | prod-2026-12-02T17-56-56 |
