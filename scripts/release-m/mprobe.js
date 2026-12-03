@@ -6,7 +6,7 @@
 // The probes for what release L's audit found by reading (each must fail on master and pass on the branch):
 //   counters  Stay in Key, Emotional Singing, Karaoke: a double tap while the start is held, then 4 s of the run sampled
 //             every frame. Fails when the loop runs twice in one frame, the run restarts (its start time changes) or a
-//             counter goes down, or more than one start goes through (singingSession). Then "tap, tap, tap" (start,
+//             counter goes down, or more than one start goes through (houseSession: every tool's session). Then "tap, tap, tap" (start,
 //             cancel, start again): the same, on the run the third tap started.
 //   sampling  Harmony Memory, Bosses, Chaos, Ladder: the same double tap, then the run to its end. Fails when the tick
 //             runs twice in a frame (each note sampled twice) or more than one start goes through. Reports each run's
@@ -43,7 +43,7 @@ const INIT = () => {
 const HOOK = () => {
   const P = window.__p = { ss: 0, scored: [], calls: {}, dup: {}, last: {} };
   const wrap = (name, f) => { const g = window[name]; if (typeof g !== 'function') return; window[name] = function (...a) { return f(g, this, a); }; };
-  wrap('singingSession', (g, th, a) => { P.ss++; return g.apply(th, a); });
+  wrap('houseSession', (g, th, a) => { P.ss++; return g.apply(th, a); }); // every start's session (singingSession calls it; Live Feedback calls it directly)
   for (const n of ['recordSkillScore', 'registerExerciseCompletion', 'hmSaveBest', 'chSaveBest', 'rdSync'])
     wrap(n, (g, th, a) => { P.scored.push(n); return g.apply(th, a); });
   for (const n of ['stayKeyLoop', 'emotionLoop', 'karaokeLoop', 'hmTick', 'chTick', 'breathLoop', 'lfLoop'])
@@ -118,9 +118,9 @@ const check = (name, ok, got) => { ok ? pass++ : fail++; const l = `  ${ok ? 'âœ
     await C.clearOverlays(page); await S.warmMic(page); await page.evaluate(HOOK);
     const tap = T => page.evaluate(id => document.getElementById(id).click(), T.btn);
     const snap = () => page.evaluate(SNAP);
-    const settle = async () => { await page.evaluate(() => stopAllActiveSessions()); await C.sleep(2500); };
+    const settle = async () => { await page.evaluate(() => { stopAllActiveSessions(); if (typeof breathActive !== 'undefined' && breathActive) finishBreathHold(); }); await C.sleep(2500); }; // leaving doesn't end a Breath hold: ended here so it can't score in the next case
     const prep = async (T, hold) => { await settle(); await T.open(page); await page.evaluate(RESET); await page.evaluate(ARM, { T: { ...T, open: undefined }, hold }); await C.sleep(200);
-      return page.evaluate(() => window.__live.size); };
+      return page.evaluate(() => ({ sounds: window.__live.size, wl: window.__wl.size })); }; // the page's own worklets (the mic's) are the baseline
     const runToEnd = async (T, ms = 70000) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (!(await page.evaluate(() => window.__isActive()))) break; await C.sleep(1000); } };
 
     if (want('counters')) {
@@ -148,6 +148,7 @@ const check = (name, ok, got) => { ok ? pass++ : fail++; const l = `  ${ok ? 'âœ
         const T = tool(k), res = {};
         for (const seq of ['single', 'double', 'tap-cancel-tap']) {
           await prep(T, true);
+          await page.evaluate(k => { if (k === 'hm') harmonyMemory.lastRun = null; else challenge.lastRun[k] = null; }, k); // a cancelled run shows no result, not the last one's
           await tap(T);
           if (seq !== 'single') { await C.sleep(300); await tap(T); }
           if (seq === 'tap-cancel-tap') { await C.sleep(300); await tap(T); }
@@ -179,7 +180,7 @@ const check = (name, ok, got) => { ok ? pass++ : fail++; const l = `  ${ok ? 'âœ
         await C.sleep(1500);
       }
       const left = (await page.evaluate(() => window.__wl.size)) - base;
-      check('timing: no ticker left connected after 3 double starts and their stops', left === 0, `connected ${left}`);
+      check('timing: no ticker left connected after 3 double starts and their stops', left === 0, `connected beyond the page's own ${left}`);
       check('timing: at most one ticker connected during a run', most <= 1, `most at once ${most}`);
       json.push({ case: 'ticker', left, most });
     }
@@ -194,16 +195,16 @@ const check = (name, ok, got) => { ok ? pass++ : fail++; const l = `  ${ok ? 'âœ
         let s = await snap();
         check(`${T.key} double tap: never two starts`, s.starts <= 1 && s.dup === 0, `starts ${s.starts}, double frames ${s.dup}`);
         if (eight) check(`${T.key} double tap: cancelled clean (not running, nothing sounding or connected, nothing scored, Start)`,
-          !s.active && s.starts === 0 && s.sounding <= base && s.wl === 0 && !s.choir && !s.vl && !s.scored.length && !s.stopLabel,
-          { active: s.active, starts: s.starts, sounding: `${s.sounding}/${base}`, wl: s.wl, choir: s.choir, vl: s.vl, scored: s.scored, label: s.label });
+          !s.active && s.starts === 0 && s.sounding <= base.sounds && s.wl <= base.wl && !s.choir && !s.vl && !s.scored.length && !s.stopLabel,
+          { active: s.active, starts: s.starts, sounding: `${s.sounding}/${base.sounds}`, wl: `${s.wl}/${base.wl}`, choir: s.choir, vl: s.vl, scored: s.scored, label: s.label });
         json.push({ case: 'all', tool: T.key, kind: 'double', base, ...s });
         // leave: tap, leave 300 ms later (stopAllActiveSessions, as every panel change does); 3 s after
         base = await prep(T, true);
         await tap(T); await C.sleep(300); await page.evaluate(() => stopAllActiveSessions()); await C.sleep(3000);
         s = await snap();
         check(`${T.key} leave mid-start: nothing running, sounding or connected, nothing scored or counted, Start`,
-          !s.active && s.starts === 0 && s.sounding <= base && s.wl === 0 && !s.choir && !s.vl && !s.scored.length && !s.stopLabel,
-          { active: s.active, starts: s.starts, sounding: `${s.sounding}/${base}`, wl: s.wl, choir: s.choir, vl: s.vl, scored: s.scored, label: s.label });
+          !s.active && s.starts === 0 && s.sounding <= base.sounds && s.wl <= base.wl && !s.choir && !s.vl && !s.scored.length && !s.stopLabel,
+          { active: s.active, starts: s.starts, sounding: `${s.sounding}/${base.sounds}`, wl: `${s.wl}/${base.wl}`, choir: s.choir, vl: s.vl, scored: s.scored, label: s.label });
         json.push({ case: 'all', tool: T.key, kind: 'leave', base, ...s });
         // normal: one tap (held); the label at 300 ms; 3 s after: one start, one loop; then a stop tap
         base = await prep(T, true);
@@ -215,8 +216,8 @@ const check = (name, ok, got) => { ok ? pass++ : fail++; const l = `  ${ok ? 'âœ
         check(`${T.key} normal: running, one start, one loop`, s.active && s.starts === 1 && s.dup === 0 && s.restarts === 0, { active: s.active, starts: s.starts, dup: s.dup, restarts: s.restarts });
         await tap(T); await C.sleep(2000);
         const st = await snap();
-        check(`${T.key} normal: the stop tap stops it (nothing running or connected, Start)`, !st.active && st.wl === 0 && !st.choir && !st.vl && !st.stopLabel,
-          { active: st.active, wl: st.wl, choir: st.choir, vl: st.vl, label: st.label });
+        check(`${T.key} normal: the stop tap stops it (nothing running or connected, Start)`, !st.active && st.wl <= base.wl && !st.choir && !st.vl && !st.stopLabel,
+          { active: st.active, wl: `${st.wl}/${base.wl}`, choir: st.choir, vl: st.vl, label: st.label });
         json.push({ case: 'all', tool: T.key, kind: 'normal', base, early, ...s, afterStop: st });
       }
     }
