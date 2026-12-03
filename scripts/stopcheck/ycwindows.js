@@ -132,9 +132,15 @@ module.exports = async function (base) {
       console.log(`${r.pass ? 'PASS' : 'FAIL'} double tap during the decodes: ${JSON.stringify(during)}${bad.length ? '\n     ' + bad.join('\n     ') : ''}`);
       console.log(`     1 s ${JSON.stringify(s1)}\n     6 s ${JSON.stringify(s6)}`);
     }
-    { // a damaged take stored for another part (Soprano): Record shows the failed status, the start is cleared (a second
+    { // a damaged take stored for another part (Soprano): Record names it (yc_take_damaged_tpl, en/fr/es/tr; any other
+      // start failure, initAudio throwing, keeps yc_failed), the start is cleared (a second
       // Record runs again rather than returning), and once that take is deleted the next Record records normally
-      const failed = await page.evaluate(() => t('yc_failed'));
+      // the expected text, written out (the spec's, RELEASE_L.md follow-ups), with Soprano's name in each language
+      const DAMAGED = { en: "The Soprano take can't be played. Delete it and record it again.",
+        fr: 'La prise Soprano est illisible. Supprimez-la et enregistrez-la à nouveau.',
+        es: 'La toma de Soprano no se puede reproducir. Bórrala y grábala de nuevo.',
+        tr: 'Soprano kaydı oynatılamıyor. Silip yeniden kaydedin.' };
+      const failed = DAMAGED.en;
       const bad = [], steps = [];
       for (const [kind, b64] of [['decodeAudioData rejects', 'data:audio/wav;base64,' + Buffer.from('not audio at all, just bytes').toString('base64')],
                                  ['atob throws', 'data:audio/wav;base64,@@not*base64@@']]) {
@@ -152,6 +158,28 @@ module.exports = async function (base) {
           if (s.starting || s.recording) bad.push(`${kind}, tap ${tap}: still ${s.starting ? 'starting' : 'recording'}`);
           if (s.recorders) bad.push(`${kind}, tap ${tap}: ${s.recorders} recorder(s) started`);
         }
+      }
+      for (const lang of ['fr', 'es', 'tr']) { // the same damaged take in the other three languages
+        await reset({ decode: 0, start: 0, pc: 0 });
+        await page.evaluate(async l => { await setLanguage(l); const all = ycAll(); all[currentSongId] = { Soprano: { ...window.__sopTake, base64: 'data:audio/wav;base64,@@not*base64@@' } }; ycPersist(); yourChoir.buffers = {}; ycSetStatus(''); }, lang);
+        await yc.act(page);
+        await page.waitForFunction(f => (document.getElementById('ycStatus') || {}).textContent === f, DAMAGED[lang], { timeout: 15000 }).catch(() => {});
+        const s = await page.evaluate(() => ({ status: document.getElementById('ycStatus').textContent, starting: !!yourChoir.starting, recorders: window.__recs.length }));
+        steps.push({ kind: 'lang ' + lang, ...s });
+        if (s.status !== DAMAGED[lang]) bad.push(`${lang}: status "${s.status}"`);
+        if (s.starting || s.recorders) bad.push(`${lang}: ${s.starting ? 'still starting' : s.recorders + ' recorder(s)'}`);
+      }
+      await page.evaluate(() => setLanguage('en'));
+      { // any other start failure keeps yc_failed: initAudio throws once, no takes of other parts
+        await reset({ decode: 0, start: 0, pc: 0 });
+        const generic = await page.evaluate(() => { const all = ycAll(); delete all[currentSongId]; ycPersist(); ycSetStatus('');
+          const ia = window.initAudio; window.initAudio = async () => { window.initAudio = ia; throw new Error('probe: initAudio fails'); }; return t('yc_failed'); });
+        await yc.act(page);
+        await page.waitForFunction(f => (document.getElementById('ycStatus') || {}).textContent === f, generic, { timeout: 15000 }).catch(() => {});
+        const s = await page.evaluate(() => ({ status: document.getElementById('ycStatus').textContent, starting: !!yourChoir.starting, recorders: window.__recs.length }));
+        steps.push({ kind: 'initAudio throws', ...s });
+        if (s.status !== generic) bad.push(`initAudio throws: status "${s.status}" (expected yc_failed)`);
+        if (s.starting || s.recorders) bad.push(`initAudio throws: ${s.starting ? 'still starting' : s.recorders + ' recorder(s)'}`);
       }
       // delete the damaged take, then Record: a normal take, recorded to the end and saved
       await page.evaluate(() => { const all = ycAll(); delete all[currentSongId]; ycPersist(); ycSetStatus(''); renderYourChoir(); });
