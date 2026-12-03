@@ -85,11 +85,14 @@ the allow-list are live with B; a rollback of the app leaves both.
 - **The rollback rule** (production checks after a deploy): a failure that repeats on a rerun and isn't a network
   error or a Supabase 503 means stop and tell the user. Before calling it, run the failing check against the previous
   deployment (the rollback target) in the same session. If it's a rollback, the user promotes the previous deployment
-  and Claude reverts the merge on master. **For the known-noisy checks, scores4b and live, a repeated failure triggers
-  an A/B against the previous deployment, not a rollback by itself** (user, 2026-12-02): three more runs of each on
-  the new and the previous deployment, alternating, in one session; real only if a value moves the same way in every
-  run of the new one and sits outside every run of the previous one (scripts/release-l/settle.sh and settle.js on
-  review/l-prod; release L's settle, below).
+  and Claude reverts the merge on master. **scores4b and live are advisory on production** (user, 2026-12-03, replacing the 2026-12-02 rule): one run each, no
+  rerun; any failure of either starts the paired A/B by itself, never a rollback by itself. prod.sh does it after its
+  other suites: the failed check(s) on the new deployment and on the previous one (`PREV_SITE`, the rollback target's
+  URL; prod.sh stops with "AB NEEDED", exit 4, without it), alternating, 3 each, same `SCORES_BASE`; then
+  `scripts/design-verify/settle.js` applies the rule: a value that moved the same way in every new run (the failing run
+  included) and sits outside every previous run is real → "AB VERDICT REAL" in progress.txt, exit 3: stop and report;
+  anything else is noise ("AB VERDICT NOISE"). No per-value tolerances, no comparing against the previous deployment
+  instead of the local base build (option 2, declined). Release L's manual settle: scripts/release-l/settle.sh on review/l-prod.
 
 ## Order of work (set by the user, 2026-10-02)
 

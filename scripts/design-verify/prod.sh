@@ -20,9 +20,16 @@
 #   phase 7 (2026-11-08): house and contrast cover the six phase 6 tools; measured on production 2026-11-08 house 46 min
 #   (also 46 in checks6), contrast 42 min, so their limit is 1.5× that (house 69, contrast 63), 75 min at most; prod.sh's
 #   old 45 / 30 min limits cut both off on the phase 6 deploy. youstates (phase 7's gate): SCORES_BASE served locally vs the site.
+#   scores4b and live are ADVISORY on production (user, 2026-12-03): one run each, no rerun; any failure of either starts the
+#   paired A/B by itself, after the other suites: the failed check(s) on the new deployment (this run's site) and on the
+#   previous one (PREV_SITE, the rollback target's URL: required), alternating new, previous ×3, same SCORES_BASE, each a
+#   nested prod.sh run in $OUT/ab-N1 … ab-P3; then settle.js (this run + N1–N3 as new, P1–P3 as previous) applies the
+#   rule: a value that moved the same way (the check's own ✗) in every new run and sits outside every previous run is
+#   REAL → "AB VERDICT REAL" in progress.txt and exit 3 (stop and report); anything else → "AB VERDICT NOISE" (exit 0).
+#   No PREV_SITE when the A/B is needed → "AB NEEDED" and exit 4.
 cd "$(dirname "$0")/../.."
 P=${PROD_SITE:-https://deploy-alegra1122.vercel.app/} # PROD_SITE: another deployment (the rollback rule, same-run comparison)
-STAMP=$(date -u +%Y-%m-%dT%H-%M-%S); OUT=scripts/design-verify/logs/prod-$STAMP; mkdir -p "$OUT"
+STAMP=$(date -u +%Y-%m-%dT%H-%M-%S); OUT=${PROD_OUT:-scripts/design-verify/logs/prod-$STAMP}; mkdir -p "$OUT" # PROD_OUT: the A/B's nested runs
 SHOTS=${1:-${TMPDIR:-/tmp}/voxcoach-shots-prod}
 SB=https://ccharikhpeqtzpobarxi.supabase.co
 SCORES_BASE=${SCORES_BASE:-$(git log --merges -1 --format=%P | cut -d' ' -f1)}
@@ -98,6 +105,26 @@ for s in "${SUITES[@]}"; do
   wait $pid; rc=$?; kill $dog 2>/dev/null; wait $dog 2>/dev/null
   if [ -f "$OUT/.timedout-$name" ]; then rm -f "$OUT/.timedout-$name"; res="timed out after $limit min"; else res="exit $rc"; fi
   echo "$(date -u +%H:%M:%S) done  $name $res ($(( ($(date +%s)-t0)/60 )) min)" >> "$OUT/progress.txt"
+  case $name in scores4b|live) [ "$res" = "exit 0" ] || ABFAIL="$ABFAIL $name";; esac # advisory: the A/B decides
   sleep 60
 done
+if [ -n "$ABFAIL" ] && [ -z "$AB_INNER" ]; then # the paired A/B (scores4b, live): new vs previous deployment, 3 each
+  ABFAIL=${ABFAIL# }
+  if [ -z "$PREV_SITE" ]; then echo "$(date -u +%H:%M:%S) AB NEEDED for $ABFAIL: set PREV_SITE (the previous deployment's URL) and run the A/B" >> "$OUT/progress.txt"; echo "$(date -u +%H:%M:%S) ALL DONE" >> "$OUT/progress.txt"; exit 4; fi
+  echo "$(date -u +%H:%M:%S) AB start: $ABFAIL failed; new $P vs previous $PREV_SITE, alternating, 3 each" >> "$OUT/progress.txt"
+  set_args=("N:$OUT")
+  for i in 1 2 3; do for side in N P; do
+    site=$P; [ $side = P ] && site=$PREV_SITE
+    env AB_INNER=1 ONLY="$ABFAIL" PROD_SITE=$site SCORES_BASE=$SCORES_BASE PROD_OUT=$OUT/ab-$side$i bash scripts/design-verify/prod.sh "$SHOTS-ab" > /dev/null 2>&1
+    echo "$(date -u +%H:%M:%S) AB $side$i ($site): $(grep -E 'done  ' "$OUT/ab-$side$i/progress.txt" | sed 's/.*done  //' | tr '\n' ';')" >> "$OUT/progress.txt"
+    set_args+=("$side:$OUT/ab-$side$i")
+  done; done
+  node scripts/design-verify/settle.js "${set_args[@]}" --json "$OUT/ab-settle.json" > "$OUT/ab-settle.txt" 2>&1; v=$?
+  case $v in
+    0) echo "$(date -u +%H:%M:%S) AB VERDICT NOISE ($ABFAIL; settle.js: ab-settle.txt)" >> "$OUT/progress.txt";;
+    3) echo "$(date -u +%H:%M:%S) AB VERDICT REAL: $(grep -m1 '^REAL' "$OUT/ab-settle.txt" | sed 's/.*: //') value(s) (ab-settle.txt): STOP AND REPORT" >> "$OUT/progress.txt";;
+    *) echo "$(date -u +%H:%M:%S) AB settle.js failed (exit $v; ab-settle.txt)" >> "$OUT/progress.txt";;
+  esac
+  echo "$(date -u +%H:%M:%S) ALL DONE" >> "$OUT/progress.txt"; exit $v
+fi
 echo "$(date -u +%H:%M:%S) ALL DONE" >> "$OUT/progress.txt"
