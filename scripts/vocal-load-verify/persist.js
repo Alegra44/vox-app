@@ -6,6 +6,11 @@
 // values worked out by hand (arithmetic in the comments). Frames at 60 per second on a simulated clock, which is also
 // the server's clock (vocal_load.now). Nothing touches the linked project.
 // Usage: node scripts/vocal-load-verify/persist.js
+// The days here are UTC days (S4 starts 23:59Z and must be counted on the day it started). Since release C the
+// checkpointer counts a session on the device's local day (vocal-load-store.js dayOf = localDayOf), so on a Mac east or
+// west of UTC S4 landed on another day, wrote nothing the script expected and r.writes[0] was undefined (line 128's
+// TypeError). The script's clock is UTC: set before anything reads the time zone.
+process.env.TZ = 'UTC';
 const { PGlite } = require('@electric-sql/pglite');
 const fs = require('fs'), path = require('path');
 const V = require('../../deploy/vocal-load.js'), St = require('../../deploy/vocal-load-store.js');
