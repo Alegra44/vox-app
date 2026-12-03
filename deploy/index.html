@@ -6335,6 +6335,33 @@ async function micOpen(){
 // doesn't begin on the next screen (4b.3: until then the loop ran there with no stage, reading the mic and feeding the
 // vocal load).
 let startGen = 0;
+// Release M: one start per tap, for the toggle tools whose start awaits (Stay in Key, Emotional Singing, Karaoke and the
+// five choir trainers). A start is a record from the tap until the tool's active flag is set: the button shows Stop from
+// the tap, and a second tap (or leaving) cancels it. Every await checks st.stopped(), and anything the start already began
+// (the backing pad, the choir, the ticker) is stopped there; nothing is scored or counted. Your Choir's ycRecord is the
+// model. ui(on) puts the tool's button in its Stop (true) or Start (false) state.
+const toolStarts = {}, toolStartUi = {};
+function toolStartBegin(name, ui){
+  const tok = startGen, st = {name, cancelled:false};
+  st.stopped = ()=>st.cancelled || tok!==startGen || toolStarts[name]!==st;
+  toolStarts[name] = st; toolStartUi[name] = ui;
+  ui(true);
+  return st;
+}
+function toolStarting(name){ return !!toolStarts[name]; }
+// the start went through (its active flag is set) or ended on its own (no mic): the record goes
+function toolStartEnd(st, reset=false){
+  if(toolStarts[st.name]!==st) return; // cancelled: the cancel put the button back (or a newer start owns it)
+  toolStarts[st.name] = null;
+  if(reset) toolStartUi[st.name](false);
+}
+// a tap while starting, another trainer's tap, or leaving: the start stops at its next await; the button back to Start
+function toolStartCancel(name){
+  const st = toolStarts[name]; if(!st) return false;
+  st.cancelled = true; toolStarts[name] = null; toolStartUi[name](false);
+  return true;
+}
+function toolStartCancelAll(){ Object.keys(toolStarts).forEach(toolStartCancel); }
 // The graph on audioCtx (the caller creates it), built once. micG.pitch and micG.raw are the two paths' ends: a reader
 // connects its own analyser to one and disconnects it from there when done; nothing else in the graph changes. A
 // reopened stream only swaps the source.
@@ -15515,13 +15542,18 @@ async function vlFetchDay(day){
     await Promise.allSettled(out);
   }
 }
+// Release M: around the switch the two keys are read in parallel (one wait, not two); the same result as reading them
+// one after the other: today's read failing fails the read, the other key's failing is logged and counts nothing, and
+// each key's pending share is taken once its own answer is in.
 async function vlFetchDayOnce(day, b){
   const sw = vlSwitchKey(day);
+  const other = sw && sw.other ? vlFetchState(sw.other, sw.sinceMs).then(s=>({s}), e=>({e})) : null; // never unhandled
   const st = await vlFetchState(day, sw ? sw.sinceMs : undefined);
   let load = (Number(st.dayLoad)||0) + (b ? b.pendingLoad(day, sw ? sw.sinceMs : undefined) : 0);
-  if(sw && sw.other){
-    try{ const s2 = await vlFetchState(sw.other, sw.sinceMs); load += (Number(s2.dayLoad)||0) + (b ? b.pendingLoad(sw.other, sw.sinceMs) : 0); }
-    catch(e){ console.error('vocal load state error (switch day)', e); }
+  if(other){
+    const r = await other;
+    if(r.e) console.error('vocal load state error (switch day)', r.e);
+    else load += (Number(r.s.dayLoad)||0) + (b ? b.pendingLoad(sw.other, sw.sinceMs) : 0);
   }
   return {sessions:st.sessions, load};
 }
@@ -16411,13 +16443,22 @@ let stayKeyInKeyFrames = 0;
 let stayKeyTotalFrames = 0;
 let stayKeyVib = makeVibratoTolerantLive(); // each frame is judged with natural vibrato taken out
 
+// The Songs tab's solo tools' button: Stop (on) or Start, from the tap (release M)
+function songsStartUi(prefix){
+  return on=>{
+    document.getElementById(prefix+'StartLabel').textContent = on ? t('action_stop') : songsStartLabel();
+    document.getElementById(prefix+'StartBtn').classList.toggle('listening', on);
+  };
+}
 async function startStayInKey(){
   if(!requireProFeature('Stay in Key')) return;
-  const tok = startGen;
+  if(stayKeyActive || toolStarting('staykey')) return;
+  const st = toolStartBegin('staykey', songsStartUi('stayKey'));
   await initAudio();
-  if(tok!==startGen) return;
-  const t0 = await playBackingPad(false);
-  if(tok!==startGen) return;
+  if(st.stopped()) return;
+  const t0 = await playBackingPad(false), pad = backingActiveOsc;
+  if(st.stopped()){ if(backingActiveOsc===pad) stopBackingPad(); return; } // its pad was scheduled after the cancel
+  toolStartEnd(st);
   const ring = document.getElementById('stayKeyRingFill');
   if(ring){ ring.style.strokeDashoffset='553'; ring.style.stroke='var(--hl-rule)'; }
   stayKeyActive = true;
@@ -16504,7 +16545,7 @@ function finishStayInKey(){
   registerExerciseCompletion();
 }
 document.getElementById('stayKeyStartBtn').addEventListener('click', ()=>{
-  if(stayKeyActive){ finishStayInKey(); } else { startStayInKey(); }
+  if(stayKeyActive){ finishStayInKey(); } else if(!toolStartCancel('staykey')){ startStayInKey(); } // a tap while starting cancels it
 });
 
 /* ---------------- Emotional Singing ---------------- */
@@ -16516,11 +16557,13 @@ let emotionRmsSamples = [];
 
 async function startEmotionalSinging(){
   if(!requireProFeature('Emotional Singing')) return;
-  const tok = startGen;
+  if(emotionActive || toolStarting('emotion')) return;
+  const st = toolStartBegin('emotion', songsStartUi('emotion'));
   await initAudio();
-  if(tok!==startGen) return;
-  const t0 = await playBackingPad(false);
-  if(tok!==startGen) return;
+  if(st.stopped()) return;
+  const t0 = await playBackingPad(false), pad = backingActiveOsc;
+  if(st.stopped()){ if(backingActiveOsc===pad) stopBackingPad(); return; }
+  toolStartEnd(st);
   emotionActive = true;
   emotionStartTime = backingClockMs(t0); emotionStartCtx = t0; // note i starts with chord i of the backing
   emotionCentsSamples = [];
@@ -16604,7 +16647,7 @@ function finishEmotionalSinging(){
   registerExerciseCompletion();
 }
 document.getElementById('emotionStartBtn').addEventListener('click', ()=>{
-  if(emotionActive){ finishEmotionalSinging(); } else { startEmotionalSinging(); }
+  if(emotionActive){ finishEmotionalSinging(); } else if(!toolStartCancel('emotion')){ startEmotionalSinging(); }
 });
 
 /* ---------------- Genre Coach ---------------- */
@@ -16738,13 +16781,16 @@ let karaokeOnset = null; // B3: the take's onsets, with the backing's chord star
 
 async function startKaraoke(){
   if(!requireProFeature('Karaoke Coach')) return;
-  const tok = startGen;
+  if(karaokeActive || toolStarting('karaoke')) return;
+  const st = toolStartBegin('karaoke', songsStartUi('karaoke'));
   await initAudio();
-  if(tok!==startGen) return;
-  if(!await sdGate() || tok!==startGen) return;
+  if(st.stopped()) return;
+  if(!await sdGate()){ toolStartEnd(st, true); return; } // the speaker-delay sheet closed: back to Start
+  if(st.stopped()) return;
   buildKaraokeRoll();
-  const t0 = await playBackingPad(false);
-  if(tok!==startGen) return;
+  const t0 = await playBackingPad(false), pad = backingActiveOsc;
+  if(st.stopped()){ if(backingActiveOsc===pad) stopBackingPad(); return; }
+  toolStartEnd(st);
   karaokeActive = true;
   karaokeStartTime = backingClockMs(t0); karaokeStartCtx = t0; // note i starts with chord i of the backing
   karaokeDelayMs = sdDelayMs();
@@ -16902,7 +16948,7 @@ function renderKaraokeMissionObjectives(){
   card.style.display = 'block';
 }
 document.getElementById('karaokeStartBtn').addEventListener('click', ()=>{
-  if(karaokeActive){ finishKaraoke(); } else { startKaraoke(); }
+  if(karaokeActive){ finishKaraoke(); } else if(!toolStartCancel('karaoke')){ startKaraoke(); }
 });
 
 /* ---------------- Real-Time Feedback Checklist ---------------- */
@@ -17985,7 +18031,7 @@ async function startAudioTicker(onTick){
 
 function renderTimingTrainerIntro(){
   document.getElementById('ttDesc').textContent = t('tt_desc_'+timingTrainer.mode);
-  document.getElementById('ttStartLabel').textContent = t(timingTrainer.active ? 'tt_stop_btn' : 'tt_start_btn');
+  document.getElementById('ttStartLabel').textContent = t(timingTrainer.active || toolStarting('timing') ? 'tt_stop_btn' : 'tt_start_btn');
   document.querySelectorAll('#ttModeRow [data-tt-mode]').forEach(b=>{
     const on = b.dataset.ttMode===timingTrainer.mode;
     b.classList.toggle('active', on); b.setAttribute('aria-pressed', on?'true':'false');
@@ -18048,11 +18094,22 @@ function scheduleRehearsalCountIn(){
   return clicks;
 }
 
+// Release M: the choir trainers' starts. One trainer starts at a time (a tap on another cancels a start still going);
+// once a run is active, a stop or a leave during its last awaits (the choir, the ticker) ends it there: gone() is true,
+// the choir it scheduled stops unless another run owns it, and a ticker that arrives late is disconnected at once.
+const CHOIR_TRAINERS = ['timing', 'hm', 'boss', 'chaos', 'ladder'];
+function choirStartsCancel(except){ CHOIR_TRAINERS.forEach(n=>{ if(n!==except) toolStartCancel(n); }); }
+function choirStartGone(){ if(choirIsPlaying && !partRehearsal.active) stopChoir(); } // the stopped run's choir, if nothing else plays it
 async function startTimingTrainer(){
   if(!requireChoirWorld('Entrance & Cutoff Trainer')) return;
-  const tok = startGen;
-  if(!await initAudio() || tok!==startGen) return;
-  if(!await sdGate() || tok!==startGen) return;
+  if(timingTrainer.active || toolStarting('timing')) return;
+  choirStartsCancel('timing');
+  const st = toolStartBegin('timing', ()=>renderTimingTrainerIntro());
+  if(!await initAudio()){ toolStartEnd(st, true); return; }
+  if(st.stopped()) return;
+  if(!await sdGate()){ toolStartEnd(st, true); return; }
+  if(st.stopped()) return;
+  toolStartEnd(st);
   if(harmonyMemory.active) finishHarmonyMemory(false);
   if(challenge.active) finishChallenge(false);
   if(partRehearsal.active) stopPartRehearsal();
@@ -18068,12 +18125,15 @@ async function startTimingTrainer(){
   document.getElementById('ttResults').style.display = 'none';
   renderTimingTrainerIntro();
   partRehearsal.active = true;
-  const beat = 60/SONG.tempo;
+  const beat = 60/SONG.tempo, run = timingTrainer.results, gone = ()=>!timingTrainer.active || timingTrainer.results!==run;
   await playChoir({loop:false, leadIn:beat*4});
+  if(gone()){ choirStartGone(); return; } // stopped (or left) while the choir was starting
   timingTrainer.clicks = scheduleRehearsalCountIn();
   setRehearsalPlayBtn(true);
   runPartRehearsalAnim();
-  timingTrainer.stopTicker = await startAudioTicker(timingTrainerTick);
+  const stopTicker = await startAudioTicker(timingTrainerTick);
+  if(gone()){ stopTicker(); return; } // stopped while the ticker started: it never stays connected
+  timingTrainer.stopTicker = stopTicker;
   singingSession(()=>timingTrainer.active, document.getElementById('ttStage'));
 }
 
@@ -18121,7 +18181,7 @@ function renderTimingResults(){
 }
 
 document.getElementById('ttStartBtn').addEventListener('click', ()=>{
-  if(timingTrainer.active) finishTimingTrainer(); else startTimingTrainer();
+  if(timingTrainer.active) finishTimingTrainer(); else if(!toolStartCancel('timing')) startTimingTrainer(); // a tap while starting cancels it
 });
 document.querySelectorAll('#ttModeRow [data-tt-mode]').forEach(btn=>{
   btn.addEventListener('click', ()=>{
@@ -18277,7 +18337,7 @@ function renderHarmonyMemory(){
   }).join('');
   document.getElementById('hmemStageDesc').textContent = hmStageDesc(cur);
   document.getElementById('hmemMeasure').textContent = t('cw_hm_measure').replace('{pass}', HM_PASS_PCT).replace('{cents}', HM_TOL_CENTS) + hmStageGain(cur);
-  document.getElementById('hmemStartLabel').textContent = harmonyMemory.active ? t('tt_stop_btn') : t('hm_start_tpl').replace('{n}', cur+1);
+  document.getElementById('hmemStartLabel').textContent = harmonyMemory.active || toolStarting('hm') ? t('tt_stop_btn') : t('hm_start_tpl').replace('{n}', cur+1);
   if(harmonyMemory.active) harmonyMemory.lastIdx = -2; // status line redraws in the current language
   else document.getElementById('hmemStatus').textContent = '';
   renderHmResults();
@@ -18285,8 +18345,12 @@ function renderHarmonyMemory(){
 
 async function startHarmonyMemory(){
   if(!requireChoirWorld('Harmony Memory')) return;
-  const tok = startGen;
-  if(!await initAudio() || tok!==startGen) return;
+  if(harmonyMemory.active || toolStarting('hm')) return;
+  choirStartsCancel('hm');
+  const st = toolStartBegin('hm', ()=>renderHarmonyMemory());
+  if(!await initAudio()){ toolStartEnd(st, true); return; }
+  if(st.stopped()) return;
+  toolStartEnd(st);
   if(timingTrainer.active) finishTimingTrainer();
   if(challenge.active) finishChallenge(false);
   if(partRehearsal.active) stopPartRehearsal();
@@ -18305,8 +18369,9 @@ async function startHarmonyMemory(){
   renderHarmonyMemory();
   document.getElementById('hmemResults').style.display = 'none';
   partRehearsal.active = true;
-  const beat = 60/SONG.tempo;
+  const beat = 60/SONG.tempo, run = harmonyMemory.cents;
   await playChoir({loop:false, leadIn:beat*4}); // applies this stage's computeEffectiveGain to every part
+  if(!harmonyMemory.active || harmonyMemory.cents!==run){ choirStartGone(); return; } // stopped while the choir started
   const clicks = scheduleRehearsalCountIn();
   // Stage 6: your starting note sounds over the first three count-in beats, then nothing plays.
   if(cfg.memory) playTone(noteToFreq(notes[0].midi), beat*3-0.1, Math.max(0, choirStartCtxTime + clicks[0] - audioCtx.currentTime)); // a reference: it ends a beat before singing starts
@@ -18388,7 +18453,7 @@ function renderHmResults(){
 }
 
 document.getElementById('hmemStartBtn').addEventListener('click', ()=>{
-  if(harmonyMemory.active) finishHarmonyMemory(false); else startHarmonyMemory();
+  if(harmonyMemory.active) finishHarmonyMemory(false); else if(!toolStartCancel('hm')) startHarmonyMemory();
 });
 document.getElementById('hmemStages').addEventListener('click', (e)=>{
   const btn = e.target.closest('[data-hm-stage]');
@@ -18508,8 +18573,12 @@ function chaosEventText(e){
 
 async function startChallenge(kind){
   if(!requireChoirWorld({boss:'Choir Bosses', chaos:'Chaos Mode', ladder:'Tempo/Key Ladder'}[kind])) return;
-  const tok = startGen;
-  if(!await initAudio() || tok!==startGen) return;
+  if((challenge.active && challenge.kind===kind) || toolStarting(kind)) return;
+  choirStartsCancel(kind);
+  const st = toolStartBegin(kind, ()=>({boss:renderChoirBosses, chaos:renderChaos, ladder:renderLadder}[kind])());
+  if(!await initAudio()){ toolStartEnd(st, true); return; }
+  if(st.stopped()) return;
+  toolStartEnd(st);
   if(timingTrainer.active) finishTimingTrainer();
   if(harmonyMemory.active) finishHarmonyMemory(false);
   if(challenge.active) finishChallenge(false);
@@ -18546,8 +18615,9 @@ async function startChallenge(kind){
   document.getElementById(CH_IDS[kind].results).style.display = 'none';
   renderPartRehearsal(); // the roll, Breath Map and song label now show the variant that's about to play
   partRehearsal.active = true;
-  const beat = 60/SONG.tempo;
+  const beat = 60/SONG.tempo, run = challenge.cents;
   await playChoir({loop:false, leadIn:beat*4, fx: fxFn ? (p,i)=>fxFn(p,i,ctx) : undefined});
+  if(!challenge.active || challenge.cents!==run){ choirStartGone(); return; } // stopped while the choir started
   const clicks = scheduleRehearsalCountIn();
   // The Silence: your starting note sounds over the first three count-in beats, then nothing plays.
   if(cfg.memory) playTone(noteToFreq(notes[0].midi), beat*3-0.1, Math.max(0, choirStartCtxTime + clicks[0] - audioCtx.currentTime)); // a reference: it ends a beat before singing starts
@@ -18659,7 +18729,7 @@ function chStatusLabel(best, locked, lockedText, passedWord){
 function renderChoirBosses(){
   const box = document.getElementById('cbBosses');
   if(!box) return;
-  const best = chBest('boss'), open = cbUnlocked(), running = challenge.active && challenge.kind==='boss';
+  const best = chBest('boss'), open = cbUnlocked(), running = (challenge.active && challenge.kind==='boss') || toolStarting('boss');
   if(!running) chSel.boss = Math.min(chSel.boss, open);
   document.getElementById('cbDesc').textContent = t('cb_desc').replace('{pass}', HM_PASS_PCT).replace('{cents}', HM_TOL_CENTS);
   document.getElementById('cbMeasure').textContent = t('cw_cb_measure').replace('{cents}', HM_TOL_CENTS);
@@ -18679,7 +18749,7 @@ function renderChoirBosses(){
 }
 function renderChaos(){
   if(!document.getElementById('cxDesc')) return;
-  const running = challenge.active && challenge.kind==='chaos';
+  const running = (challenge.active && challenge.kind==='chaos') || toolStarting('chaos');
   document.getElementById('cxDesc').textContent = t('cx_desc');
   document.getElementById('cxMeasure').textContent = t('cw_cx_measure').replace('{gain}', CX_SURGE_GAIN).replace('{cents}', CX_DRIFT_CENTS).replace('{guide}', chGuideText());
   const best = chBest('chaos')[0];
@@ -18692,7 +18762,7 @@ const tkRungText = (rung, dir)=>`${Math.round(TK_RUNGS[rung].tempo*100)}% · ${c
 function renderLadder(){
   const box = document.getElementById('tkRungs');
   if(!box) return;
-  const running = challenge.active && challenge.kind==='ladder';
+  const running = (challenge.active && challenge.kind==='ladder') || toolStarting('ladder');
   const best = chBest('ladder'), open = tkUnlocked();
   if(!running) chSel.rung = Math.min(chSel.rung, open);
   document.getElementById('tkDesc').textContent = t('tk_desc').replace('{pass}', HM_PASS_PCT);
@@ -18752,7 +18822,7 @@ function renderChallengeResults(kind){
 
 [['cbStartBtn','boss'], ['cxStartBtn','chaos'], ['tkStartBtn','ladder']].forEach(([id, kind])=>{
   document.getElementById(id).addEventListener('click', ()=>{
-    if(challenge.active && challenge.kind===kind) finishChallenge(false); else startChallenge(kind);
+    if(challenge.active && challenge.kind===kind) finishChallenge(false); else if(!toolStartCancel(kind)) startChallenge(kind);
   });
 });
 document.getElementById('cbBosses').addEventListener('click', (e)=>{
@@ -19918,7 +19988,7 @@ function renderSongsHub(){
 function renderSongsStartLabels(){
   [['stayKeyStartLabel', ()=>stayKeyActive], ['emotionStartLabel', ()=>emotionActive], ['karaokeStartLabel', ()=>karaokeActive]].forEach(([id, running])=>{
     const el = document.getElementById(id);
-    if(el && !running()) el.textContent = songsStartLabel(); // a running tool's button reads Stop
+    if(el && !running() && !toolStarting(id.replace('StartLabel','').toLowerCase())) el.textContent = songsStartLabel(); // a running (or starting) tool's button reads Stop
   });
 }
 function requireProFeature(featureLabel){
@@ -23159,6 +23229,7 @@ function stopAllActiveSessions(){
   // false lets that tool's own existing "if(!xxxActive) return;" guard halt its
   // next animation frame naturally — no new loop logic invented here.
   startGen++; // a start still awaiting doesn't go on
+  toolStartCancelAll(); // release M: and its button is back at Start
   sdCancel(); // the speaker-delay sheet, if a take was waiting on it
   if(typeof rafId!=='undefined' && rafId){ cancelAnimationFrame(rafId); rafId=null; }
   if(typeof mode!=='undefined') mode=null;
