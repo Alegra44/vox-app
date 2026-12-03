@@ -19,9 +19,14 @@ B_DIR=$PWD; M_DIR=${M:-$(cd ../voxcoach-mm 2>/dev/null && pwd)}
 STEP=$1; STAMP=$(date -u +%Y-%m-%dT%H-%M-%S); OUT=$PWD/scripts/release-m/logs/$STEP${2:+-$2}-$STAMP; mkdir -p "$OUT"
 LOCALENV=(env VOX_BACKEND=local NODE_OPTIONS="--require $PWD/scripts/localBackend.js" DV_URL=)
 S4B="onetake,mirror,rhythm,registerdrills,vibrato,voicequality,emotionmode"
+CDNS=$(grep -o '<script src="https://[^"]*"' deploy/index.html | sed 's/<script src="//;s/"//')
+cdn_ok() { local u c; for u in $CDNS; do c=$(curl -s -o /dev/null -m 20 -w '%{http_code}' "$u"); [ "$c" = 200 ] || { echo "$u → ${c:-no answer}"; return 1; }; done; }
 one() { # name limit-min cmd…
   local name=$1 mins=$2; shift 2
   while pmset -g batt | grep -q "Battery Power"; do echo "$(date -u +%T) on battery: waiting" >> "$OUT/progress.txt"; sleep 60; done
+  local tries=0 why # the page loads supabase-js and html2canvas from CDNs: a dropped connection fails every step at once (2026-12-03)
+  while ! why=$(cdn_ok); do tries=$((tries+1)); echo "$(date -u +%T) CDN unreachable before $name ($why), try $tries of 5" >> "$OUT/progress.txt"
+    [ $tries -ge 5 ] && { echo "$(date -u +%T) STOPPED: the CDN unreachable 5 times before $name" >> "$OUT/progress.txt"; exit 2; }; sleep 60; done
   local t0=$(date +%s); echo "$(date -u +%T) start $name" >> "$OUT/progress.txt"
   node scripts/runguard.js run --name "$name" --limit-min "$mins" -- "$@" > "$OUT/$name.log" 2>&1; local code=$?
   [ $code = 0 ] && v=PASS || v="FAIL (exit $code)"
