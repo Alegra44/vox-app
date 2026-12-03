@@ -76,7 +76,7 @@ const TOOLS = [
   choir('chaos', 'cxStartBtn', 'cxStartLabel', 'challenge.active', 'challenge.cents', FRAMES('challenge')),
   choir('ladder', 'tkStartBtn', 'tkStartLabel', 'challenge.active', 'challenge.cents', FRAMES('challenge')),
 ];
-const EIGHT = ['staykey', 'emotion', 'karaoke', 'timing', 'hm', 'boss', 'chaos', 'ladder'];
+const EIGHT = ['breath', 'livefeedback', 'staykey', 'emotion', 'karaoke', 'timing', 'hm', 'boss', 'chaos', 'ladder'];
 const tool = k => TOOLS.find(t => t.key === k);
 
 // arm the page for one tool: its probes, the hold, a per-frame sampler of restarts and counters
