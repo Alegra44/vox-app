@@ -1,0 +1,13 @@
+switch-day reads on the working copy
+[localBackend] slow, shuffled answers: 200–1500 ms, swaps; VOX_SLOW_SEED=988484727 (VOX_SLOW=0: off)
+  today 2026-12-03, dayBasis local, switch key {"sinceMs":1796236200000,"other":"2026-12-02"}
+  ✓ the account is on its switch day with a second key to read
+  unheld: 1252 ms, 1199 ms, 1396 ms; both reads held 2 s: 2913 ms, 3257 ms, 3488 ms
+RESULT wait_ms 3257 unheld_ms 1252
+  ✓ the same result held as unheld: load 0, sessions 0
+  ✓ the other key failing: no throw, the load is today's share: {"threw":false,"load":0}
+  ✓ today's key failing: the read fails: {"threw":true,"msg":"today down"}
+
+[cleanup] deleted 1 test account(s) this run created; 0 left of voxcoach-dvsw-1796284813540@example.com
+
+4 passed, 0 failed
