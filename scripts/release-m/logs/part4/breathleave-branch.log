@@ -1,0 +1,16 @@
+release M part 1 probes on the working copy
+[localBackend] slow, shuffled answers: 200–1500 ms, swaps; VOX_SLOW_SEED=1088626439 (VOX_SLOW=0: off)
+
+== breathleave: part 4, Breath ends when you leave (nothing kept); a normal hold records as before
+  · sing-1s-leave: before the leave {"active":true,"calls":61,"amb":0.13913466254148008,"vl":true}
+  ✓ breath sing-1s-leave: within a frame no breathLoop, no ambient, the vocal-load session ended, Start   {"active":false,"loopCalls":0,"amb":0,"layer":"transparent","vl":false,"label":"Start hold","listening":false,"startLabel":"Start hold"}
+  ✓ breath sing-1s-leave: nothing recorded (no score, no completion, no result, no XP)   {"active":false,"scored":[],"result":"none","xp":"0→0","best":"0→0"}
+  · silent-leave-at-once: before the leave {"active":true,"calls":1,"amb":0,"vl":true}
+  ✓ breath silent-leave-at-once: within a frame no breathLoop, no ambient, the vocal-load session ended, Start   {"active":false,"loopCalls":0,"amb":0,"layer":"transparent","vl":false,"label":"Start hold","listening":false,"startLabel":"Start hold"}
+  ✓ breath silent-leave-at-once: nothing recorded (no score, no completion, no result, no XP)   {"active":false,"scored":[],"result":"none","xp":"0→0","best":"0→0"}
+  ✓ breath normal hold, 3 s, stopped with the button: recorded as before (score, completion, result shown)   {"active":false,"scored":["recordSkillScore","registerExerciseCompletion"],"result":"block","score":"43%","label":"Start hold"}
+
+[cleanup] deleted 1 test account(s) this run created; 0 left of voxcoach-dvm-1796384955282@example.com
+
+5 passed, 0 failed
+JSON [{"case":"breathleave","seq":"sing-1s-leave","before":{"active":true,"calls":61,"amb":0.13913466254148008,"vl":true},"f":{"active":false,"loopCalls":0,"amb":0,"layer":"transparent","vl":false,"label":"Start hold","listening":false,"startLabel":"Start hold"},"after":{"active":false,"scored":[],"result":"none"},"k0":{"xp":0,"best":0},"k1":{"xp":0,"best":0}},{"case":"breathleave","seq":"silent-leave-at-once","before":{"active":true,"calls":1,"amb":0,"vl":true},"f":{"active":false,"loopCalls":0,"amb":0,"layer":"transparent","vl":false,"label":"Start hold","listening":false,"startLabel":"Start hold"},"after":{"active":false,"scored":[],"result":"none"},"k0":{"xp":0,"best":0},"k1":{"xp":0,"best":0}},{"case":"breathleave","seq":"normal","active":false,"scored":["recordSkillScore","registerExerciseCompletion"],"result":"block","score":"43%","label":"Start hold"}]

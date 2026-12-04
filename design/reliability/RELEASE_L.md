@@ -129,3 +129,14 @@ unchanged (same calls, same order; the takes are still read after sdGate).
   master the same, nothing audible), which the new case's full take left behind for the steps after it.
 - scripts/hooks/pre-push: the secret check as a pre-push hook (`git config core.hooksPath scripts/hooks`); it refused a
   planted fake key (and a `.env` file) on a throwaway branch, pushing to a local bare repo, printing file:line only.
+
+## Follow-ups
+
+- **A proper message for a damaged take** (user, 2026-12-02; branch fix/yc-msg from master, ships with the next
+  release, no deploy). When decoding another part's take fails (`atob` throws or `decodeAudioData` rejects), the status
+  names that part; any other start failure keeps `yc_failed`. New key `yc_take_damaged_tpl` ({part} = `partName(part)`):
+  en "The {part} take can't be played. Delete it and record it again." · fr "La prise {part} est illisible.
+  Supprimez-la et enregistrez-la à nouveau." · es "La toma de {part} no se puede reproducir. Bórrala y grábala de
+  nuevo." · tr "{part} kaydı oynatılamıyor. Silip yeniden kaydedin." Checked against HOUSE_LIGHTS.md §7 (what happened,
+  then what to do; no banned words; en, fr, es, tr together). ycprobe's damaged-take case asserts the text in all four
+  languages.

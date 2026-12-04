@@ -38,6 +38,7 @@ runs.forEach((r, i) => {
 });
 const nL = runs.filter(r => r.side === 'L').length, nK = runs.filter(r => r.side === 'K').length;
 if (!nL || !nK) { console.error('settle.js: needs at least one N: and one P: run'); process.exit(2); }
+if (!Object.keys(data).length) { console.error('settle.js: no values in any run\'s logs (the runs failed before measuring): no verdict'); process.exit(2); }
 const real = [], moved = [], tol = {};
 for (const [k, rs] of Object.entries(data)) {
   const L = rs.filter(r => r.side === 'L'), K = rs.filter(r => r.side === 'K');

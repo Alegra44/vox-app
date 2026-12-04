@@ -1,0 +1,23 @@
+Choir regress: scripts/choir-verify/logs/regress-2026-12-04T02-30-37 (A/A ranges scripts/choir-verify/aa-ranges.json)
+
+pass  live: runs passed base 3/3, branch 3/3 | 144 numbers compared, 0 moved | 0 variable lines (not compared) | lines only on base 1, only on branch 1
+    only on base:   live sha 3c8f906959185e6f local sha 8beeaeee90482b60 DIFFERENT
+    only on branch: live sha 8beeaeee90482b60 local sha 8beeaeee90482b60 IDENTICAL
+FAIL  live5: runs passed base 3/3, branch 3/3 | 65 numbers compared, 1 moved | 14 variable lines (not compared) | lines only on base 2, only on branch 1
+    moved: Notes tenues3/8 notes tenues à ±50 cents38JustesseEn général à 58 cents de la cible sur les 8 notes entendues65Timing8/8 notes entendues : votre voix 
+      slot 4: base [58,58,47] median 58 | branch [35,58,46] median 46 | moved -12, allowed ±11
+    only on base:   live sha 3c8f906959185e6f local sha 8beeaeee90482b60 DIFFERENT
+    only on base:   FR chaos status: Chaos — accord 3/8 : chantez A4 · la chorale dérive de -35 cents
+    only on branch: live sha 8beeaeee90482b60 local sha 8beeaeee90482b60 IDENTICAL
+FAIL  p7: runs passed base 3/3, branch 3/3 | 608 numbers compared, 4 moved | 12 variable lines (not compared) | lines only on base 0, only on branch 1
+    moved: What the mic heardMedian pitch G#4 −18 cents (411.0 Hz), which is −118 cents from the target. 0 of 182 readings were within ±50 cents. Your voice was 
+      slot 8: base [16,11,16] median 16 | branch [5,5,16] median 5 | moved -11, allowed ±5
+    moved: What the mic heardMedian pitch G4 +24 cents (397.5 Hz), which is +24 cents from the target. 2 of 2 readings were within ±50 cents. Your voice was firs
+      slot 8: base [11,11,11] median 11 | branch [11,21,21] median 21 | moved 10, allowed ±2
+    moved: shown: Notes held7/8 notes held within ±50 cents88 | PitchTypically 10 cents from the target across the 8 notes heard94 | Timing8/8 notes heard: your 
+      slot 9: base [5,11,5] median 5 | branch [5,16,13] median 13 | moved 8, allowed ±6
+    moved: What the mic heardMedian pitch A#4 +31 cents (474.6 Hz), which is −69 cents from the target. 0 of 182 readings were within ±50 cents. Your voice was f
+      slot 8: base [5,11,5] median 5 | branch [5,16,16] median 16 | moved 11, allowed ±6
+    only on branch: │ 5       │ 6     │ 'A4'   │ 182    │ -118   │ 5       │ 3133   │ 'off'       │
+
+GATE: FAIL (2 of 3 scripts)

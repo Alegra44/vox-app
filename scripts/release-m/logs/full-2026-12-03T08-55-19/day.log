@@ -1,0 +1,131 @@
+
+== UTC−8 (Etc/GMT+8)
+[localBackend] slow, shuffled answers: 200–1500 ms, swaps; VOX_SLOW_SEED=993327525 (VOX_SLOW=0: off)
+  ✓ UTC−8: the browser is in the zone (offset -480 min)
+  ✓ UTC−8: todayStr() now is the zone's date — 2026-12-03
+  ✓ UTC−8: the server stamps trial_start_date with created_at's UTC date — 2026-12-03 / 2026-12-03T09:20:56.615124+00:00
+  ✓ UTC−8: a new account is on trial day 1 — 1
+  -- UTC−8, local midnight (2026-12-03T08:00Z): 2026-12-02 → 2026-12-03
+  ✓ UTC−8, local midnight (2026-12-03T08:00Z): todayStr() 5 min before — 2026-12-02
+  ✓ UTC−8, local midnight (2026-12-03T08:00Z): a vocal-load session 5 min before is saved — {"ok":true,"startedAtMs":1796284503306,"day":"2026-12-02"}
+  ✓ UTC−8, local midnight (2026-12-03T08:00Z): todayStr() 5 min after — 2026-12-03
+  ✓ UTC−8, local midnight (2026-12-03T08:00Z): a vocal-load session 5 min after is saved — {"ok":true,"startedAtMs":1796285101645,"day":"2026-12-03"}
+  ✓ UTC−8, local midnight (2026-12-03T08:00Z): history keys — {"2026-12-02":1,"2026-12-03":1}
+  ✓ UTC−8, local midnight (2026-12-03T08:00Z): the streak goes on (2) — 2
+  ✓ UTC−8, local midnight (2026-12-03T08:00Z): lastPracticeDate is the zone's date — 2026-12-03
+  ✓ UTC−8, local midnight (2026-12-03T08:00Z): the Journey reads day 2 — Day 2 of 21
+  ✓ UTC−8, local midnight (2026-12-03T08:00Z): trial day 2 — 2
+  ✓ UTC−8, local midnight (2026-12-03T08:00Z): One Take open again — start shown {"last":"2026-12-02","days":["2026-12-02"]}
+  ✓ UTC−8, local midnight (2026-12-03T08:00Z): the warm-up offered again — false
+  ✓ UTC−8, local midnight (2026-12-03T08:00Z): the session before is on the server under 2026-12-02 (UTC 2026-12-03), offset -480 — {"day":"2026-12-02","tz_offset_min":-480}
+  ✓ UTC−8, local midnight (2026-12-03T08:00Z): the session after is on the server under 2026-12-03 (UTC 2026-12-03), offset -480 — {"day":"2026-12-03","tz_offset_min":-480}
+  -- UTC−8, UTC midnight (2026-12-03T00:00Z): 2026-12-02 → 2026-12-02
+  ✓ UTC−8, UTC midnight (2026-12-03T00:00Z): todayStr() 5 min before — 2026-12-02
+  ✓ UTC−8, UTC midnight (2026-12-03T00:00Z): a vocal-load session 5 min before is saved — {"ok":true,"startedAtMs":1796255702167,"day":"2026-12-02"}
+  ✓ UTC−8, UTC midnight (2026-12-03T00:00Z): todayStr() 5 min after — 2026-12-02
+  ✓ UTC−8, UTC midnight (2026-12-03T00:00Z): a vocal-load session 5 min after is saved — {"ok":true,"startedAtMs":1796256302167,"day":"2026-12-02"}
+  ✓ UTC−8, UTC midnight (2026-12-03T00:00Z): history keys — {"2026-12-02":2}
+  ✓ UTC−8, UTC midnight (2026-12-03T00:00Z): the streak stays 1 — 1
+  ✓ UTC−8, UTC midnight (2026-12-03T00:00Z): lastPracticeDate is the zone's date — 2026-12-02
+  ✓ UTC−8, UTC midnight (2026-12-03T00:00Z): the Journey reads day 1 — Day 1 of 21
+  ✓ UTC−8, UTC midnight (2026-12-03T00:00Z): trial day 1 — 1
+  ✓ UTC−8, UTC midnight (2026-12-03T00:00Z): One Take still done for today — result shown {"last":"2026-12-02","days":["2026-12-02"]}
+  ✓ UTC−8, UTC midnight (2026-12-03T00:00Z): the warm-up still passed today — true
+  ✓ UTC−8, UTC midnight (2026-12-03T00:00Z): the session before is on the server under 2026-12-02 (UTC 2026-12-02), offset -480 — {"day":"2026-12-02","tz_offset_min":-480}
+  ✓ UTC−8, UTC midnight (2026-12-03T00:00Z): the session after is on the server under 2026-12-02 (UTC 2026-12-03), offset -480 — {"day":"2026-12-02","tz_offset_min":-480}
+  -- UTC−8: the switch from a release-B account
+  ✓ UTC−8 switch: the gauge on the switch day counts the old session sung today (under 2026-12-02) — 2026-12-01 load 250
+  ✓ UTC−8 switch: UTC-era lastPracticeDate 2026-12-02, local today 2026-12-01 (gap -1): the streak is 5 — 5
+  ✓ UTC−8 switch: lastPracticeDate becomes local today — 2026-12-01
+  ✓ UTC−8 switch: the history keys already stored are untouched — {"2026-01-01":1,"2026-12-01":1,"2026-12-02":3}
+  ✓ UTC−8 switch: on the server day_basis = 'local', day_basis_since = 2026-12-01 — {"day_basis":"local","since":"2026-12-01","streak":5}
+  ✓ UTC−8 switch: the next local day (2026-12-02) continues the streak (6) — 6
+  ✓ UTC−8 switch: once per account (day_basis_since stays 2026-12-01) — 2026-12-01
+
+== UTC+5:30 (Asia/Kolkata)
+  ✓ UTC+5:30: the browser is in the zone (offset 330 min)
+  ✓ UTC+5:30: todayStr() now is the zone's date — 2026-12-03
+  ✓ UTC+5:30: the server stamps trial_start_date with created_at's UTC date — 2026-12-03 / 2026-12-03T09:21:39.328872+00:00
+  ✓ UTC+5:30: a new account is on trial day 1 — 1
+  -- UTC+5:30, local midnight (2026-12-02T18:30Z): 2026-12-02 → 2026-12-03
+  ✓ UTC+5:30, local midnight (2026-12-02T18:30Z): todayStr() 5 min before — 2026-12-02
+  ✓ UTC+5:30, local midnight (2026-12-02T18:30Z): a vocal-load session 5 min before is saved — {"ok":true,"startedAtMs":1796235902738,"day":"2026-12-02"}
+  ✓ UTC+5:30, local midnight (2026-12-02T18:30Z): todayStr() 5 min after — 2026-12-03
+  ✓ UTC+5:30, local midnight (2026-12-02T18:30Z): a vocal-load session 5 min after is saved — {"ok":true,"startedAtMs":1796236502122,"day":"2026-12-03"}
+  ✓ UTC+5:30, local midnight (2026-12-02T18:30Z): history keys — {"2026-12-02":1,"2026-12-03":1}
+  ✓ UTC+5:30, local midnight (2026-12-02T18:30Z): the streak goes on (2) — 2
+  ✓ UTC+5:30, local midnight (2026-12-02T18:30Z): lastPracticeDate is the zone's date — 2026-12-03
+  ✓ UTC+5:30, local midnight (2026-12-02T18:30Z): the Journey reads day 2 — Day 2 of 21
+  ✓ UTC+5:30, local midnight (2026-12-02T18:30Z): trial day 2 — 2
+  ✓ UTC+5:30, local midnight (2026-12-02T18:30Z): One Take open again — start shown {"last":"2026-12-02","days":["2026-12-02"]}
+  ✓ UTC+5:30, local midnight (2026-12-02T18:30Z): the warm-up offered again — false
+  ✓ UTC+5:30, local midnight (2026-12-02T18:30Z): the session before is on the server under 2026-12-02 (UTC 2026-12-02), offset 330 — {"day":"2026-12-02","tz_offset_min":330}
+  ✓ UTC+5:30, local midnight (2026-12-02T18:30Z): the session after is on the server under 2026-12-03 (UTC 2026-12-02), offset 330 — {"day":"2026-12-03","tz_offset_min":330}
+  -- UTC+5:30, UTC midnight (2026-12-03T00:00Z): 2026-12-03 → 2026-12-03
+  ✓ UTC+5:30, UTC midnight (2026-12-03T00:00Z): todayStr() 5 min before — 2026-12-03
+  ✓ UTC+5:30, UTC midnight (2026-12-03T00:00Z): a vocal-load session 5 min before is saved — {"ok":true,"startedAtMs":1796255701958,"day":"2026-12-03"}
+  ✓ UTC+5:30, UTC midnight (2026-12-03T00:00Z): todayStr() 5 min after — 2026-12-03
+  ✓ UTC+5:30, UTC midnight (2026-12-03T00:00Z): a vocal-load session 5 min after is saved — {"ok":true,"startedAtMs":1796256301764,"day":"2026-12-03"}
+  ✓ UTC+5:30, UTC midnight (2026-12-03T00:00Z): history keys — {"2026-12-03":2}
+  ✓ UTC+5:30, UTC midnight (2026-12-03T00:00Z): the streak stays 1 — 1
+  ✓ UTC+5:30, UTC midnight (2026-12-03T00:00Z): lastPracticeDate is the zone's date — 2026-12-03
+  ✓ UTC+5:30, UTC midnight (2026-12-03T00:00Z): the Journey reads day 1 — Day 1 of 21
+  ✓ UTC+5:30, UTC midnight (2026-12-03T00:00Z): trial day 1 — 1
+  ✓ UTC+5:30, UTC midnight (2026-12-03T00:00Z): One Take still done for today — result shown {"last":"2026-12-03","days":["2026-12-03"]}
+  ✓ UTC+5:30, UTC midnight (2026-12-03T00:00Z): the warm-up still passed today — true
+  ✓ UTC+5:30, UTC midnight (2026-12-03T00:00Z): the session before is on the server under 2026-12-03 (UTC 2026-12-02), offset 330 — {"day":"2026-12-03","tz_offset_min":330}
+  ✓ UTC+5:30, UTC midnight (2026-12-03T00:00Z): the session after is on the server under 2026-12-03 (UTC 2026-12-03), offset 330 — {"day":"2026-12-03","tz_offset_min":330}
+  -- UTC+5:30: the switch from a release-B account
+  ✓ UTC+5:30 switch: the gauge on the switch day counts the old session sung today (under 2026-12-02), not yesterday's under the same key — 2026-12-03 load 250
+  ✓ UTC+5:30 switch: UTC-era lastPracticeDate 2026-12-02, local today 2026-12-03 (gap 1): the streak is 6 — 6
+  ✓ UTC+5:30 switch: lastPracticeDate becomes local today — 2026-12-03
+  ✓ UTC+5:30 switch: the history keys already stored are untouched — {"2026-01-01":1,"2026-12-02":3,"2026-12-03":1}
+  ✓ UTC+5:30 switch: on the server day_basis = 'local', day_basis_since = 2026-12-03 — {"day_basis":"local","since":"2026-12-03","streak":6}
+  ✓ UTC+5:30 switch: the next local day (2026-12-04) continues the streak (7) — 7
+  ✓ UTC+5:30 switch: once per account (day_basis_since stays 2026-12-03) — 2026-12-03
+
+== UTC+14 (Pacific/Kiritimati)
+  ✓ UTC+14: the browser is in the zone (offset 840 min)
+  ✓ UTC+14: todayStr() now is the zone's date — 2026-12-03
+  ✓ UTC+14: the server stamps trial_start_date with created_at's UTC date — 2026-12-03 / 2026-12-03T09:22:27.895161+00:00
+  ✓ UTC+14: a new account is on trial day 1 — 1
+  -- UTC+14, local midnight (2026-12-02T10:00Z): 2026-12-02 → 2026-12-03
+  ✓ UTC+14, local midnight (2026-12-02T10:00Z): todayStr() 5 min before — 2026-12-02
+  ✓ UTC+14, local midnight (2026-12-02T10:00Z): a vocal-load session 5 min before is saved — {"ok":true,"startedAtMs":1796205301646,"day":"2026-12-02"}
+  ✓ UTC+14, local midnight (2026-12-02T10:00Z): todayStr() 5 min after — 2026-12-03
+  ✓ UTC+14, local midnight (2026-12-02T10:00Z): a vocal-load session 5 min after is saved — {"ok":true,"startedAtMs":1796205901723,"day":"2026-12-03"}
+  ✓ UTC+14, local midnight (2026-12-02T10:00Z): history keys — {"2026-12-02":1,"2026-12-03":1}
+  ✓ UTC+14, local midnight (2026-12-02T10:00Z): the streak goes on (2) — 2
+  ✓ UTC+14, local midnight (2026-12-02T10:00Z): lastPracticeDate is the zone's date — 2026-12-03
+  ✓ UTC+14, local midnight (2026-12-02T10:00Z): the Journey reads day 2 — Day 2 of 21
+  ✓ UTC+14, local midnight (2026-12-02T10:00Z): trial day 2 — 2
+  ✓ UTC+14, local midnight (2026-12-02T10:00Z): One Take open again — start shown {"last":"2026-12-02","days":["2026-12-02"]}
+  ✓ UTC+14, local midnight (2026-12-02T10:00Z): the warm-up offered again — false
+  ✓ UTC+14, local midnight (2026-12-02T10:00Z): the session before is on the server under 2026-12-02 (UTC 2026-12-02), offset 840 — {"day":"2026-12-02","tz_offset_min":840}
+  ✓ UTC+14, local midnight (2026-12-02T10:00Z): the session after is on the server under 2026-12-03 (UTC 2026-12-02), offset 840 — {"day":"2026-12-03","tz_offset_min":840}
+  -- UTC+14, UTC midnight (2026-12-03T00:00Z): 2026-12-03 → 2026-12-03
+  ✓ UTC+14, UTC midnight (2026-12-03T00:00Z): todayStr() 5 min before — 2026-12-03
+  ✓ UTC+14, UTC midnight (2026-12-03T00:00Z): a vocal-load session 5 min before is saved — {"ok":true,"startedAtMs":1796255703253,"day":"2026-12-03"}
+  ✓ UTC+14, UTC midnight (2026-12-03T00:00Z): todayStr() 5 min after — 2026-12-03
+  ✓ UTC+14, UTC midnight (2026-12-03T00:00Z): a vocal-load session 5 min after is saved — {"ok":true,"startedAtMs":1796256302119,"day":"2026-12-03"}
+  ✓ UTC+14, UTC midnight (2026-12-03T00:00Z): history keys — {"2026-12-03":2}
+  ✓ UTC+14, UTC midnight (2026-12-03T00:00Z): the streak stays 1 — 1
+  ✓ UTC+14, UTC midnight (2026-12-03T00:00Z): lastPracticeDate is the zone's date — 2026-12-03
+  ✓ UTC+14, UTC midnight (2026-12-03T00:00Z): the Journey reads day 1 — Day 1 of 21
+  ✓ UTC+14, UTC midnight (2026-12-03T00:00Z): trial day 1 — 1
+  ✓ UTC+14, UTC midnight (2026-12-03T00:00Z): One Take still done for today — result shown {"last":"2026-12-03","days":["2026-12-03"]}
+  ✓ UTC+14, UTC midnight (2026-12-03T00:00Z): the warm-up still passed today — true
+  ✓ UTC+14, UTC midnight (2026-12-03T00:00Z): the session before is on the server under 2026-12-03 (UTC 2026-12-02), offset 840 — {"day":"2026-12-03","tz_offset_min":840}
+  ✓ UTC+14, UTC midnight (2026-12-03T00:00Z): the session after is on the server under 2026-12-03 (UTC 2026-12-03), offset 840 — {"day":"2026-12-03","tz_offset_min":840}
+  -- UTC+14: the switch from a release-B account
+  ✓ UTC+14 switch: the gauge on the switch day counts the old session sung today (under 2026-12-02), not yesterday's under the same key — 2026-12-03 load 250
+  ✓ UTC+14 switch: UTC-era lastPracticeDate 2026-12-02, local today 2026-12-03 (gap 1): the streak is 6 — 6
+  ✓ UTC+14 switch: lastPracticeDate becomes local today — 2026-12-03
+  ✓ UTC+14 switch: the history keys already stored are untouched — {"2026-01-01":1,"2026-12-02":3,"2026-12-03":1}
+  ✓ UTC+14 switch: on the server day_basis = 'local', day_basis_since = 2026-12-03 — {"day_basis":"local","since":"2026-12-03","streak":6}
+  ✓ UTC+14 switch: the next local day (2026-12-04) continues the streak (7) — 7
+  ✓ UTC+14 switch: once per account (day_basis_since stays 2026-12-03) — 2026-12-03
+
+[cleanup] deleted 3 test account(s) this run created; 0 left of voxcoach-dayc-1796289656345@example.com, voxcoach-dayc-1796289699063@example.com, voxcoach-dayc-1796289747631@example.com
+
+DAY: PASS (111 passed, 0 failed)
