@@ -5,13 +5,17 @@
 #           and on the working copy (must pass); part 3's switchwait.js on master and the working copy
 #   vl      part 3: L's vlcheck (a, b, c, c2) and release C's switch checks (day.js: three zones and the switch)
 #   yc      part 2: ycprobe --cases (the damaged-take message in four languages)
-#   full    as for L: probes, vl, yc; secondtap.js (the audit again); stopcheck ×10 and ×2 with --base master; the
+#   full    as for L: probes, vl, yc; stopcheck ×10 and ×2 with --base master; the
 #           vocal-load and warm-up pairs (master's worktree, M=<dir>, default ../voxcoach-mm, then the branch); house;
 #           scores (the 4a tools), scores6 (pd, staykey, karaoke, emotion), scores4b and live (each against master);
 #           the choir gate (choirregress.sh working master). If scores4b or live fails: the A/B (below), by itself
 #   ab      the A/B rule, locally: the failed check(s), 3 runs of the branch against master and 3 of master against
 #           itself (--branch-ref master), alternating; settle.js decides (REAL: exit 3)
-#   <name …>  one part of full: stopcheck, pairs, others, choir, secondtap
+#   rerun   part 4's targeted rerun (2026-12-04): mprobe all-cases (the ten tools, the probes and Breath's leave) on master
+#           and the branch; ycprobe --cases; stopcheck ×3; bootcheck, batch2, batch3a (master's worktree, then the
+#           branch); livevq (each side's deploy/ served on :8765); live (by the A/B rule: a failure runs ab by itself); house
+#   <name …>  one part of full: stopcheck, pairs, others, choir
+#   (secondtap.js, release L's audit probe, is deleted: mprobe.js replaces it)
 # Usage: bash scripts/release-m/mcheck.sh <step> [tag]   (ab: AB="scores4b live" to choose)
 cd "$(dirname "$0")/../.."
 B_DIR=$PWD; M_DIR=${M:-$(cd ../voxcoach-mm 2>/dev/null && pwd)}
@@ -72,9 +76,24 @@ case $STEP in
   ab) ab ;;
   choiraa) one choir-aa 240 "${LOCALENV[@]}" env ONLY="${ONLY:-live5}" RUNS=${RUNS:-3} bash scripts/choir-verify/choirregress.sh master master ;; # A/A: master against itself
   choirre) one choir-rerun 240 "${LOCALENV[@]}" env ONLY="${ONLY:-live live5 p7}" bash scripts/choir-verify/choirregress.sh working master ;; # the gate's moved scripts again
-  full|stopcheck|pairs|others|choir|secondtap)
+  rerun)
+      one mprobe-master 70 "${LOCALENV[@]}" node scripts/release-m/mprobe.js --base master all-cases
+      one mprobe-branch 70 "${LOCALENV[@]}" node scripts/release-m/mprobe.js all-cases
+      one yc 18 "${LOCALENV[@]}" node scripts/stopcheck/ycprobe.js --cases
+      for i in 1 2 3; do one stopcheck-$i 38 "${LOCALENV[@]}" node scripts/design-verify/stopcheck.js; done
+      two bootcheck 6 "node scripts/design-verify/bootcheck.js"
+      two batch2 26 "node scripts/vocal-load-verify/batch2.js"
+      two batch3a 34 "node scripts/vocal-load-verify/batch3a.js"
+      for side in master branch; do
+        SRVDIR=$(mktemp -d); if [ $side = master ]; then git archive master deploy | tar -x -C "$SRVDIR"; else cp -R deploy "$SRVDIR/"; fi
+        (cd "$SRVDIR/deploy" && exec python3 -m http.server 8765 >/dev/null 2>&1) & SRV=$!; sleep 2
+        one livevq-$side 12 "${LOCALENV[@]}" node scripts/vq-verify/livevq.js http://localhost:8765/
+        kill $SRV; rm -rf "$SRVDIR"
+      done
+      one live 30 "${LOCALENV[@]}" node scripts/design-verify/live.js --runs 3 --at 4100,5100,7100 || AB=live ab
+      one house 150 "${LOCALENV[@]}" node scripts/design-verify/house.js --base master ;;
+  full|stopcheck|pairs|others|choir)
       if [[ $STEP = full ]]; then probes; vl; one yc 18 "${LOCALENV[@]}" node scripts/stopcheck/ycprobe.js --cases; fi
-      if [[ $STEP = full || $STEP = secondtap ]]; then one secondtap 20 "${LOCALENV[@]}" node scripts/stopcheck/secondtap.js; fi
       if [[ $STEP = full || $STEP = stopcheck ]]; then
         for i in $(seq 1 10); do one stopcheck-$i 38 "${LOCALENV[@]}" node scripts/design-verify/stopcheck.js; done
         for i in 1 2; do one stopcheck-master-$i 38 "${LOCALENV[@]}" node scripts/design-verify/stopcheck.js --base master; done

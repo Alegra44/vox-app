@@ -1,5 +1,5 @@
 // Release M, part 1 (design/reliability/RELEASE_M.md): one start per tap. Local stack (slow proxy on), the start's first
-// await held 1.5 s (initAudio; openRegisterInput for Live Feedback), as in release L's audit (secondtap.js).
+// await held 1.5 s (initAudio; openRegisterInput for Live Feedback), as in release L's audit (secondtap.js, deleted in part 4: this replaces it).
 // Usage: VOX_BACKEND=local NODE_OPTIONS=--require=scripts/localBackend.js node scripts/release-m/mprobe.js [--base <ref>] [case …]
 //   cases: counters ticker sampling all   (default: all four; --base master serves master's deploy/ for the contrast)
 //
@@ -12,6 +12,11 @@
 //             runs twice in a frame (each note sampled twice) or more than one start goes through. Reports each run's
 //             frames per note and score next to a single start's (does a score change?); on the branch the double tap
 //             cancels, so the comparison run is "tap, tap, tap".
+//   breathleave  part 4, Breath ends when you leave (no start held): a hold, 1 s sung, then a real leave (enterPanel);
+//             within a frame (two rAFs) no breathLoop call, no ambient, the vocal-load session ended, the button at
+//             Start; then 1.5 s of silence (where a hold left going would auto-stop and record): nothing recorded, no XP,
+//             no completion. The same for a hold started in silence and left at once. A normal hold, 3 s sung, stopped
+//             with the button: recorded as before (score, completion, the result shown).
 //   ticker    Entrance & Cutoff: 3 double starts (held), each stopped; counts the AudioWorklet tickers still connected
 //             (must be 0) and the most connected at once during a run (must be at most 1).
 // The check for all ten tools (Breath and Live Feedback included, unchanged):
@@ -23,7 +28,7 @@
 const C = require('../design-verify/common'), S = require('../design-verify/stage'), CW = require('../design-verify/choir5');
 const ARGV = process.argv.slice(2), arg = k => ARGV.includes(k) ? ARGV[ARGV.indexOf(k) + 1] : null;
 const BASE = arg('--base'), CASES = ARGV.filter((a, i) => !a.startsWith('--') && ARGV[i - 1] !== '--base');
-const want = c => !CASES.length || CASES.includes(c) || CASES.includes('all-cases');
+const want = c => (!CASES.length && c !== 'breathleave') || CASES.includes(c) || CASES.includes('all-cases'); // breathleave: by name (or all-cases)
 
 const INIT = () => {
   window.__hold = { fn: null, ms: 0 }; window.__live = new Set(); window.__wl = new Set(); window.__wlMax = 0;
@@ -51,6 +56,7 @@ const HOOK = () => {
       const ts = a[0]; P.calls[n] = (P.calls[n] || 0) + 1;
       if (ts !== undefined && P.last[n] === ts) P.dup[n] = (P.dup[n] || 0) + 1;
       if (ts !== undefined) P.last[n] = ts; return g.apply(th, a); });
+  wrap('readRawMic', (g, th, a) => { const buf = g.apply(th, a); if (window.__silent) buf.fill(0); return buf; }); // "without singing"
   for (const name of ['initAudio', 'openRegisterInput']) wrap(name, async (g, th, a) => {
     if (window.__hold.fn === name && window.__hold.ms) { const ms = window.__hold.ms; window.__hold.ms = 0; await new Promise(r => setTimeout(r, ms)); }
     return g.apply(th, a);
@@ -166,6 +172,43 @@ const check = (name, ok, got) => { ok ? pass++ : fail++; const l = `  ${ok ? '�
           else console.log(`  · ${k} ${seq}: no run finished (the second tap cancelled it)`);
         }
       }
+    }
+
+    if (want('breathleave')) {
+      console.log('\n== breathleave: part 4, Breath ends when you leave (nothing kept); a normal hold records as before');
+      const T = tool('breath');
+      const frames2 = () => page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+      const kept = () => page.evaluate(() => ({ xp: progress.xp || 0, best: progress.bestBreathDuration || 0 }));
+      for (const seq of ['sing-1s-leave', 'silent-leave-at-once']) {
+        await prep(T, false);
+        await page.evaluate(s => { window.__silent = s; }, seq.startsWith('silent'));
+        const k0 = await kept();
+        await tap(T);
+        for (let i = 0; i < 50 && !(await page.evaluate(() => breathActive)); i++) await C.sleep(20); // started (initAudio answered)
+        if (seq === 'sing-1s-leave') await C.sleep(1000);
+        const before = await page.evaluate(() => ({ active: breathActive, calls: window.__p.calls.breathLoop || 0, amb: voiceAmbientAlpha, vl: !!vlRun }));
+        await page.evaluate(() => { window.__c0 = window.__p.calls.breathLoop || 0; enterPanel('exercises'); });
+        await frames2();
+        const f = await page.evaluate(() => ({ active: breathActive, loopCalls: (window.__p.calls.breathLoop || 0) - window.__c0, amb: +voiceAmbientAlpha.toFixed(4),
+          layer: document.getElementById('voiceAmbientLayer').style.background, vl: !!vlRun, label: document.getElementById('breathStartLabel').textContent.trim(),
+          listening: document.getElementById('breathStartBtn').classList.contains('listening'), startLabel: t('breath_start_hold_label') }));
+        await page.evaluate(() => { window.__silent = true; }); await C.sleep(1500); // a hold still going would auto-stop here
+        const after = await page.evaluate(() => ({ active: breathActive, scored: window.__p.scored.slice(), result: document.getElementById('breathResult').style.display }));
+        const k1 = await kept();
+        console.log(`  · ${seq}: before the leave ${JSON.stringify(before)}`);
+        check(`breath ${seq}: within a frame no breathLoop, no ambient, the vocal-load session ended, Start`,
+          !f.active && f.loopCalls === 0 && f.amb === 0 && !f.vl && f.label === f.startLabel && !f.listening, f);
+        check(`breath ${seq}: nothing recorded (no score, no completion, no result, no XP)`,
+          !after.active && !after.scored.length && after.result === 'none' && k1.xp === k0.xp && k1.best === k0.best, { ...after, xp: `${k0.xp}→${k1.xp}`, best: `${k0.best}→${k1.best}` });
+        json.push({ case: 'breathleave', seq, before, f, after, k0, k1 });
+      }
+      await prep(T, false); await page.evaluate(() => { window.__silent = false; });
+      await tap(T); await C.sleep(3000); await tap(T); await C.sleep(800);
+      const n = await page.evaluate(() => ({ active: breathActive, scored: window.__p.scored.slice(), result: document.getElementById('breathResult').style.display,
+        score: document.getElementById('breathAccuracyVal').textContent, label: document.getElementById('breathStartLabel').textContent.trim() }));
+      check('breath normal hold, 3 s, stopped with the button: recorded as before (score, completion, result shown)',
+        !n.active && n.scored.includes('recordSkillScore') && n.scored.includes('registerExerciseCompletion') && n.result === 'block', n);
+      json.push({ case: 'breathleave', seq: 'normal', ...n });
     }
 
     if (want('ticker')) {

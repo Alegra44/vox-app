@@ -16009,6 +16009,17 @@ function finishBreathHold(){
   registerExerciseCompletion();
 }
 
+// release M part 4: leaving ends a hold and keeps nothing (no result, no XP, no completion). Before this the hold went
+// on reading the mic on the next screen, and one that auto-stopped there recorded a result from it
+function breathLeave(){
+  if(!breathActive) return;
+  breathActive = false; // the vocal-load session and the house watch read this
+  cancelAnimationFrame(breathRafId); breathRafId = null;
+  breathRmsSamples = []; breathSilenceStart = null;
+  dropVoiceAmbient();
+  breathStartUi(false);
+}
+
 document.getElementById('breathStartBtn').addEventListener('click', ()=>{
   if(breathActive){ finishBreathHold(); } else if(!toolStartCancel('breath')){ startBreathHold(); }
 });
@@ -23283,6 +23294,7 @@ function stopAllActiveSessions(){
   if(typeof drillStop==='function') drillStop();
   if(typeof vqActive!=='undefined') vqActive = false;
   if(typeof lfActive!=='undefined' && lfActive) stopLiveFeedback();
+  if(typeof breathActive!=='undefined' && breathActive) breathLeave(); // release M part 4: a hold ends, nothing kept
   if(typeof vibratoActive!=='undefined' && vibratoActive){ vibratoActive = false; vibratoReset(); } // 4b: leaving stops the hold
   if(typeof timingTrainer!=='undefined' && timingTrainer.active) finishTimingTrainer();
   if(typeof harmonyMemory!=='undefined' && harmonyMemory.active) finishHarmonyMemory(false);
@@ -24435,6 +24447,11 @@ function setVoiceAmbientTarget(alpha, colorArr){
 }
 function clearVoiceAmbient(){
   voiceAmbientTargetAlpha = 0;
+}
+function dropVoiceAmbient(){ // at once, not faded: nothing ticks it after a tool's loop has ended (release M part 4)
+  voiceAmbientTargetAlpha = 0; voiceAmbientAlpha = 0;
+  const layer = document.getElementById('voiceAmbientLayer');
+  if(layer) layer.style.background = 'transparent';
 }
 function tickVoiceAmbient(){
   if(voiceAmbientReducedMotion) return; // CSS already hides the layer; skip the work too
