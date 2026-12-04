@@ -63,12 +63,27 @@ logs/full-netdrop-*); mcheck.sh now waits for the CDNs before each step, and set
   master A/A shows the same values {35, 47, 58, 69} → noise; p7 moved different values in both directions each time
   (noisy in A/A since L). Gate holds.
 
+## Part 4 and the targeted rerun (2026-12-04; scripts/release-m/logs/part4/, rerun-2026-12-04T11-51-23/)
+- fix/m-bl merged (--no-ff): Breath and Live Feedback one start per tap, as the eight.
+- Part 4: stopAllActiveSessions calls breathLeave(): breathActive false, its frame cancelled, the ambient dropped at once
+  (dropVoiceAmbient: nothing ticks the fade after the loop ends), the button at Start; nothing kept. A stop with the
+  button is unchanged (finishBreathHold).
+- mprobe breathleave (a real leave, enterPanel): master fails 4 of 5 (after the leave the hold runs on with the ambient
+  lit and the vocal-load session open; sung, it auto-stopped on the next screen and recorded a completion, 5 XP;
+  silent, it never stopped), the branch passes 5/5; the normal hold records on both.
+- secondtap.js deleted: mprobe.js replaces it (its tap sequence no longer fit the cancel semantics).
+- Rerun (local, slow proxy on, against master): mprobe all-cases branch 104/0 (master 62 fail); ycprobe --cases 8/8;
+  stopcheck 3/3; bootcheck, batch3a, livevq pass on both; batch2 master 150/0, branch 149/1 then 150/0 twice (the one
+  fail: Scale Run's last dot in the branch's own off/on pair, 24% vs 12%; Scale Run untouched, this check has flaked the
+  same way before); live failed, the A/B ran by itself: NOISE (0 real, 3 moved; master against itself failed 1 of 3);
+  house 1050/1 (one net::ERR_FAILED resource load on Ear → Voice → Ear) then 1051/0.
+
 ## Deploy plan (on "deploy"; app only, api stays v12)
-1. Merge fix/m into master --no-ff (and fix/m-bl first if the user takes it), secret check, push master, say "pushed",
+1. Merge fix/m into master --no-ff (fix/m-bl is in it), secret check, push master, say "pushed",
    wait for the user's Vercel line.
-2. On production: cv-live (live HTML identical); ycprobe --cases; mprobe.js (all cases; holds are in the page) with
-   DV_URL; stopcheck ×3, 10 min apart; prod.sh core with PREV_SITE=https://deploy-gimichugy-alegra1122.vercel.app/
+2. On production: cv-live (live HTML identical); ycprobe --cases; mprobe.js all-cases (the probes, the ten tools and
+   Breath's leave cases; holds are in the page) with DV_URL; stopcheck ×3, 10 min apart; prod.sh core with PREV_SITE=https://deploy-gimichugy-alegra1122.vercel.app/
    (L, the rollback target) and SCORES_BASE = master before the merge: scores4b/live advisory, the A/B runs by itself
    on a failure; batch3c. Test accounts deleted after each.
 3. Rollback rule as in HANDOFF; rollback target L (dpl_FgrbWzCA54s6zv21jxhp9aShJXFW) until M passes.
-4. All good: review/m-prod with the runner and logs, HANDOFF (M live, the rollback target), delete fix/m (and fix/m-bl).
+4. All good: review/m-prod with the runner and logs, HANDOFF (M live, the rollback target), delete fix/m.
