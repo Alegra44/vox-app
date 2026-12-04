@@ -14,6 +14,18 @@ The user's step, verbatim (2026-12-03), committed before any code:
 >
 > Full local run as for L (slow proxy on), against master's numbers. Secret check, push fix/m. REPORT with a deploy plan. Don't merge or deploy.
 
+Added 2026-12-04 (the user's message, verbatim), committed before its code:
+
+> Decision: yes, fix/m-bl goes into M. [...] 1. Merge fix/m-bl into fix/m (--no-ff).
+>
+> 2. PART 4, BREATH ENDS WHEN YOU LEAVE. Spec line in RELEASE_M.md first. stopAllActiveSessions never clears breathActive, so a hold keeps breathLoop reading the mic (and driving the voice ambient) on the next screen; with fewer than 20 voiced frames it never auto-stops, and a hold that does auto-stop later records a result from another screen. On leaving: end the hold the way the other tools end on a leave (breathActive false, its frame cancelled, the ambient cleared, the button back to Start), and keep nothing: no result, no XP, no completion. A stop with the button records as today.
+> - Probe: start a hold, sing 1 s, leave: within a frame no breathLoop, no ambient, the vocal-load session ended, nothing recorded. Start and leave at once without singing: the same. A normal hold and stop records as before. Fails on master, passes on the branch.
+> - Delete secondtap.js (mprobe.js replaces it); note it in RELEASE_M.md.
+>
+> 3. Targeted rerun on fix/m, local, slow proxy on: mprobe (all ten tools plus the Breath leave cases), ycprobe --cases, stopcheck ×3, bootcheck, batch2, batch3a, livevq, live (by the A/B rule), house. Against master's numbers. Stop the local stack after.
+>
+> 4. Secret check, push fix/m, delete fix/m-bl. Say READY and wait for my deploy. Use the deploy plan you wrote, with mprobe's Breath leave cases added to the production checks.
+
 Context: release L's second-tap audit (design/reliability/STEP5_AUDIT.md, scripts/stopcheck/secondtap.js).
 Decision on scores4b/live (same message): advisory on production, the paired A/B in prod.sh (HANDOFF, the rollback rule).
 
