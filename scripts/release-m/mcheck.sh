@@ -70,6 +70,8 @@ case $STEP in
   vl) vl ;;
   yc) one yc 18 "${LOCALENV[@]}" node scripts/stopcheck/ycprobe.js --cases ;;
   ab) ab ;;
+  choiraa) one choir-aa 240 "${LOCALENV[@]}" env ONLY="${ONLY:-live5}" RUNS=${RUNS:-3} bash scripts/choir-verify/choirregress.sh master master ;; # A/A: master against itself
+  choirre) one choir-rerun 240 "${LOCALENV[@]}" env ONLY="${ONLY:-live live5 p7}" bash scripts/choir-verify/choirregress.sh working master ;; # the gate's moved scripts again
   full|stopcheck|pairs|others|choir|secondtap)
       if [[ $STEP = full ]]; then probes; vl; one yc 18 "${LOCALENV[@]}" node scripts/stopcheck/ycprobe.js --cases; fi
       if [[ $STEP = full || $STEP = secondtap ]]; then one secondtap 20 "${LOCALENV[@]}" node scripts/stopcheck/secondtap.js; fi

@@ -16,3 +16,47 @@ The user's step, verbatim (2026-12-03), committed before any code:
 
 Context: release L's second-tap audit (design/reliability/STEP5_AUDIT.md, scripts/stopcheck/secondtap.js).
 Decision on scores4b/live (same message): advisory on production, the paired A/B in prod.sh (HANDOFF, the rollback rule).
+
+## Results (local stack, slow proxy on; full run scripts/release-m/logs/full-2026-12-03T08-55-19/)
+
+A first full run lost the network at 08:13Z (supabase-js from the CDN didn't load, every step failed in seconds:
+logs/full-netdrop-*); mcheck.sh now waits for the CDNs before each step, and settle.js refuses a verdict on empty logs.
+
+- **Part 1 probes (mprobe.js):** master 41 passed / 54 failed; branch 93 / 2 (the 2: Breath and Live Feedback, left as asked).
+  - Stay in Key, Emotional Singing, Karaoke on master: two starts, ~197 frames with a second loop call in 4 s, the run
+    restarts (counter reset). Branch: none.
+  - Harmony Memory on master: each note sampled twice (~360 frames a note vs 182); score unchanged with the steady
+    stimulus (38 vs 38; median of duplicated readings). Branch: once.
+  - Bosses, Chaos, Ladder on master: two starts, but NOT sampled twice (the second start ends the first: L's audit
+    reading was wrong there); scores unchanged. Branch: one start.
+  - Entrance & Cutoff on master: 3 tickers left connected after 3 double starts, up to 4 at once. Branch: 0, 0.
+  - All ten, start held 1.5 s, on the branch: the eight never start twice, a second tap or a leave mid-start leaves
+    nothing running, sounding or connected, nothing scored, the button at Start; Stop from the first tap; a normal
+    start unchanged (one start, one loop, the stop tap stops it).
+  - **Breath and Live Feedback start twice on a held double tap** (two loop chains), on master and the branch: L's
+    audit missed it. Fixed the same way on **fix/m-bl** (not in fix/m; the user's decision): mprobe 99/0 there.
+- **Part 2:** ycprobe --cases PASS (the damaged-take message, four languages).
+- **Part 3 (switchwait.js):** both reads held 2 s: master 5.9 s, branch 3.1 s; the same result; the other key failing:
+  no throw, today's share; today's failing: the read fails, on both. L's vlcheck a, b, c, c2 17/0; release C's day.js 111/0.
+- **stopcheck** 10/10 (and 2/2 on master). **house** 1051/0. **bootcheck** both sides pass.
+- **Pairs** (master | branch): batch1, batch2, batch3a, verify, persist, outbox, hearme, warmup-entries: pass | pass;
+  batch3b fail | fail (the same single value, 82 vs 88, both sides); batch3c fail | pass (master's poll-timing flake);
+  pilot fail | fail (the local keepalive save, known).
+- **scores** (4a tools): 3 values moved, Scale Run's sharp takes swapping 61/63/64/67 on both sides: noise. **scores6**:
+  1 moved, Performance Director note 1 timing (lead) 90 → 83; Release M doesn't touch Performance Director (on the known
+  master-flake list). Stay in Key, Karaoke, Emotional Singing: no value moved.
+- **scores4b and live** failed → the A/B rule ran by itself (branch vs master ×3, master vs master ×3): **NOISE**,
+  0 real, 14 moved in some branch run; master against itself failed all 6 of its runs.
+- **Choir gate** 18/21; rerun of the 3 moved: live pass (0 moved); live5 moved again (Chaos "cents from target"), its
+  master A/A shows the same values {35, 47, 58, 69} → noise; p7 moved different values in both directions each time
+  (noisy in A/A since L). Gate holds.
+
+## Deploy plan (on "deploy"; app only, api stays v12)
+1. Merge fix/m into master --no-ff (and fix/m-bl first if the user takes it), secret check, push master, say "pushed",
+   wait for the user's Vercel line.
+2. On production: cv-live (live HTML identical); ycprobe --cases; mprobe.js (all cases; holds are in the page) with
+   DV_URL; stopcheck ×3, 10 min apart; prod.sh core with PREV_SITE=https://deploy-gimichugy-alegra1122.vercel.app/
+   (L, the rollback target) and SCORES_BASE = master before the merge: scores4b/live advisory, the A/B runs by itself
+   on a failure; batch3c. Test accounts deleted after each.
+3. Rollback rule as in HANDOFF; rollback target L (dpl_FgrbWzCA54s6zv21jxhp9aShJXFW) until M passes.
+4. All good: review/m-prod with the runner and logs, HANDOFF (M live, the rollback target), delete fix/m (and fix/m-bl).
