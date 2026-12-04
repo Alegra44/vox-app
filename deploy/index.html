@@ -15884,11 +15884,18 @@ function updateBreathTargetLabel(){
   document.getElementById('breathTargetSub').textContent = t('breath_target').replace('{s}', breathSecs(target)).replace('{level}', LEVEL_CONFIG[level].label);
 }
 
+// release M (fix/m-bl): Breath's button, Stop from the tap (one start per tap, as the eight)
+function breathStartUi(on){
+  document.getElementById('breathStartLabel').textContent = on ? t('action_stop') : t('breath_start_hold_label');
+  document.getElementById('breathStartBtn').classList.toggle('listening', on);
+}
 async function startBreathHold(){
   if(blockExercise()) return;
-  const tok = startGen;
+  if(breathActive || toolStarting('breath')) return;
+  const st = toolStartBegin('breath', breathStartUi);
   await initAudio();
-  if(tok!==startGen) return;
+  if(st.stopped()) return;
+  toolStartEnd(st);
   breathActive = true;
   breathStartTime = performance.now();
   breathRmsSamples = [];
@@ -16003,7 +16010,7 @@ function finishBreathHold(){
 }
 
 document.getElementById('breathStartBtn').addEventListener('click', ()=>{
-  if(breathActive){ finishBreathHold(); } else { startBreathHold(); }
+  if(breathActive){ finishBreathHold(); } else if(!toolStartCancel('breath')){ startBreathHold(); }
 });
 
 /* ---------------- Vibrato Analyzer ---------------- */
@@ -16978,10 +16985,17 @@ function setChecklistRow(prefix, state, text){
   iconEl.dataset.state = state;
 }
 
+function lfStartUi(on){
+  document.getElementById('liveFeedbackStartLabel').textContent = t(on ? 'action_stop' : 'register_start_btn');
+  document.getElementById('liveFeedbackStartBtn').classList.toggle('listening', on);
+}
 async function startLiveFeedback(){
   if(!requireProFeature('Real-Time Feedback')) return;
-  const tok = startGen;
-  if(!await openRegisterInput() || tok!==startGen) return;
+  if(lfActive || toolStarting('livefeedback')) return;
+  const st = toolStartBegin('livefeedback', lfStartUi);
+  if(!await openRegisterInput()){ toolStartEnd(st, true); return; }
+  if(st.stopped()) return;
+  toolStartEnd(st);
   lfActive = true;
   lfCentsBuffer = [];
   lfRmsBuffer = [];
@@ -17055,7 +17069,7 @@ function lfLoop(){
   lfRafId = requestAnimationFrame(lfLoop);
 }
 document.getElementById('liveFeedbackStartBtn').addEventListener('click', ()=>{
-  if(lfActive){ stopLiveFeedback(); } else { startLiveFeedback(); }
+  if(lfActive){ stopLiveFeedback(); } else if(!toolStartCancel('livefeedback')){ startLiveFeedback(); }
 });
 
 const choirState = {
