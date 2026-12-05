@@ -114,9 +114,14 @@ Not measured. Two tries, no numbers:
   slow to once a second if the window is behind another.
 
 **Ready to run (2026-12-05): `design/accuracy/GUARD_C_RUN.md`**, the user's page. The phone files are rebuilt one per
-step (`phonetrack.py --steps`: 35 files, 7 passes × 5 tools, 3 s before the beep, 8 s of silence after), so the phone
-plays exactly one block; `guardvoice.js --steps` names each file when it's listening, checks the Mac's input and output
-before each step, and saves after every step; `guardc.sh build|run|dry` is the one command. Dry run: 35/35, no errors.
+step (`phonetrack.py --steps`, 3 s before the beep, 8 s of silence after), so the phone plays exactly one block;
+`guardvoice.js --steps` names each file when it's listening, checks the Mac's input and output before each step, and
+saves after every step; `guardc.sh build|run|dry` is the one command.
+**The plan, cut 2026-12-05 (user):** leadin dropped (part b: 4–7 of 8 credited with nobody singing) and Harmony Arena
+dropped (no approach passed it in part b, so it won't get this guard; its own look later). Part c is 4 tools (Entrance,
+Cutoff, Harmony Memory, Rhythm) × 5 passes: off:50 with headphones (the reference), then chord and chordoff at 50 % and
+100 % on the speakers: 20 steps, files 01–20, about 22 minutes. Pass: each approach within ±3 of the headphones pass in
+every tool. Dry runs: the 35-step list 35/35; the 20-step list, 2 steps, 2/2.
 The list below is the earlier plan (single long files), kept for the record.
 
 **What was left (needs the user, somewhere quiet, 09:00–21:00 IST):**
