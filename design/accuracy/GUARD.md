@@ -113,7 +113,13 @@ Not measured. Two tries, no numbers:
 - guardvoice.js now launches its window with Chrome's timer throttling off (1203aca), so the 20 ms beep listener can't
   slow to once a second if the window is behind another.
 
-**What's left (needs the user, somewhere quiet, 09:00–21:00 IST):**
+**Ready to run (2026-12-05): `design/accuracy/GUARD_C_RUN.md`**, the user's page. The phone files are rebuilt one per
+step (`phonetrack.py --steps`: 35 files, 7 passes × 5 tools, 3 s before the beep, 8 s of silence after), so the phone
+plays exactly one block; `guardvoice.js --steps` names each file when it's listening, checks the Mac's input and output
+before each step, and saves after every step; `guardc.sh build|run|dry` is the one command. Dry run: 35/35, no errors.
+The list below is the earlier plan (single long files), kept for the record.
+
+**What was left (needs the user, somewhere quiet, 09:00–21:00 IST):**
 
 1. Rebuild the three phone files (the session scratchpad holding them is temporary): `timeline.json` dumped from the
    scratch build (`songTimeline()`: the Alto part, chordDur 3.33 s; `SONG.parts.Alto.notes`; `RHYTHM_BPM`, tempo

@@ -9,6 +9,10 @@
 // LOUD unless --synth: the system volume set per condition (put back at exit), a visible window, this Mac's mic.
 // --synth <dir>: silent, headless: the voice fed in as the mic (synthmic.js) from <dir>/<tool>.wav, one block per file.
 // The LOCAL stack, a throwaway account (choir plan, level 10), deleted at exit.
+// --steps <steps.json> (GUARD_C_RUN.md): one phone file per step (phonetrack.py --steps); the conditions come from it. Per
+//   step the Mac's devices are checked (input: the built-in microphone; output: headphones for the off pass, the built-in
+//   speakers after), then, once the page listens, "STEP n: play <file>" (and a silent notification); no beep in 90 s:
+//   asked once more, then the step is an error and the run goes on. --synth <dir>: <dir>/<file>.wav per step.
 // Usage: VOX_BACKEND=local NODE_OPTIONS=… node scripts/guard-verify/guardvoice.js --track <wav.json> --conditions off:50
 //   [--ms 150] [--def 0.3 --cap 0.6 --q 0.2] [--synth <dir>] [--ref scratch/guard] [--out <json>]
 require('../runguard').auto();
@@ -19,8 +23,33 @@ const { execFileSync } = require('child_process');
 const arg = n => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : null; };
 const REF = arg('--ref') || 'scratch/guard', MS = +(arg('--ms') || 150), SYNTH = arg('--synth');
 const DEF = +(arg('--def') || 0.3), CAP = +(arg('--cap') || 0.6), Q = +(arg('--q') || 0.2);
-const LAYOUT = JSON.parse(fs.readFileSync(arg('--track'), 'utf8'));
-const CONDS = arg('--conditions').split(',').map(s => { const [approach, vol] = s.split(':'); return { approach, vol: +vol }; });
+const STEPS = arg('--steps'), LAYOUT = JSON.parse(fs.readFileSync(STEPS || arg('--track'), 'utf8'));
+const CONDS = STEPS ? LAYOUT.steps.filter(s => s.tool === LAYOUT.steps[0].tool).map(s => ({ approach: s.approach, vol: s.vol }))
+  : arg('--conditions').split(',').map(s => { const [approach, vol] = s.split(':'); return { approach, vol: +vol }; });
+const ITEMS = STEPS ? LAYOUT.steps.map(s => ({ n: s.n, pass: s.pass, tool: s.tool, file: s.file, cond: { approach: s.approach, vol: s.vol } }))
+  : LAYOUT.blocks.map(b => ({ pass: b.pass, tool: b.tool, file: b.tool, cond: CONDS[b.pass - 1] }));
+// the Mac's default devices (system_profiler): the input must be the built-in microphone; the output headphones or speakers
+const devices = () => { const t = execFileSync('system_profiler', ['SPAudioDataType']).toString(), out = {};
+  for (const blk of t.split(/\n(?=\s{8}\S[^\n]*:\n)/)) { const name = (blk.match(/^\s*([^\n]+):/) || [])[1];
+    if (/Default Input Device: Yes/.test(blk)) out.input = { name, builtin: /Transport: Built-in/.test(blk) && /Microphone/i.test(name) };
+    if (/Default Output Device: Yes/.test(blk)) out.output = { name, speakers: /Transport: Built-in/.test(blk) && /Speakers/i.test(name) }; }
+  return out; };
+// the prompt on the Mac's screen: a dialog that closes itself (the previous one closed first), and a notification
+let dialog = null;
+const say = msg => { console.log(msg);
+  if (SYNTH) return;
+  try { if (dialog) dialog.kill(); } catch (e) {}
+  dialog = require('child_process').spawn('osascript', ['-e', `display dialog ${JSON.stringify(msg)} with title "VoxCoach guard" buttons {"OK"} default button 1 giving up after 120`], { stdio: 'ignore', detached: true });
+  dialog.unref();
+  try { osa(`display notification ${JSON.stringify(msg)} with title "VoxCoach guard"`); } catch (e) {} };
+async function devicesReady(wantSpeakers) {
+  let told = '';
+  for (;;) { const d = devices(), why = [];
+    if (!d.input || !d.input.builtin) why.push(`the Mac's input is ${d.input ? d.input.name : 'none'}: set it to MacBook Pro Microphone (System Settings → Sound → Input)`);
+    if (!d.output || d.output.speakers !== wantSpeakers) why.push(wantSpeakers ? `the Mac's output is ${d.output && d.output.name}: take the headphones off (output: MacBook Pro Speakers)` : `the Mac's output is ${d.output && d.output.name}: plug in the headphones (no mic)`);
+    if (!why.length) return d;
+    if (why.join() !== told) { say('WAITING: ' + why.join('; ')); told = why.join(); }
+    await C.sleep(3000); } }
 const APPROACHES = { off: { mode: 'off' }, chord: { mode: 'chord', def: DEF, max: true },
   chordoff: { mode: 'chord', def: DEF, max: true, sdStream: 'aecoff' }, leadin: { mode: 'leadin', def: DEF, q: Q, cap: CAP, pad: true, arenaLeadIn: true } };
 const osa = cmd => execFileSync('osascript', ['-e', cmd]).toString().trim();
@@ -81,11 +110,12 @@ const LISTEN = async timeoutMs => {
     const state = await c0.storageState(); await c0.close();
     console.log(`== a real voice (the phone) · build ${REF} · fixed delay ${MS} ms · ${CONDS.map(c => c.approach + ':' + c.vol).join(', ')}${SYNTH ? ' · SYNTH (silent)' : ''}`);
     if (!SYNTH) console.log('READY: start the track on the phone now');
-    for (const blk of LAYOUT.blocks) {
-      const cond = CONDS[blk.pass - 1]; if (!cond) continue;
+    for (const blk of ITEMS) {
+      const cond = blk.cond; if (!cond) continue;
+      if (STEPS && !SYNTH) await devicesReady(cond.approach !== 'off');
       const tool = TOOLS[blk.tool], cfg = APPROACHES[cond.approach];
       if (!SYNTH) osa(`set volume output volume ${cond.vol}`);
-      const { ctx, page } = await C.openPage(b, { dir, storageState: state, prepare: async c => { await c.addInitScript(g => { window.__guard = g; }, cfg); if (SYNTH) await SYN.attach(c, path.join(SYNTH, blk.tool + '.wav'), { level: 1 }); } });
+      const { ctx, page } = await C.openPage(b, { dir, storageState: state, prepare: async c => { await c.addInitScript(g => { window.__guard = g; }, cfg); if (SYNTH) await SYN.attach(c, path.join(SYNTH, blk.file + '.wav'), { level: 1 }); } });
       let r;
       try {
         await C.clearOverlays(page);
@@ -96,7 +126,12 @@ const LISTEN = async timeoutMs => {
           return r && { ok: r.ok, measuredMs: r.ms, heard: r.heard, gain: r.gain, chordGain: r.chordGain };
         }, MS);
         await C.showPanel(page, tool.panel); await C.clearOverlays(page);
-        const beep = await page.evaluate(LISTEN, SYNTH ? 60000 : 180000);
+        let beep;
+        if (STEPS) for (let ask = 0; ask < 2 && !beep; ask++) {
+          if (!SYNTH) say(`${ask ? 'NO BEEP HEARD, AGAIN: ' : ''}STEP ${blk.n} of ${ITEMS.length}: play ${blk.file} on the phone now (stay silent)`);
+          else console.log(`STEP ${blk.n} of ${ITEMS.length}: ${blk.file} (synth)`);
+          beep = await page.evaluate(LISTEN, 90000);
+        } else beep = await page.evaluate(LISTEN, SYNTH ? 60000 : 180000);
         if (!beep) throw new Error('no sync beep heard');
         await page.evaluate(({ at, X, ms }) => { window.__forceT0 = at + X - ms / 1000; }, { at: beep.at, X: LAYOUT.X, ms: MS });
         await page.evaluate(`(${tool.start})()`);
@@ -108,7 +143,8 @@ const LISTEN = async timeoutMs => {
         r.used = await page.evaluate(() => ({ gain: +guardGain(sdStored()).toFixed(4), learned: window.__bleedLearn ? { g: window.__bleedLearn.g, n: window.__bleedLearn.n } : null }));
       } catch (e) { r = { error: String(e).split('\n')[0].slice(0, 160) }; }
       finally { await ctx.close(); }
-      res.cells.push({ pass: blk.pass, ...cond, tool: blk.tool, ...r });
+      res.cells.push({ pass: blk.pass, step: blk.n, file: blk.file, ...cond, tool: blk.tool, ...r });
+      if (arg('--out')) fs.writeFileSync(arg('--out'), JSON.stringify(res, null, 1)); // after every step: a stopped run keeps what it measured
       console.log(`${cond.approach.padEnd(6)} vol ${String(cond.vol).padEnd(3)} ${blk.tool.padEnd(8)}: ${JSON.stringify(r)}`);
     }
   } finally { if (!SYNTH) { osa(`set volume output volume ${volume0}`); if (muted0 === 'true') osa('set volume with output muted'); } await b.close(); C.cleanup(); }
