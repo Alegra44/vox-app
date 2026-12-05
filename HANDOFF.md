@@ -38,7 +38,13 @@ its worktree removed).
 
 **The House Lights redesign is complete (phases 1–10, HOUSE_LIGHTS.md v3.0).**
 
-Production: https://deploy-alegra1122.vercel.app (Vercel project `deploy`, scope `alegra1122`). Live since 2026-12-02:
+Production: https://deploy-alegra1122.vercel.app (Vercel project `deploy`, scope `alegra1122`). Live since 2026-12-04:
+release M, **dpl_5dG1JbPdQL6G9GjenbZcWUmpCL1C** (master's merge c7a19e6; deploy-pd5wb86lf-alegra1122.vercel.app), app only,
+the api still **version 12**, **the app's rollback target from now on** (design/reliability/RELEASE_M.md: one start per
+tap for the ten tools, the damaged-take message, the switch-day reads in parallel, Breath ends when you leave). Production
+checks (review/m-prod, NOTES.md): cv-live identical, ycprobe 8/8, mprobe 104/0, stopcheck 3/3, core all pass but batch1
+(Performance Director's note 1 timing, the known flake) and scores4b (advisory; the automatic A/B against L: NOISE),
+batch3c. Rollback: the app to L (dpl_FgrbWzCA54s6zv21jxhp9aShJXFW). Before M, from 2026-12-02:
 release L, **dpl_FgrbWzCA54s6zv21jxhp9aShJXFW** (master's merge 80bd851; deploy-gimichugy-alegra1122.vercel.app), app only,
 the api still **version 12**, **the app's rollback target from now on** (scores4b/live settled as noise, 2026-12-03:
 release L, below). Rollback: the app to K (dpl_FVSxDQz1TrRWonDPV7tiQS3gHp62). Before L, from 2026-11-29:
