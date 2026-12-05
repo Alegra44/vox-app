@@ -112,7 +112,10 @@ account deleted. Each cell: credited of 8 and accuracy (Memory: held and score).
 
 - **The reference fails the timing tools**, so the pass rule (±3 of the headphones pass) can't be applied to Entrance,
   Cutoff or Rhythm. The phone at 30 cm is quiet at the Mac's mic: the beep's level 0.03 (0.03–0.10), against 0.49 in the
-  dry runs. A silent check at that level (each file fed in at 0.065 so the beep reads 0.032, guard off;
+  dry runs. **Correction (same night): 0.03 is the beep, not the voice.** Each file was normalized to its own peak, the
+  beep's, and the voice sat ~21 dB under it (rms 0.04 against the beep's 0.49 in the file), so the phone's voice reached
+  the mic at **~0.003**, under the timing tools' onset threshold (0.02). The files are rebuilt with the voice at one fixed
+  scale (a held note's peak 0.9, rms ~0.36; the beep at 0.3 peak under it), ~19 dB louder, no clipping. A silent check at that level (each file fed in at 0.065 so the beep reads 0.032, guard off;
   `logs/guardc-dry-2026-12-05T16-1*`): Entrance 0/8, Cutoff 0/8, Rhythm 0/8, Memory 8/8 100, the same as the real
   reference. So the timing tools don't hear a voice this quiet at all; the reference's 7/8 and 4/8 at accuracy 0 are
   other sounds (room, the Mac), not the voice.
@@ -120,8 +123,13 @@ account deleted. Each cell: credited of 8 and accuracy (Memory: held and score).
   (gain × the output) is above a voice this quiet.
 - With nobody to credit, chord 100 let the music through in Rhythm (7/8, as part b's 1/8 at 100 % hinted) and 1 entrance.
 - Different from part a: this time the app's own stream heard the clicks (the sheet `ok` in every speakers step, 92 ms).
-- **Open:** whether 0.03 is a real singer's level at this Mac. If singers are louder, the phone was the wrong stand-in;
-  if not, the timing tools miss quiet singers with or without a guard, and the guard costs Memory everything.
+- **Next (the user's decision, 2026-12-05):** measure the user's voice at the Mac (voicelevel.js: normal held, soft
+  held, 8 short notes; the app's stream and a raw one), calibrate the phone to it (calib.js: a held note from the phone,
+  ±20 %, the distance or the file gain), then the headphones pass (the reference must credit the voice), the 16 speaker
+  steps, and Memory's 4 speaker steps at the soft level. The user's rule: normal held ≥ 0.09 → go; under → stop.
+- Silent checks of the new files: fed in at 0.1 (voice ~0.036 at the mic), the headphones pass credits 8/8 in every tool
+  (Entrance acc 70, Cutoff 34, Memory 100, Rhythm 94; `logs/guardc-dry-2026-12-05T16-3*`); calib.js says CALIBRATED at
+  the matching target and "MOVE to 15 cm" at twice it.
 
 #### Earlier attempts (2026-11-19, 2026-11-21)
 

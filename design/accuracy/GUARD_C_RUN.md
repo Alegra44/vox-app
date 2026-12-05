@@ -5,9 +5,29 @@ The phone is the singer: it plays a recorded voice next to the Mac, and the Mac 
 about a minute (the phone plays 23–45 s; the Mac reloads and checks its speakers in between). Four tools: Entrance,
 Cutoff, Harmony Memory, Rhythm (leadin and Harmony Arena dropped, 2026-12-05: part b ruled both out). Between 09:00 and 21:00 IST.
 
-## Before starting
+## First (tomorrow, after 09:00): your voice, then the phone calibrated to it
 
-1. **The files:** AirDrop the folder `~/Desktop/voxcoach-guard-files` (20 files, `01-…` to `20-…`) to the phone and save
+**1. Your voice (about 2 minutes, nothing plays).** Sit where you normally practise, at your usual distance from the
+Mac. The Mac's input on **MacBook Pro Microphone** (System Settings → Sound → Input; the script waits if it isn't).
+Nothing playing, the room quiet. Boxes on the Mac lead you through it:
+- quiet for 3 s (the room);
+- **SING NOW**: one comfortable note at your **normal** practice volume, held until the box closes (5 s);
+- **SING NOW**: the same note **softly** (5 s);
+- **SING NOW**: **8 short notes** at normal volume, about one a second ("ta ta ta…").
+
+I then show you the levels. Your normal held note sets the target. (Your rule: at least 0.09 → go on; under → stop.)
+
+**2. The phone, calibrated to your voice (about 40 s each try).** The phone at your singing spot's distance from the Mac,
+volume all the way up, Do Not Disturb on. When the box says so, tap **`calib.m4a`** (a held note, 20 s). The Mac says
+**CALIBRATED**, or where to move the phone ("MOVE the phone to 18 cm"); move it and try again. Keep the phone exactly
+there for every step after.
+
+**3. The steps below**, in two parts: steps 1–4 (headphones) first; I check that each tool heard the voice (not the
+room) before steps 5–20. Then Memory again at your soft level: files `21-…-soft` to `24-…-soft` (4 steps, speakers).
+
+
+
+1. **The files:** AirDrop the folder `~/Desktop/voxcoach-guard-files` (20 files `01-…` to `20-…` and `calib.m4a`; the four soft Memory files are added after the voice measurement) to the phone and save
    it in the **Files** app (On My iPhone). Play them from Files: tap a file, it plays once and stops. Not from Music.
 2. **Phone:** **Do Not Disturb on** (no rings or alerts during a step); **volume all the way up**; about **30 cm from the
    Mac**, speaker facing it, lying still.

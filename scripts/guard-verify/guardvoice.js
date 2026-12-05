@@ -28,6 +28,7 @@ const CONDS = STEPS ? LAYOUT.steps.filter(s => s.tool === LAYOUT.steps[0].tool).
   : arg('--conditions').split(',').map(s => { const [approach, vol] = s.split(':'); return { approach, vol: +vol }; });
 const ITEMS = STEPS ? LAYOUT.steps.map(s => ({ n: s.n, pass: s.pass, tool: s.tool, file: s.file, cond: { approach: s.approach, vol: s.vol } }))
   : LAYOUT.blocks.map(b => ({ pass: b.pass, tool: b.tool, file: b.tool, cond: CONDS[b.pass - 1] }));
+if (arg('--only')) { const [lo, hi] = arg('--only').split('-').map(Number); ITEMS.splice(0, ITEMS.length, ...ITEMS.filter(i => i.n >= lo && i.n <= (hi || lo))); } // e.g. --only 1-4
 // the Mac's default devices (system_profiler): the input must be the built-in microphone; the output headphones or speakers
 const devices = () => { const t = execFileSync('system_profiler', ['SPAudioDataType']).toString(), out = {};
   for (const blk of t.split(/\n(?=\s{8}\S[^\n]*:\n)/)) { const name = (blk.match(/^\s*([^\n]+):/) || [])[1];

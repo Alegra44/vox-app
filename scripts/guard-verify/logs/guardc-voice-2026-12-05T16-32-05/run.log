@@ -1,0 +1,21 @@
+streams: the app's {"echoCancellation":true,"noiseSuppression":false,"autoGainControl":false}, the raw one all off; 48000 Hz
+16:32:10 Voice measurement: sit where you normally practise. First, quiet for 3 s.
+16:32:15 Stay quiet for 3 seconds (measuring the room).
+16:32:19 Next: one comfortable note, normal volume, held 5 s. Get ready (start when the box says SING NOW).
+16:32:24 SING NOW: one comfortable note at your NORMAL practice volume, held until this box closes (5 s).
+16:32:30 Rest a moment. Next: the same note, softly, 5 s. Get ready.
+16:32:35 SING NOW: the same note SOFTLY, held until this box closes (5 s).
+16:32:41 Rest a moment. Next: 8 short notes at normal volume, about one a second. Get ready.
+16:32:46 SING NOW: 8 short notes at normal volume, about one a second ("ta ta ta…"), until this box closes.
+16:32:57 Done, thank you. You can stop.
+
+== the voice at the Mac's mic (rms of 20 ms; part c's beep read ~0.03, the phone's voice ~0.003)
+room    app 0.0002  raw 0
+normal  app {"voicedSecs":1.8,"median":0.0156,"p10":0.0021,"p90":0.4495}
+        raw {"voicedSecs":0.2,"median":0.706,"p10":0.706,"p90":0.706}
+soft    app {"voicedSecs":1.8,"median":0.0156,"p10":0.0021,"p90":0.4495}
+        raw {"voicedSecs":0.2,"median":0.706,"p10":0.4992,"p90":0.706}
+short   app onsets 22 of 8, the timing tools' (over 0.02, 9 dB) 22, peak median 0.4495, rise median 113.1 dB
+short   raw onsets 22 of 8, the timing tools' (over 0.02, 9 dB) 22, peak median 0.4992, rise median 114 dB
+
+TARGET normal 0.0156, soft 0.0156 (soft/normal 1) · RULE: STOP (< 0.09)

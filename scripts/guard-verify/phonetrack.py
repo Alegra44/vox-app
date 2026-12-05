@@ -19,6 +19,12 @@ Steps mode (GUARD_C_RUN.md, 2026-12-05): one file per step, so the phone plays e
   per condition (a pass) and tool, <out dir>/NN-<approach>-<volume>-<tool>.wav: STEP_PRE s of silence, the sync beep,
   the voice on the tool's timeline (zero X s after the beep), then STEP_END s of silence; <out dir>/steps.json the layout
   (each step's beep and zero relative to its own file's start).
+  Levels (2026-12-05, after part c's run): each file used to be normalized to its own peak, which was the beep's, so the
+  voice sat ~21 dB under the beep (rms 0.04 against 0.49) and reached the Mac at ~0.003. Now the voice has one fixed
+  scale in every file (a held note's peak = VOICE_PEAK) times GAIN (env, 0 < GAIN <= 1: attenuation only, never
+  clipping), and the beep a fixed BEEP_PEAK under it. FIRST=<n> numbers the files from n (the soft Memory set).
+Calibration file: python3 -I scripts/guard-verify/phonetrack.py --calib <timeline json> <out.wav>   (env GAIN)
+  3 s of silence, a held A4 for 20 s at the step files' voice scale × GAIN, 3 s of silence (calib.js listens to it).
 """
 import json, sys, wave
 import numpy as np
@@ -28,12 +34,14 @@ SRC = '/Users/alegramusenge/VoxCoachTestData/vocalset/straight-625.wav'
 SEG = (3.32, 4.90)
 import os
 X, PRE, FIRST_PRE, TAIL = 8.0, 25.0, float(os.environ.get('FIRST_PRE', 30)), 5.0
-STEPS = sys.argv[1] == '--steps'
-if STEPS: sys.argv.pop(1)
+STEPS = sys.argv[1] == '--steps'; CALIB = sys.argv[1] == '--calib'
+if STEPS or CALIB: sys.argv.pop(1)
 TOOLS = sys.argv[4].split(',') if len(sys.argv) > 4 else ['entrance', 'cutoff', 'arena', 'memory', 'rhythm']
 
 STEP_PRE, STEP_END = 3.0, 8.0
-tl = json.load(open(sys.argv[1])); out = sys.argv[2]; passes = 0 if STEPS else int(sys.argv[3])
+VOICE_PEAK, BEEP_PEAK, GAIN, FIRST = 0.9, 0.3, float(os.environ.get('GAIN', 1)), int(os.environ.get('FIRST', 1))
+assert 0 < GAIN <= 1, 'GAIN attenuates only (0 < GAIN <= 1)'
+tl = json.load(open(sys.argv[1])); out = sys.argv[2]; passes = 0 if (STEPS or CALIB) else int(sys.argv[3])
 w = wave.open(SRC); src = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(np.float64) / 32768
 seg = src[int(SEG[0] * SR):int(SEG[1] * SR)]
 
@@ -80,21 +88,34 @@ def write(path, y):
     with wave.open(path, 'wb') as o:
         o.setnchannels(1); o.setsampwidth(2); o.setframerate(SR); o.writeframes((y * 32767).astype(np.int16).tobytes())
 
+VSCALE = VOICE_PEAK / np.max(np.abs(note(69, 2.0)))  # one voice scale for every file: a held A4's peak = VOICE_PEAK
+def write_raw(path, y):
+    assert np.max(np.abs(y)) <= 0.99, f'{path}: would clip ({np.max(np.abs(y)):.2f})'
+    with wave.open(path, 'wb') as o:
+        o.setnchannels(1); o.setsampwidth(2); o.setframerate(SR); o.writeframes((y * 32767).astype(np.int16).tobytes())
+
+if CALIB:
+    v = note(69, 20.0) * VSCALE * GAIN; y = np.concatenate([np.zeros(3 * SR), v, np.zeros(3 * SR)])
+    write_raw(out, y)
+    print(f'{out}: held A4 20 s, voice scale {VSCALE:.2f} × gain {GAIN}, peak {np.max(np.abs(y)):.2f}')
+    sys.exit(0)
+
 if STEPS:
     os.makedirs(out, exist_ok=True)
     conds = [dict(zip(('approach', 'vol'), c.split(':'))) for c in sys.argv[3].split(',')]
-    steps, n = [], 0
+    steps, n = [], FIRST - 1
     for p, cond in enumerate(conds):
         for tool in TOOLS:
             n += 1; ev = events(tool); beepAt = STEP_PRE; zero = beepAt + X; end = zero + max(e for _, _, e in ev) + STEP_END
-            y = np.zeros(int(end * SR)); bp = beep(); y[int(beepAt * SR):int(beepAt * SR) + len(bp)] += bp
+            y = np.zeros(int(end * SR)); bp = beep() * (BEEP_PEAK / 0.5); y[int(beepAt * SR):int(beepAt * SR) + len(bp)] += bp
             for m, s0, e in ev:
-                v = note(m, e - s0); j = int((zero + s0) * SR); y[j:j + len(v)] += v
-            name = f'{n:02d}-{cond["approach"]}-{cond["vol"]}-{tool}'
-            write(os.path.join(out, name + '.wav'), y)
+                v = note(m, e - s0) * VSCALE * GAIN; j = int((zero + s0) * SR); y[j:j + len(v)] += v
+            name = f'{n:02d}-{cond["approach"]}-{cond["vol"]}-{tool}' + os.environ.get('SUFFIX', '')
+            write_raw(os.path.join(out, name + '.wav'), y)
             steps.append({'n': n, 'pass': p + 1, 'approach': cond['approach'], 'vol': int(cond['vol']), 'tool': tool, 'file': name,
                           'beep': beepAt, 'zero': zero, 'secs': round(end, 2), 'events': ev})
-    json.dump({'source': SRC, 'segment': SEG, 'f0': F0, 'X': X, 'stepPre': STEP_PRE, 'stepEnd': STEP_END, 'steps': steps},
+    json.dump({'source': SRC, 'segment': SEG, 'f0': F0, 'X': X, 'stepPre': STEP_PRE, 'stepEnd': STEP_END, 'voicePeak': VOICE_PEAK,
+               'voiceScale': VSCALE, 'gain': GAIN, 'beepPeak': BEEP_PEAK, 'steps': steps},
               open(os.path.join(out, 'steps.json'), 'w'), indent=1)
     print(f'{out}: {len(steps)} files, {sum(s["secs"] for s in steps) / 60:.1f} min of audio, source f0 {F0:.1f} Hz')
     sys.exit(0)
