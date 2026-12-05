@@ -97,7 +97,33 @@ Each cell: run 1, run 2 (credited of 8; Arena: its overall accuracy). Pass: noth
 - Pass for part b: chord with the canceller-off gain passes four tools of five; nothing passes Arena.
 
 
-### c. A real voice (not run yet: parked 2026-11-21)
+### c. A real voice: the 20-step run (2026-12-05 21:28–21:46 IST, run at the user's go past 21:00; `logs/guardc-run-2026-12-05T15-58-59/`)
+
+Clean run: 20/20 steps, no errors, the device checks worked (it waited for the headphones, then for them out), the test
+account deleted. Each cell: credited of 8 and accuracy (Memory: held and score). Gain used by the guard in brackets.
+
+| pass | Entrance | Cutoff | Memory | Rhythm |
+|---|---|---|---|---|
+| off 50, headphones (the reference) | 7/8, acc 0 | 4/8, acc 0 | **8/8, 100** | **0/8** |
+| chord 50 (0.3, default) | 0/8 | 0/8 | 0/8, 0 | 0/8 |
+| chordoff 50 (0.3: measured 0.11–0.12, the default is larger) | 0/8 | 0/8 | 0/8, 0 | 0/8 |
+| chord 100 (0.3) | 1/8, acc 0 | 0/8 | 0/8, 0 | **7/8, acc 59** |
+| chordoff 100 (0.53–0.58, measured) | 0/8 | 0/8 | 0/8, 0 | 0/8 |
+
+- **The reference fails the timing tools**, so the pass rule (±3 of the headphones pass) can't be applied to Entrance,
+  Cutoff or Rhythm. The phone at 30 cm is quiet at the Mac's mic: the beep's level 0.03 (0.03–0.10), against 0.49 in the
+  dry runs. A silent check at that level (each file fed in at 0.065 so the beep reads 0.032, guard off;
+  `logs/guardc-dry-2026-12-05T16-1*`): Entrance 0/8, Cutoff 0/8, Rhythm 0/8, Memory 8/8 100, the same as the real
+  reference. So the timing tools don't hear a voice this quiet at all; the reference's 7/8 and 4/8 at accuracy 0 are
+  other sounds (room, the Mac), not the voice.
+- **Memory** hears it (100) and **every guard approach silences it** (0 at 50 % and 100 %): the guard's predicted bleed
+  (gain × the output) is above a voice this quiet.
+- With nobody to credit, chord 100 let the music through in Rhythm (7/8, as part b's 1/8 at 100 % hinted) and 1 entrance.
+- Different from part a: this time the app's own stream heard the clicks (the sheet `ok` in every speakers step, 92 ms).
+- **Open:** whether 0.03 is a real singer's level at this Mac. If singers are louder, the phone was the wrong stand-in;
+  if not, the timing tools miss quiet singers with or without a guard, and the guard costs Memory everything.
+
+#### Earlier attempts (2026-11-19, 2026-11-21)
 
 Not measured. Two tries, no numbers:
 

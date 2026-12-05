@@ -115,7 +115,7 @@ const LISTEN = async timeoutMs => {
       if (STEPS && !SYNTH) await devicesReady(cond.approach !== 'off');
       const tool = TOOLS[blk.tool], cfg = APPROACHES[cond.approach];
       if (!SYNTH) osa(`set volume output volume ${cond.vol}`);
-      const { ctx, page } = await C.openPage(b, { dir, storageState: state, prepare: async c => { await c.addInitScript(g => { window.__guard = g; }, cfg); if (SYNTH) await SYN.attach(c, path.join(SYNTH, blk.file + '.wav'), { level: 1 }); } });
+      const { ctx, page } = await C.openPage(b, { dir, storageState: state, prepare: async c => { await c.addInitScript(g => { window.__guard = g; }, cfg); if (SYNTH) await SYN.attach(c, path.join(SYNTH, blk.file + '.wav'), { level: +(process.env.GUARD_SYNTH_LEVEL || 1) }); } });
       let r;
       try {
         await C.clearOverlays(page);
