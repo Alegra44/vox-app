@@ -89,8 +89,8 @@ Missing:
 - An event log for idempotency.
 - Tests: none for billing beyond the protected columns.
 - Known and out of scope here: the paid features are gated in the browser only (backend spec §6.3 asks for server-side
-  checks on endpoints that "gate real value"). The tools run in the browser; the API serves the account's data. Left as
-  it is, listed for the review.
+  checks on endpoints that "gate real value"). The tools run in the browser; the API serves the account's data.
+  **Out of scope (review decision)**; revisit if a feature ever costs us per use on the server.
 
 ## 3. The four prices
 
@@ -105,9 +105,9 @@ From the backend spec §6.1 and the Plans page (USD):
 
 - One product per audience, prices under it; the mapping is by Price ID only (names and amounts can change in Stripe
   without code). A price not in the four secrets maps to no plan (logged, access unchanged).
-- The prices shown in the app (`data-price`, the paywall's `$9.99/mo` / `$79/mo`) are text; they must match Stripe.
-  Checkout shows Stripe's own amount, so a mismatch is visible, not charged wrongly. Option: serve the amounts from
-  `GET /api/billing/plans` (below) so they come from one place.
+- **The amounts shown in the app come from Stripe** (review 5 Dec), via `GET /api/billing/plans` (§10): the Plans
+  rows, the buttons' `data-price` and the paywall chip use them. While they're unknown (no answer yet, an error, no key)
+  **no price is shown** (as in today's not-on-sale states). The hard-coded `$9.99` / `$79` texts go.
 - `teacher` keeps its secret slot; the server refuses it until it's on sale.
 
 ## 4. The flow
@@ -131,17 +131,24 @@ Plans → POST /api/billing/checkout-session {planId} → {url} → Stripe Check
    (a second request reads it back). Session: `mode: subscription`, the price, `customer`, `client_reference_id = user
    id`, `metadata` and `subscription_data.metadata` = `{supabase_user_id, plan_id}`, `success_url =
    <APP_URL>/?checkout=success&session_id={CHECKOUT_SESSION_ID}`, `cancel_url = <APP_URL>/?checkout=cancelled`,
-   `allow_promotion_codes` (decision), the trial rule (§7). Idempotency key per user and minute so a double tap gives one
-   session.
+   `allow_promotion_codes: true` (review: allowed; none exist until created in the dashboard), the trial rule (§7).
+   Idempotency key **per user, plan and minute** (`cs-<user id>-<plan>-<minute>`), so a double tap gives one session;
+   the plan is in the key because Stripe refuses a key reused with different parameters (review fix).
+   **`APP_URL` unset → 503** (`billing not configured`), never a session pointing at localhost (review fix); the default
+   `http://localhost:8080` in `billing.ts` goes.
 3. **Stripe Checkout** (hosted): card entry, SCA, receipts, all Stripe's.
 4. **Webhook (server).** §8 for safety. It never trusts the event's copy of the subscription: for any subscription event
    it retrieves the subscription from Stripe and writes its current state (order-independent):
    - user: by `subscription.metadata.supabase_user_id`, else by customer id;
    - `subscription_plan` = the plan of its price **if the status is `active`, `trialing` or `past_due`**, else null
      (`incomplete`, `incomplete_expired`, `unpaid`, `canceled`, `paused`);
-   - also `stripe_subscription_id`, `subscription_status`, `current_period_end`, `cancel_at_period_end`.
+   - also `stripe_subscription_id`, `subscription_status`, `current_period_end`, `cancel_at_period_end`;
+   - `payment_failed_at` **follows the fresh status too, not the event** (review fix): `past_due` or `unpaid` → set to
+     now if it's null (kept if already set: the first time seen); `active` or `trialing` → null; otherwise unchanged.
+     So an old `invoice.payment_failed` arriving after `invoice.paid` reads an `active` subscription and doesn't set it.
    Events: `checkout.session.completed` (customer + subscription id, then as above), `customer.subscription.created`,
-   `.updated`, `.deleted`, `invoice.paid` (clears `payment_failed_at`), `invoice.payment_failed` (sets it).
+   `.updated`, `.deleted`, `invoice.paid` and `invoice.payment_failed` (both: retrieve the invoice's subscription and
+   apply the same state write; neither touches the flag directly).
 5. **The plan is set server-side only.** The columns stay protected (0006/0007, extended to the new ones). The app
    never writes them; the demo checkout is deleted.
 6. **The app reads it.** `GET /api/me` as now (the new columns come with `select *`). On `?checkout=success`: a "Confirming
@@ -152,33 +159,34 @@ Plans → POST /api/billing/checkout-session {planId} → {url} → Stripe Check
 ## 5. Cancelling and the customer portal
 
 - `POST /api/billing/portal` (user JWT): `billing_portal.sessions.create({customer, return_url: <APP_URL>/?portal=return})`
-  → `{url}`. No customer → 404.
+  → `{url}`. No customer → 404. `APP_URL` unset → 503 (review fix).
 - Portal configuration (in Stripe, once, test and live): cancel **at period end** (keeps access until then), plan
-  switching between Monthly, Yearly and Choir (proration: Stripe default, decision), card update, invoice history.
+  switching between Monthly, Yearly and Choir (proration: Stripe's default, review decision), card update, invoice history.
 - In the app: "Manage plan" on Plans (and You → Plan) for anyone with a customer id. While `cancel_at_period_end`:
   "Your plan ends on <date>" (Plans, You), access until then; at the end `subscription.deleted` → plan null → the app's
   existing day-21-over states (trial ended, plans on sale).
 
 ## 6. A failed payment
 
-- `invoice.payment_failed` → `payment_failed_at = now()`; the subscription becomes `past_due`; access continues (plan kept
-  while `past_due`).
+- A failed renewal: the subscription becomes `past_due`; the webhook (on `invoice.payment_failed` or the subscription's
+  update) reads that status and sets `payment_failed_at` (first time seen, §4.4); access continues (plan kept while
+  `past_due`).
 - The app: a non-blocking notice on Home and Plans while `payment_failed_at` is set: "Your last payment didn't go
   through. Update your card to keep your plan." → the portal. Not a modal; at most once a day as a toast.
 - Stripe retries (Smart Retries, dashboard setting) and emails the customer (dashboard setting). When retries are
-  exhausted, the dashboard's rule decides: **cancel the subscription** (recommended: then `deleted` → plan null) or mark
-  it `unpaid` (plan null by the status rule).
-- `invoice.paid` clears `payment_failed_at`.
+  exhausted: **cancel the subscription** (review decision; the dashboard's setting) → `deleted` → plan null.
+- Paid again (`active`) → `payment_failed_at` cleared, by the status, whichever event brings it.
 
 ## 7. The trial's end
 
 - The 21-day trial stays as it is: the app's own date (`trial_start_date`, server-set, protected), no Stripe object.
 - Day 21 over and no plan: today's "expired" states, with plans on sale the paywall names the plan and price
   (`paywall_trialended_*`), Plans shows the comparison card (existing).
-- **Decision for the user:** buying *during* the trial. (a) Charge now, the trial's remaining days are simply covered by
-  the plan (simplest). (b) `subscription_data.trial_end` = the trial's last day, so the first charge is when the free
-  days end (Stripe needs it at least 2 days ahead; with less left, charge now). Recommended: (b) if the trial is a
-  promise of "21 days free"; it costs one date computation on the server, and the subscription shows `trialing`.
+- **Buying during the trial (review: option b).** Billed when the free days end: the server sets
+  `subscription_data.trial_end` to the end of the trial's last day (from `trial_start_date` + 21 days, the server's
+  date; the app's local-day rule may differ by a day at most, in the singer's favour if the server's date is later). With
+  **under 2 days left** (Stripe's minimum), no `trial_end`: charged now. The subscription is `trialing` until then (plan
+  set by the status rule), and Checkout shows "free until …". After day 21: charged now.
 - No card is asked at signup (as now).
 
 ## 8. The webhook's signature and replay safety
@@ -196,8 +204,9 @@ Plans → POST /api/billing/checkout-session {planId} → {url} → Stripe Check
 
 ## 9. Refunds
 
-- Done by the user in the Stripe dashboard (no app UI). A refund alone doesn't change access. Policy (decision):
-  a full refund is given **with** "cancel immediately" in the dashboard, which sends `subscription.deleted` → plan null.
+- **By hand in the dashboard, on request** (review decision); no app UI and **no refund promise in the app**. A refund
+  alone doesn't change access; a full refund goes **with "cancel immediately"**, which sends `subscription.deleted` →
+  plan null.
   `charge.refunded` isn't handled; optionally logged to `billing_events` for the record.
 - Disputes (`charge.dispute.created`): no automatic action; Stripe emails the account owner.
 
@@ -240,17 +249,22 @@ On the local stack (Colima, `supabase start` from the main checkout), the slow p
   `/functions/v1/api/billing/webhook`. For "retrieve the subscription fresh", the test points the client at a small
   local fake (a few lines, serving the subscription the test sets) instead of stripe-mock, where state matters.
 - `scripts/billing-verify/stripecheck.js`, cases:
-  1. checkout-session: 401 signed out; plan not on sale → 409; Teacher → 409; on sale → a URL; the customer saved with
+  1. checkout-session: 401 signed out; `APP_URL` unset → 503 (portal too); plan not on sale → 409; Teacher → 409; on
+     sale → a URL; in the trial with ≥ 2 days left → `trial_end` at the trial's end, under 2 days → none; the idempotency
+     key carries the plan (a double tap → one session; two plans in a minute → two sessions, no Stripe error); the customer saved with
      the service client (row checked); a second call reuses it; two at once → one customer; with an active plan → 409.
   2. Webhook signature: none / wrong secret / altered body / timestamp 10 min old → 400, row unchanged.
   3. Each event: `checkout.session.completed` + `subscription.created` (active) → plan set; `updated` to yearly → yearly;
-     `past_due` → plan kept, `payment_failed` sets the flag, `invoice.paid` clears it; `unpaid` → null;
+     `past_due` → plan kept and the flag set (first time; a second `past_due` keeps the first time), `active` again →
+     cleared; an old `invoice.payment_failed` delivered after `invoice.paid` (subscription `active`) → the flag stays
+     clear; `unpaid` → null;
      `cancel_at_period_end` → plan kept, date stored; `deleted` → null; an unknown price → no plan, logged.
   4. Replay: the same event twice → processed once (`billing_events`), the row as after one.
   5. Out of order: `deleted` then an old `updated` → still null.
   6. A failure mid-processing → 500, then the retry processes it.
   7. protected-columns.js again (the four new columns included).
-  8. The app (on the local stack): on sale off → today's states unchanged (house's pricing checks); on sale → the button
+  8. The app (on the local stack): `/billing/plans` failing or slow → no price anywhere; on sale off → today's states
+     unchanged (house's pricing checks); on sale → the amounts from `/billing/plans`; the button
      calls checkout (stubbed redirect), `?checkout=success` waits and then shows the plan set by a signed event; the
      failed-payment notice; "Manage plan" calls the portal.
 - With the real key later (test mode): `smoke-test-billing.md` updated and run once by hand: a real Checkout with card
@@ -272,8 +286,33 @@ Needs the user (in order):
    secret → `STRIPE_WEBHOOK_SECRET`.
 4. Portal settings (§5) and the failed-payment rules (§6) in the dashboard.
 5. One manual test-mode run (§13, last item) together.
-6. Live mode: the same products/prices, live secrets, live webhook; then `BILLING_ON_SALE=monthly,yearly,choir`.
+6. **Tax** decided before live mode (it depends on how the business is registered); off in test mode.
+7. Live mode: the same products/prices, live secrets, live webhook; then `BILLING_ON_SALE=monthly,yearly,choir`.
 
-Decisions for the review: buying during the trial (§7: a or b); promotion codes; proration on plan switches; a failed
-payment's end (cancel vs unpaid); refunds policy (§9); tax (Stripe Tax off/on, prices tax-inclusive or not); whether the
-amounts come from Stripe (`/billing/plans`) or stay as text; server-side gating (§2, last point).
+The decisions are made: see "Review (5 December)" below.
+
+## Review (5 December)
+
+The user's review of this spec: **approved with changes**; no building yet (one thing to check with the user first).
+Folded into the sections above.
+
+Decisions:
+- Buying during the trial: **(b)**, billed when the free days end; with under 2 days left, charged now (§7).
+- Promotion codes: **allowed** in Checkout; none exist until created in the dashboard (§4.2).
+- Proration: **Stripe's default** (§5).
+- Retries exhausted: **cancel the subscription** (§6).
+- Refunds: **by hand in the dashboard on request**; a full refund goes with "cancel immediately"; no refund promise in the
+  app (§9).
+- Tax: **off in test mode**; decided before live mode, as it depends on how the business is registered (§14).
+- Amounts: **from Stripe via `GET /api/billing/plans`**; while unknown, no price is shown (§3, §10).
+- Server-side gating: **out of scope** (the tools run in the browser); revisit if a feature ever costs us per use on the
+  server (§2).
+
+Fixes:
+- The checkout idempotency key includes the plan (user, plan, minute): Stripe rejects a key reused with different
+  parameters (§4.2, test §13.1).
+- `payment_failed_at` follows the fresh subscription status, not event order: set (first time seen) while `past_due` or
+  `unpaid`, cleared when `active` or `trialing`; an old `invoice.payment_failed` after `invoice.paid` doesn't set it
+  (§4.4, §6, test §13.3).
+- `APP_URL` unset on the server: checkout and portal answer 503 instead of sending people to localhost (§4.2, §5,
+  test §13.1).
