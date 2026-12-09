@@ -18,10 +18,11 @@
 // [--branch-ref <git ref>]: the branch side is that ref's build (--branch-ref master: an A/A run; release M's local A/B).
 // Usage: node scripts/design-verify/live.js [--base master] [--branch-url https://…] [--runs 3] [--at 4000,5000,6000,7000] [--tools register,livefeedback,resonance] [--stims steady,sharp]
 const path = require('path'), fs = require('fs');
-const C = require('./common'), S = require('./stage'), T4 = require('./tools4b');
+const SYN = require('./synthmic'), C = require('./common'), S = require('./stage'), T4 = require('./tools4b');
 const arg = n => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : null; };
 const BASE = arg('--base') || 'master', RUNS = +(arg('--runs') || 3), TOL = 2, AT = (arg('--at') || '4000,5000,6000,7000').split(',').map(Number); // ms after the mic opened
 // in the page, before the app: when the mic stream first arrives
+let STAB_STIM = 'steady';
 const GUM = () => { const md = navigator.mediaDevices; if (!md) return; const g = md.getUserMedia.bind(md);
   md.getUserMedia = async c => { const st = await g(c); if (!window.__gumAt) window.__gumAt = performance.now(); return st; }; };
 const RANGED = ['ripple', 'steadiness']; // Resonance's, compared by range (4b.1)
@@ -33,16 +34,18 @@ const logf = fs.createWriteStream(OUT + '.log'); const log = (...a) => { const s
 
 // one tool on a fresh page: [{ at, ...readout }]
 async function oneRun(b, dir, state, tool, side) {
-  const { ctx, page, errors } = await C.openPage(b, { dir, theme: 'light', storageState: state, prepare: c => c.addInitScript(GUM) });
+  const { ctx, page, errors } = await C.openPage(b, { dir, theme: 'light', storageState: state, prepare: async c => { await c.addInitScript(GUM);
+    if (process.env.STAB_SYNC) await SYN.attach(c, S.STIM[STAB_STIM], { level: 1 }); } }); // the survey: the synthetic mic, the take restarted at the tool's start
   try {
     await C.clearOverlays(page);
     if (tool.key === 'register' && side === 'master') { await S.startTuner(page); await C.sleep(800); await S.stopTuner(page); await C.sleep(500); }
     await tool.open(page); await C.sleep(300);
+    if (process.env.STAB_SYNC) await page.evaluate(() => { window.__t0 = performance.now(); }); // restarts the take (synthmic sync)
     await tool.act(page);
     const started = await page.waitForFunction(`(${tool.busy})()`, null, { timeout: 8000 }).then(() => true, () => false);
     // the readouts at fixed times from the moment the mic opened (the fake file's own clock)
     const samples = await page.evaluate(async ({ src, at }) => {
-      const f = new Function('return (' + src + ')()'), t0 = window.__gumAt ?? performance.now(), out = [];
+      const f = new Function('return (' + src + ')()'), t0 = window.__stabRestartAt ?? window.__gumAt ?? performance.now(), out = [];
       for (const ms of at) { while (performance.now() - t0 < ms) await new Promise(r => setTimeout(r, 5)); out.push({ at: ms, ...f() }); }
       return out;
     }, { src: tool.readout.toString(), at: AT });
@@ -65,7 +68,7 @@ const median = a => { const v = a.filter(x => x !== null && x !== undefined); if
   const data = {}; let fail = 0;
   try {
     for (const stim of STIMS) {
-      const b = await S.launchMic(S.STIM[stim]);
+      STAB_STIM = stim; const b = process.env.STAB_SYNC ? await SYN.launch() : await S.launchMic(S.STIM[stim]);
       try {
         for (const tool of TOOLS) {
           const st = data[`${stim} ${tool.key}`] = { master: [], branch: [] };

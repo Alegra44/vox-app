@@ -1,0 +1,112 @@
+live 2026-12-09T22-15-53  scratch/stability vs branch (scratch/stability)  1 runs per side  stimuli steady, sharp, vibrato  tools livefeedback, resonance  samples at 4100, 5100, 7100 ms
+[localBackend] slow, shuffled answers: 200–1500 ms, swaps; VOX_SLOW_SEED=1558228089 (VOX_SLOW=0: off)
+steady livefeedback master #1: {"pitch":"good","stability":"good","breath":"good","register":"warn","pitch ct":0} {"pitch":"good","stability":"good","breath":"good","register":"warn","pitch ct":0} {"pitch":"good","stability":"good","breath":"good","register":"warn","pitch ct":0}
+steady livefeedback branch #1: {"pitch":"good","stability":"good","breath":"good","register":"warn","pitch ct":0} {"pitch":"good","stability":"good","breath":"good","register":"warn","pitch ct":0} {"pitch":"good","stability":"good","breath":"good","register":"warn","pitch ct":0}
+steady resonance master #1: {"zone":"Chest","steadiness":94,"ripple":9,"rippling":0} {"zone":"Chest","steadiness":96,"ripple":0,"rippling":0} {"zone":"Chest","steadiness":92,"ripple":9,"rippling":0}
+steady resonance branch #1: {"zone":"Chest","steadiness":94,"ripple":9,"rippling":0} {"zone":"Chest","steadiness":96,"ripple":0,"rippling":0} {"zone":"Chest","steadiness":91,"ripple":9,"rippling":0}
+sharp livefeedback master #1: {"pitch":"warn","stability":"good","breath":"good","register":"warn","pitch ct":37} {"pitch":"warn","stability":"good","breath":"good","register":"warn","pitch ct":40} {"pitch":"warn","stability":"good","breath":"good","register":"warn","pitch ct":37}
+sharp livefeedback branch #1: {"pitch":"warn","stability":"good","breath":"good","register":"warn","pitch ct":37} {"pitch":"warn","stability":"good","breath":"good","register":"warn","pitch ct":40} {"pitch":"warn","stability":"good","breath":"good","register":"warn","pitch ct":37}
+sharp resonance master #1: {"zone":"Chest","steadiness":95,"ripple":0,"rippling":0} {"zone":"Chest","steadiness":96,"ripple":0,"rippling":0} {"zone":"Chest","steadiness":95,"ripple":0,"rippling":0}
+sharp resonance branch #1: {"zone":"Chest","steadiness":95,"ripple":0,"rippling":0} {"zone":"Chest","steadiness":96,"ripple":0,"rippling":0} {"zone":"Chest","steadiness":95,"ripple":0,"rippling":0}
+vibrato livefeedback master #1: {"pitch":"good","stability":"good","breath":"good","register":"good","pitch ct":0} {"pitch":"good","stability":"good","breath":"good","register":"good","pitch ct":0} {"pitch":"good","stability":"good","breath":"good","register":"good","pitch ct":0}
+vibrato livefeedback branch #1: {"pitch":"good","stability":"good","breath":"good","register":"good","pitch ct":0} {"pitch":"good","stability":"good","breath":"good","register":"good","pitch ct":0} {"pitch":"good","stability":"good","breath":"good","register":"good","pitch ct":0}
+vibrato resonance master #1: {"zone":"Mixed","steadiness":88,"ripple":72,"rippling":1} {"zone":"Mixed","steadiness":86,"ripple":72,"rippling":1} {"zone":"Mixed","steadiness":87,"ripple":72,"rippling":1}
+vibrato resonance branch #1: {"zone":"Mixed","steadiness":87,"ripple":72,"rippling":1} {"zone":"Mixed","steadiness":87,"ripple":72,"rippling":1} {"zone":"Mixed","steadiness":87,"ripple":72,"rippling":1}
+
+== steady · Live Feedback: median of 1 runs, master → branch (gate ±2)
+   ✓ 4.1 s pitch                   good → good    (master good; branch good)
+   ✓ 4.1 s stability               good → good    (master good; branch good)
+   ✓ 4.1 s breath                  good → good    (master good; branch good)
+   ✓ 4.1 s register                warn → warn    (master warn; branch warn)
+   ✓ 4.1 s pitch ct                   0 → 0       (master 0; branch 0)
+   ✓ 5.1 s pitch                   good → good    (master good; branch good)
+   ✓ 5.1 s stability               good → good    (master good; branch good)
+   ✓ 5.1 s breath                  good → good    (master good; branch good)
+   ✓ 5.1 s register                warn → warn    (master warn; branch warn)
+   ✓ 5.1 s pitch ct                   0 → 0       (master 0; branch 0)
+   ✓ 7.1 s pitch                   good → good    (master good; branch good)
+   ✓ 7.1 s stability               good → good    (master good; branch good)
+   ✓ 7.1 s breath                  good → good    (master good; branch good)
+   ✓ 7.1 s register                warn → warn    (master warn; branch warn)
+   ✓ 7.1 s pitch ct                   0 → 0       (master 0; branch 0)
+
+== steady · Resonance: median of 1 runs, master → branch (gate ±2)
+   ✓ 4.1 s zone                   Chest → Chest   (master Chest; branch Chest)
+   ✓ 4.1 s steadiness                94 → 94      (master 94; branch 94)  [ranges 94–94 / 94–94]
+   ✓ 4.1 s ripple                     9 → 9       (master 9; branch 9)  [ranges 9–9 / 9–9]
+   ✓ 4.1 s rippling                   0 → 0       (master 0; branch 0)
+   ✓ 5.1 s zone                   Chest → Chest   (master Chest; branch Chest)
+   ✓ 5.1 s steadiness                96 → 96      (master 96; branch 96)  [ranges 96–96 / 96–96]
+   ✓ 5.1 s ripple                     0 → 0       (master 0; branch 0)  [ranges 0–0 / 0–0]
+   ✓ 5.1 s rippling                   0 → 0       (master 0; branch 0)
+   ✓ 7.1 s zone                   Chest → Chest   (master Chest; branch Chest)
+   ✓ 7.1 s steadiness                92 → 91      (master 92; branch 91)  [ranges 92–92 / 91–91]
+   ✓ 7.1 s ripple                     9 → 9       (master 9; branch 9)  [ranges 9–9 / 9–9]
+   ✓ 7.1 s rippling                   0 → 0       (master 0; branch 0)
+
+== sharp · Live Feedback: median of 1 runs, master → branch (gate ±2)
+   ✓ 4.1 s pitch                   warn → warn    (master warn; branch warn)
+   ✓ 4.1 s stability               good → good    (master good; branch good)
+   ✓ 4.1 s breath                  good → good    (master good; branch good)
+   ✓ 4.1 s register                warn → warn    (master warn; branch warn)
+   ✓ 4.1 s pitch ct                  37 → 37      (master 37; branch 37)
+   ✓ 5.1 s pitch                   warn → warn    (master warn; branch warn)
+   ✓ 5.1 s stability               good → good    (master good; branch good)
+   ✓ 5.1 s breath                  good → good    (master good; branch good)
+   ✓ 5.1 s register                warn → warn    (master warn; branch warn)
+   ✓ 5.1 s pitch ct                  40 → 40      (master 40; branch 40)
+   ✓ 7.1 s pitch                   warn → warn    (master warn; branch warn)
+   ✓ 7.1 s stability               good → good    (master good; branch good)
+   ✓ 7.1 s breath                  good → good    (master good; branch good)
+   ✓ 7.1 s register                warn → warn    (master warn; branch warn)
+   ✓ 7.1 s pitch ct                  37 → 37      (master 37; branch 37)
+
+== sharp · Resonance: median of 1 runs, master → branch (gate ±2)
+   ✓ 4.1 s zone                   Chest → Chest   (master Chest; branch Chest)
+   ✓ 4.1 s steadiness                95 → 95      (master 95; branch 95)  [ranges 95–95 / 95–95]
+   ✓ 4.1 s ripple                     0 → 0       (master 0; branch 0)  [ranges 0–0 / 0–0]
+   ✓ 4.1 s rippling                   0 → 0       (master 0; branch 0)
+   ✓ 5.1 s zone                   Chest → Chest   (master Chest; branch Chest)
+   ✓ 5.1 s steadiness                96 → 96      (master 96; branch 96)  [ranges 96–96 / 96–96]
+   ✓ 5.1 s ripple                     0 → 0       (master 0; branch 0)  [ranges 0–0 / 0–0]
+   ✓ 5.1 s rippling                   0 → 0       (master 0; branch 0)
+   ✓ 7.1 s zone                   Chest → Chest   (master Chest; branch Chest)
+   ✓ 7.1 s steadiness                95 → 95      (master 95; branch 95)  [ranges 95–95 / 95–95]
+   ✓ 7.1 s ripple                     0 → 0       (master 0; branch 0)  [ranges 0–0 / 0–0]
+   ✓ 7.1 s rippling                   0 → 0       (master 0; branch 0)
+
+== vibrato · Live Feedback: median of 1 runs, master → branch (gate ±2)
+   ✓ 4.1 s pitch                   good → good    (master good; branch good)
+   ✓ 4.1 s stability               good → good    (master good; branch good)
+   ✓ 4.1 s breath                  good → good    (master good; branch good)
+   ✓ 4.1 s register                good → good    (master good; branch good)
+   ✓ 4.1 s pitch ct                   0 → 0       (master 0; branch 0)
+   ✓ 5.1 s pitch                   good → good    (master good; branch good)
+   ✓ 5.1 s stability               good → good    (master good; branch good)
+   ✓ 5.1 s breath                  good → good    (master good; branch good)
+   ✓ 5.1 s register                good → good    (master good; branch good)
+   ✓ 5.1 s pitch ct                   0 → 0       (master 0; branch 0)
+   ✓ 7.1 s pitch                   good → good    (master good; branch good)
+   ✓ 7.1 s stability               good → good    (master good; branch good)
+   ✓ 7.1 s breath                  good → good    (master good; branch good)
+   ✓ 7.1 s register                good → good    (master good; branch good)
+   ✓ 7.1 s pitch ct                   0 → 0       (master 0; branch 0)
+
+== vibrato · Resonance: median of 1 runs, master → branch (gate ±2)
+   ✓ 4.1 s zone                   Mixed → Mixed   (master Mixed; branch Mixed)
+   ✓ 4.1 s steadiness                88 → 87      (master 88; branch 87)  [ranges 88–88 / 87–87]
+   ✓ 4.1 s ripple                    72 → 72      (master 72; branch 72)  [ranges 72–72 / 72–72]
+   ✓ 4.1 s rippling                   1 → 1       (master 1; branch 1)
+   ✓ 5.1 s zone                   Mixed → Mixed   (master Mixed; branch Mixed)
+   ✓ 5.1 s steadiness                86 → 87      (master 86; branch 87)  [ranges 86–86 / 87–87]
+   ✓ 5.1 s ripple                    72 → 72      (master 72; branch 72)  [ranges 72–72 / 72–72]
+   ✓ 5.1 s rippling                   1 → 1       (master 1; branch 1)
+   ✓ 7.1 s zone                   Mixed → Mixed   (master Mixed; branch Mixed)
+   ✓ 7.1 s steadiness                87 → 87      (master 87; branch 87)  [ranges 87–87 / 87–87]
+   ✓ 7.1 s ripple                    72 → 72      (master 72; branch 72)  [ranges 72–72 / 72–72]
+   ✓ 7.1 s rippling                   1 → 1       (master 1; branch 1)
+
+GATE: every median within ±2
+log: scripts/design-verify/logs/live-2026-12-09T22-15-53.log  json: scripts/design-verify/logs/live-2026-12-09T22-15-53.json
+
+[cleanup] deleted 1 test account(s) this run created; 0 left of voxcoach-dvlive-1796854556917@example.com

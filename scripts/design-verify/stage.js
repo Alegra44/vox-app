@@ -17,6 +17,19 @@ const STEADY_MIDI = 69; // A4: S1 is centred on it
 // "drift" (phase 7, 2a): S1 for 2.0 s, then the same voice 25 cents flat for 1.2 s (resampled), so the looping fake mic
 // locks the Tuner, drifts off it (-25 ct: off the 6 ct lock) and comes back every 3.2 s. Built once from S1.
 STIM.drift = path.join(TESTDATA, 'design-drift.wav');
+STIM.vibrato = path.join(TESTDATA, 'design-vib55.wav');
+STIM.edge48 = path.join(TESTDATA, 'stab-edge48.wav'); // the stability survey: the steady note 48 cents sharp (it drifts across +50) // the stability survey: a 5.5 Hz ±40 ct vibrato on A4 (scores.js builds it)
+// Score stability survey (design/accuracy/SURVEY_STABILITY.md): STAB_OFFSET_MS=<n> serves every file stimulus with n ms
+// of silence in front (a copy, built once), so the take starts n ms later against the tool's frames.
+function stabOffset(file) {
+  const ms = +(process.env.STAB_OFFSET_MS || 0); if (!ms || !file || !fs.existsSync(file)) return file;
+  const out = path.join(TESTDATA, 'stab', `off${ms}`, path.basename(file));
+  if (!fs.existsSync(out)) { fs.mkdirSync(path.dirname(out), { recursive: true });
+    execFileSync('python3', ['-I', '-c', ['import sys, wave', 'r = wave.open(sys.argv[1]); p = r.getparams(); d = r.readframes(r.getnframes())',
+      'n = round(p.framerate * int(sys.argv[3]) / 1000) * p.nchannels * p.sampwidth',
+      'w = wave.open(sys.argv[2], "wb"); w.setparams(p); w.writeframes(b"\\x00" * n + d); w.close()'].join('\n'), file, out, String(ms)]); }
+  return out;
+}
 function ensureDrift() {
   if (fs.existsSync(STIM.drift)) return;
   execFileSync('python3', ['-I', '-c', [
@@ -135,4 +148,4 @@ async function runStates(page, stim, onState, only = null) {
 const STATE_STIM = { steady: ['tuner-idle', 'tuner-live-locked', 'tuner-result', 'pitch-idle', 'pitch-cue', 'pitch-live', 'pitch-result-heard', 'pitch-result-measure', 'breath-live', 'warmup-overlay'],
   sharp: ['tuner-live-unlocked'], silence: ['pitch-result-noheard'] };
 
-module.exports = { ensureDrift, openWarmup, closeWarmup, houseIs, runStates, STATE_STIM, STIM, STEADY_MIDI, ensureStimuli, launchMic, warmMic, startTuner, tunerRunning, stopTuner, openPitch, clickPitch, pitchBusy, waitPitchDone };
+module.exports = { stabOffset, ensureDrift, openWarmup, closeWarmup, houseIs, runStates, STATE_STIM, STIM, STEADY_MIDI, ensureStimuli, launchMic, warmMic, startTuner, tunerRunning, stopTuner, openPitch, clickPitch, pitchBusy, waitPitchDone };

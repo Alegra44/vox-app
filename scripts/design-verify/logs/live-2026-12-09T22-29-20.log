@@ -1,0 +1,39 @@
+live 2026-12-09T22-29-20  master vs branch (master)  1 runs per side  stimuli vibrato  tools livefeedback, resonance  samples at 4100, 5100, 7100 ms
+vibrato livefeedback master #1: {"pitch":"good","stability":"good","breath":"good","register":"good","pitch ct":0} {"pitch":"good","stability":"good","breath":"good","register":"good","pitch ct":0} {"pitch":"good","stability":"good","breath":"good","register":"good","pitch ct":0}
+vibrato livefeedback branch #1: {"pitch":"good","stability":"good","breath":"good","register":"good","pitch ct":0} {"pitch":"good","stability":"good","breath":"good","register":"good","pitch ct":0} {"pitch":"good","stability":"good","breath":"good","register":"good","pitch ct":0}
+vibrato resonance master #1: {"zone":"Mixed","steadiness":88,"ripple":72,"rippling":1} {"zone":"Mixed","steadiness":86,"ripple":72,"rippling":1} {"zone":"Mixed","steadiness":87,"ripple":72,"rippling":1}
+vibrato resonance branch #1: {"zone":"Mixed","steadiness":88,"ripple":72,"rippling":1} {"zone":"Mixed","steadiness":87,"ripple":72,"rippling":1} {"zone":"Mixed","steadiness":87,"ripple":72,"rippling":1}
+
+== vibrato · Live Feedback: median of 1 runs, master → branch (gate ±2)
+   ✓ 4.1 s pitch                   good → good    (master good; branch good)
+   ✓ 4.1 s stability               good → good    (master good; branch good)
+   ✓ 4.1 s breath                  good → good    (master good; branch good)
+   ✓ 4.1 s register                good → good    (master good; branch good)
+   ✓ 4.1 s pitch ct                   0 → 0       (master 0; branch 0)
+   ✓ 5.1 s pitch                   good → good    (master good; branch good)
+   ✓ 5.1 s stability               good → good    (master good; branch good)
+   ✓ 5.1 s breath                  good → good    (master good; branch good)
+   ✓ 5.1 s register                good → good    (master good; branch good)
+   ✓ 5.1 s pitch ct                   0 → 0       (master 0; branch 0)
+   ✓ 7.1 s pitch                   good → good    (master good; branch good)
+   ✓ 7.1 s stability               good → good    (master good; branch good)
+   ✓ 7.1 s breath                  good → good    (master good; branch good)
+   ✓ 7.1 s register                good → good    (master good; branch good)
+   ✓ 7.1 s pitch ct                   0 → 0       (master 0; branch 0)
+
+== vibrato · Resonance: median of 1 runs, master → branch (gate ±2)
+   ✓ 4.1 s zone                   Mixed → Mixed   (master Mixed; branch Mixed)
+   ✓ 4.1 s steadiness                88 → 88      (master 88; branch 88)  [ranges 88–88 / 88–88]
+   ✓ 4.1 s ripple                    72 → 72      (master 72; branch 72)  [ranges 72–72 / 72–72]
+   ✓ 4.1 s rippling                   1 → 1       (master 1; branch 1)
+   ✓ 5.1 s zone                   Mixed → Mixed   (master Mixed; branch Mixed)
+   ✓ 5.1 s steadiness                86 → 87      (master 86; branch 87)  [ranges 86–86 / 87–87]
+   ✓ 5.1 s ripple                    72 → 72      (master 72; branch 72)  [ranges 72–72 / 72–72]
+   ✓ 5.1 s rippling                   1 → 1       (master 1; branch 1)
+   ✓ 7.1 s zone                   Mixed → Mixed   (master Mixed; branch Mixed)
+   ✓ 7.1 s steadiness                87 → 87      (master 87; branch 87)  [ranges 87–87 / 87–87]
+   ✓ 7.1 s ripple                    72 → 72      (master 72; branch 72)  [ranges 72–72 / 72–72]
+   ✓ 7.1 s rippling                   1 → 1       (master 1; branch 1)
+
+GATE: every median within ±2
+log: scripts/design-verify/logs/live-2026-12-09T22-29-20.log  json: scripts/design-verify/logs/live-2026-12-09T22-29-20.json

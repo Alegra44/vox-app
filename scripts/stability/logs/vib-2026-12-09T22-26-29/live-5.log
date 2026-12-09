@@ -1,0 +1,42 @@
+live 2026-12-09T22-27-27  master vs branch (master)  1 runs per side  stimuli vibrato  tools livefeedback, resonance  samples at 4100, 5100, 7100 ms
+[localBackend] slow, shuffled answers: 200–1500 ms, swaps; VOX_SLOW_SEED=1558921967 (VOX_SLOW=0: off)
+vibrato livefeedback master #1: {"pitch":"good","stability":"good","breath":"good","register":"good","pitch ct":0} {"pitch":"good","stability":"good","breath":"good","register":"good","pitch ct":0} {"pitch":"good","stability":"good","breath":"good","register":"good","pitch ct":0}
+vibrato livefeedback branch #1: {"pitch":"good","stability":"good","breath":"good","register":"good","pitch ct":0} {"pitch":"good","stability":"good","breath":"good","register":"good","pitch ct":0} {"pitch":"good","stability":"good","breath":"good","register":"good","pitch ct":0}
+vibrato resonance master #1: {"zone":"Mixed","steadiness":87,"ripple":72,"rippling":1} {"zone":"Mixed","steadiness":87,"ripple":72,"rippling":1} {"zone":"Mixed","steadiness":87,"ripple":72,"rippling":1}
+vibrato resonance branch #1: {"zone":"Mixed","steadiness":86,"ripple":72,"rippling":1} {"zone":"Mixed","steadiness":87,"ripple":72,"rippling":1} {"zone":"Mixed","steadiness":86,"ripple":72,"rippling":1}
+
+== vibrato · Live Feedback: median of 1 runs, master → branch (gate ±2)
+   ✓ 4.1 s pitch                   good → good    (master good; branch good)
+   ✓ 4.1 s stability               good → good    (master good; branch good)
+   ✓ 4.1 s breath                  good → good    (master good; branch good)
+   ✓ 4.1 s register                good → good    (master good; branch good)
+   ✓ 4.1 s pitch ct                   0 → 0       (master 0; branch 0)
+   ✓ 5.1 s pitch                   good → good    (master good; branch good)
+   ✓ 5.1 s stability               good → good    (master good; branch good)
+   ✓ 5.1 s breath                  good → good    (master good; branch good)
+   ✓ 5.1 s register                good → good    (master good; branch good)
+   ✓ 5.1 s pitch ct                   0 → 0       (master 0; branch 0)
+   ✓ 7.1 s pitch                   good → good    (master good; branch good)
+   ✓ 7.1 s stability               good → good    (master good; branch good)
+   ✓ 7.1 s breath                  good → good    (master good; branch good)
+   ✓ 7.1 s register                good → good    (master good; branch good)
+   ✓ 7.1 s pitch ct                   0 → 0       (master 0; branch 0)
+
+== vibrato · Resonance: median of 1 runs, master → branch (gate ±2)
+   ✓ 4.1 s zone                   Mixed → Mixed   (master Mixed; branch Mixed)
+   ✓ 4.1 s steadiness                87 → 86      (master 87; branch 86)  [ranges 87–87 / 86–86]
+   ✓ 4.1 s ripple                    72 → 72      (master 72; branch 72)  [ranges 72–72 / 72–72]
+   ✓ 4.1 s rippling                   1 → 1       (master 1; branch 1)
+   ✓ 5.1 s zone                   Mixed → Mixed   (master Mixed; branch Mixed)
+   ✓ 5.1 s steadiness                87 → 87      (master 87; branch 87)  [ranges 87–87 / 87–87]
+   ✓ 5.1 s ripple                    72 → 72      (master 72; branch 72)  [ranges 72–72 / 72–72]
+   ✓ 5.1 s rippling                   1 → 1       (master 1; branch 1)
+   ✓ 7.1 s zone                   Mixed → Mixed   (master Mixed; branch Mixed)
+   ✓ 7.1 s steadiness                87 → 86      (master 87; branch 86)  [ranges 87–87 / 86–86]
+   ✓ 7.1 s ripple                    72 → 72      (master 72; branch 72)  [ranges 72–72 / 72–72]
+   ✓ 7.1 s rippling                   1 → 1       (master 1; branch 1)
+
+GATE: every median within ±2
+log: scripts/design-verify/logs/live-2026-12-09T22-27-27.log  json: scripts/design-verify/logs/live-2026-12-09T22-27-27.json
+
+[cleanup] deleted 1 test account(s) this run created; 0 left of voxcoach-dvlive-1796855250789@example.com

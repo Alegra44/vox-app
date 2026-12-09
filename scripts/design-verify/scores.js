@@ -105,7 +105,8 @@ const AEC_OFF = () => {
 async function oneRun(b, dir, state, tools, stim) {
   const syn = SYNTH[stim];
   const { ctx, page, errors } = await C.openPage(b, { dir, theme: 'light', storageState: state,
-    prepare: async c => { await c.addInitScript(AEC_OFF); if (syn) await SYN.attach(c, S.STIM.steady, { level: syn.level }); } });
+    prepare: async c => { await c.addInitScript(AEC_OFF); if (syn) await SYN.attach(c, S.STIM.steady, { level: syn.level });
+      else if (process.env.STAB_SYNC) await SYN.attach(c, stimFile(stim), { level: 1 }); } }); // the survey: every take on the synthetic mic
   const out = {};
   try {
     await C.clearOverlays(page); await page.evaluate(T.CAPTURE_TAP); await S.warmMic(page);
@@ -155,7 +156,7 @@ const median = a => { const v = a.filter(x => x !== null && x !== undefined); if
       const tools = toolsFor(stim); if (!tools.length) continue;
       // Release D4 (Survey D d): a browser of its own per run, so the file-backed fake mic starts each run at the start of
       // its file (one browser loops it on, and Emotion Mode's take landed wherever the loop was: 77 or 87).
-      const launch = () => SYNTH[stim] ? SYN.launch() : S.launchMic(stimFile(stim));
+      const launch = () => SYNTH[stim] || process.env.STAB_SYNC ? SYN.launch() : S.launchMic(stimFile(stim));
       {
         for (let k = 0; k < RUNS; k++) for (const side of k % 2 && !ALTERNATE ? ['branch', 'master'] : ['master', 'branch']) {
           if (st[side].length > k) continue;

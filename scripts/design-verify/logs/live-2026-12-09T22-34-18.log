@@ -1,0 +1,23 @@
+live 2026-12-09T22-34-18  scratch/stability vs branch (scratch/stability)  1 runs per side  stimuli edge48  tools livefeedback  samples at 4100, 5100, 7100 ms
+edge48 livefeedback master #1: {"pitch":"warn","stability":"warn","breath":"good","register":"warn","pitch ct":45} {"pitch":"warn","stability":"warn","breath":"good","register":"good","pitch ct":-52} {"pitch":"warn","stability":"warn","breath":"good","register":"good","pitch ct":47}
+edge48 livefeedback branch #1: {"pitch":"warn","stability":"warn","breath":"good","register":"warn","pitch ct":45} {"pitch":"warn","stability":"warn","breath":"good","register":"good","pitch ct":-52} {"pitch":"warn","stability":"warn","breath":"good","register":"warn","pitch ct":45}
+
+== edge48 · Live Feedback: median of 1 runs, master → branch (gate ±2)
+   ✓ 4.1 s pitch                   warn → warn    (master warn; branch warn)
+   ✓ 4.1 s stability               warn → warn    (master warn; branch warn)
+   ✓ 4.1 s breath                  good → good    (master good; branch good)
+   ✓ 4.1 s register                warn → warn    (master warn; branch warn)
+   ✓ 4.1 s pitch ct                  45 → 45      (master 45; branch 45)
+   ✓ 5.1 s pitch                   warn → warn    (master warn; branch warn)
+   ✓ 5.1 s stability               warn → warn    (master warn; branch warn)
+   ✓ 5.1 s breath                  good → good    (master good; branch good)
+   ✓ 5.1 s register                good → good    (master good; branch good)
+   ✓ 5.1 s pitch ct                 -52 → -52     (master -52; branch -52)
+   ✓ 7.1 s pitch                   warn → warn    (master warn; branch warn)
+   ✓ 7.1 s stability               warn → warn    (master warn; branch warn)
+   ✓ 7.1 s breath                  good → good    (master good; branch good)
+   ✗ 7.1 s register                good → warn    (master good; branch warn)
+   ✓ 7.1 s pitch ct                  47 → 45      (master 47; branch 45)
+
+GATE: 1 differences beyond ±2
+log: scripts/design-verify/logs/live-2026-12-09T22-34-18.log  json: scripts/design-verify/logs/live-2026-12-09T22-34-18.json
