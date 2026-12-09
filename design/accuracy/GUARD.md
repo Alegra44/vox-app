@@ -175,3 +175,70 @@ The list below is the earlier plan (single long files), kept for the record.
    stream, is part b's best approach, so it's added to chord and leadin).
 6. Pass: each approach's score within ±3 of the headphones pass in every tool; then the recommendation and its effort
    here, secret check, push survey/guard, report.
+
+### d. Harmony Arena's guard (2026-12-09/10 overnight, silent; `logs/partd-2026-12-09T18-23-54/`)
+
+The step (user, 2026-12-09), verbatim:
+
+> 1. HARMONY ARENA'S GUARD (survey/guard; add it to GUARD.md as part d). Part b: every approach fails Arena on real speakers (1–51 % credited with nobody singing) but passes on the loop rig (0 %), so it's something the room adds. Test the two open explanations without real speakers:
+> - The room's tail: add a room to the loop rig (the output convolved with a small room's response, about 0.3 s and 0.6 s decay, at part b's gains 0.125 and 0.58). Does Arena's failure appear, and do Entrance, Cutoff, Memory and Rhythm stay at 0? If it does: a prediction that follows the output's decaying tail (not only its level one delay earlier), and its effect on all five tools.
+> - Arena's own scoring path: does it read the guard the same way the others do (same stream, same frames, same gate)?
+> Report which explanation holds and a candidate fix with its silent numbers. No app change.
+
+**How.** `guardreal.js --room <decay> [--drr dB]`: the loop rig's looped output through a convolver (a direct path plus a
+noise tail decaying 60 dB in 0.3 or 0.6 s; direct : reverberant energy 0 dB or +10 dB), scaled so a held tone comes back
+at the gain (0.125, 0.58). Nobody singing, one run per cell. Per take also the frames the guard let through with a level
+over 0.012 ("leaked") and Arena's heard frames. Candidate changes in the scratch build only (`scratch/guard` 10817f1,
+ff69cd9: `G.tail`, `G.arenaMin`, `G.ahead`), never the app.
+
+**Arena's scoring path (reading `harmonyLoop`, `harmonyFinalizeNote`, `finishHarmonyArena`).** Same stream (the raw
+mic), same frames (one per animation frame), same gate (`overBleed` before the pitch is read); its timing onsets need 3
+on-note pitch frames, so they are gated too. What differs is the scoring: **a note gets a result from a single heard
+frame** (`harmonyFinalizeNote`), and **the pitch score needs only 11 readings, whatever share of the piece they are**.
+Harmony Memory asks for a held note, Entrance, Cutoff and Rhythm for an onset with a 9 dB rise. So the same handful of
+leaked frames that the others ignore gives Arena a full pitch score.
+
+**Results** (credited of 8, Memory held of 8, Arena overall with its heard frames of ~1600; the chord guard at
+max(measured, 0.3)):
+
+| room | gain | chord | chord + tail 0.6 s | chord + Arena note gate 0.3 | both |
+|---|---|---|---|---|---|
+| none | 0.125 | E 7 · C 8 · M 0 · R 0 · **Arena 58 % (56 frames)** | 0 · 0 · 0 · 0 · Arena 6 % | 7 · 7 · 1 · 0 · **Arena 0 %** | **all 0** · Arena 0 % |
+| none | 0.58 | 8 · 8 · 1 · 8 · Arena 55 % | 8 · 8 · 0 · 8 · 6 % | 8 · 8 · 0 · 8 · **0 %** | 8 · 8 · 1 · 8 · 0 % |
+| 0.3 s | 0.125 | 7 · 7 · 0 · 0 · Arena 56 % (12 frames) | 0 · 0 · 0 · 0 · 6 % | 7 · 6 · 2 · 0 · **1 %** | **all 0** · 0 % |
+| 0.3 s | 0.58 | 7 · 8 · 2 · 8 · 8 % | 7 · 8 · 0 · 6 · 56 % | 7 · 8 · 1 · 8 · **1 %** | 7 · 8 · 1 · 2 · 1 % |
+| 0.6 s | 0.125 | 7 · 8 · 1 · 0 · Arena 56 % (27 frames) | 0 · 0 · 0 · 0 · 56 % (12 frames) | 7 · 8 · 1 · 0 · **0 %** | **all 0** · 0 % |
+| 0.6 s | 0.58 | 8 · 8 · 1 · 8 · 58 % | 8 · 8 · 1 · 8 · 58 % | 8 · 8 · 1 · 8 · **2 %** | 8 · 8 · 1 · 8 · 2 % |
+| 0.6 s, +10 dB | 0.125 | 7 · 7 · 1 · 0 · 62 % | 0 · 0 · 0 · 0 · 6 % | — | **all 0** · 0 % |
+| 0.6 s, +10 dB | 0.58 | 8 · 8 · 1 · 8 · 6 % | 8 · 8 · 1 · 4 · 55 % | — | 8 · 8 · 1 · 6 · 0 % |
+| 0.3 s, +10 dB | 0.125 | 7 · 8 · 1 · 0 · 62 % | 0 · 0 · 0 · 0 · 6 % | — | **all 0** · 0 % |
+| 0.3 s, +10 dB | 0.58 | 8 · 8 · 1 · 8 · 55 % | 8 · 8 · 0 · 6 · 55 % | — | 7 · 8 · 1 · 6 · 0 % |
+
+(E Entrance, C Cutoff, M Memory, R Rhythm. No guard, for reference: 0.125 → E/C 8/8, Arena 55–56 %; 0.58 → E/C 1/8
+(their own bleed detection), Rhythm 8/8, Arena 56–57 %.)
+
+- **The rig no longer gives part b's 0.** Today the chord guard leaks with no room too (Entrance 7/8, Arena 58 % at
+  0.125). The leaked frames' diagnostics: the mic at rms ~0.025 while the prediction (the output one delay earlier, ±50 ms)
+  is ~0 and often the output now is 0 as well, so the bleed reaches the mic at a time that doesn't match the measured
+  delay (172–204 ms against the rig's 120 ms plus its path). Looking 100 ms further ahead (`G.ahead`) didn't remove them
+  (`ahead-*`: Entrance 3–8/8). This rig crosses two audio contexts through a MediaStream, whose buffering varies; it can't
+  isolate a room's tail any more, so the room explanation is **not confirmed and not ruled out** by it.
+- **Arena's scoring path holds in every condition:** with 12–73 frames heard out of ~1600 (under 5 %), Arena scores
+  55–62 % in 8 of the 10 chord-only cells (Pitch 98–99 %, two notes "landed"; the other two 6–8 %), while Memory, with
+  the same leaked frames, holds 0–2 of 8. The note gate (a note counts only if ≥ 30 % of its frames were heard) takes
+  Arena to **0–2 % in all 22 cells** it was in (alone, with the tail, with the look-ahead).
+- **The tail prediction (0.6 s)** removes every leak for Entrance, Cutoff, Memory and Rhythm at gain 0.125 in every room,
+  but not at 0.58, and alone it doesn't fix Arena (12 frames still give 56 %).
+- **A singer's cost, silent** (`singer-*`: the Alto part fed in as the mic, levels 0.1 and 0.3; no bleed): Arena 74 %
+  (Pitch 97–98, Part 100) with no guard, the gate alone, chord, and chord + gate, identical. (Timing reads 0 for this
+  synthetic singer in every condition: the rig's sync, not the gate.)
+
+**Which explanation holds:** Arena's own scoring path. The guard lets a few frames through in every rig and room tried; the
+other tools need an onset or a held note, so a few frames don't credit them, and Arena gives a note a result from one
+frame and a pitch score from 11. That is why part b's real speakers failed Arena alone.
+
+**Candidate fix:** Arena's note gate: a note counts (its result and its readings in the pitch score) only when at least
+30 % of its frames were heard. Silent numbers: nobody singing, Arena 0–2 % in all 22 cells (from up to 55–62 %); a singer, 74 %
+unchanged. Effort: small (`harmonyFinalizeNote` and the mid-note stop in `finishHarmonyArena`; a per-note frame count),
+plus the usual score checks (Arena with the choir gate scripts). The tail prediction is a possible second step for the
+other tools at low volume; it needs real speakers to judge, since this rig can't separate it from its own timing.

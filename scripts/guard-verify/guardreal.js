@@ -9,6 +9,11 @@
 //             the --q quantile of mic ÷ predicted bleed, at most --cap; none learned → --def
 // LOUD with --real (the system output volume set to each of --volumes, put back at exit; a visible window). Without
 // --real: the loop rig (bleed.js's LOOP, --gains, headless, silent), for checking the mechanics.
+// Part d (2026-12-09): --room <decay s> adds a room to the loop rig: the looped output through a convolver, a direct
+// path plus a noise tail decaying 60 dB in <decay> (--drr dB: direct to reverberant energy, default 0), scaled so a held
+// tone comes back at the gain (sqrt(Σh²) = 1). Approaches for part d: tail (chord + the prediction following a decay
+// of --tail s), arena (chord + Arena's note gate, --arena-min share), both. Per take: the frames that passed the guard
+// with a level over 0.012 (leaked), and Arena's heard frames, readings and dropped notes.
 // A throwaway account on the LOCAL stack (choir plan, level 10), deleted at exit.
 // Usage: VOX_BACKEND=local NODE_OPTIONS=… node scripts/guard-verify/guardreal.js [--real --volumes 50,100 | --gains 0.3]
 //   [--approaches off,chord,leadin] [--def 0.3] [--cap 0.6] [--q 0.2] [--sd-stream app|aecoff] [--tools …] [--runs 2] [--ref scratch/guard] [--out <json>]
@@ -21,14 +26,18 @@ const arg = n => { const i = process.argv.indexOf(n); return i > 0 ? process.arg
 const REF = arg('--ref') || 'scratch/guard', RUNS = +(arg('--runs') || 2), D = 120, REAL = process.argv.includes('--real');
 const LEVELS = REAL ? (arg('--volumes') || '50,100').split(',').map(Number) : (arg('--gains') || '0.3').split(',').map(Number);
 const DEF = +(arg('--def') || 0.3), CAP = +(arg('--cap') || 0.6), Q = +(arg('--q') || 0.2), SDS = arg('--sd-stream') || 'app';
+const AHEAD = +(arg('--ahead') || 100), ROOM = +(arg('--room') || 0), DRR = +(arg('--drr') || 0), TAIL = +(arg('--tail') || 0.6), AMIN = +(arg('--arena-min') || 0.3);
 const APPROACHES = { off: { mode: 'off' }, click: { mode: 'click' }, chord: { mode: 'chord', def: DEF, max: true },
+  tail: { mode: 'chord', def: DEF, max: true, tail: TAIL }, arena: { mode: 'chord', def: DEF, max: true, arenaMin: AMIN },
+  both: { mode: 'chord', def: DEF, max: true, tail: TAIL, arenaMin: AMIN },
+  ahead: { mode: 'chord', def: DEF, max: true, ahead: AHEAD }, aheadarena: { mode: 'chord', def: DEF, max: true, ahead: AHEAD, arenaMin: AMIN },
   leadin: { mode: 'leadin', def: DEF, q: Q, cap: CAP, pad: true, arenaLeadIn: true } };
 const ONLY = arg('--tools') ? arg('--tools').split(',') : null;
 const NAMES = (arg('--approaches') || 'off,chord,leadin').split(',');
 const osa = cmd => execFileSync('osascript', ['-e', cmd]).toString().trim();
 
 // loopmic.js's LOOP with a gain on the loop
-const LOOP = ({ D, gain }) => {
+const LOOP = ({ D, gain, room, drr }) => {
   const AC = window.AudioContext, conn = AudioNode.prototype.connect;
   let synth = null, dest = null, app = null;
   const ensure = () => {
@@ -42,7 +51,17 @@ const LOOP = ({ D, gain }) => {
     if (!app || !synth || app.__linked || gain === 0) return;
     app.__linked = true;
     const src = synth.createMediaStreamSource(app.__tap.stream), dl = synth.createDelay(2), g = synth.createGain();
-    dl.delayTime.value = D / 1000; g.gain.value = gain; conn.call(src, dl); conn.call(dl, g); conn.call(g, dest);
+    dl.delayTime.value = D / 1000; g.gain.value = gain; conn.call(src, dl);
+    if (room > 0) { // part d: the room, a direct path and a decaying noise tail (seeded: the same room every page)
+      const sr = synth.sampleRate, n = Math.round(sr * room * 1.2), ir = synth.createBuffer(1, n, sr), h = ir.getChannelData(0);
+      let seed = 12345; const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff * 2 - 1; };
+      let tail = 0; const t0 = Math.round(sr * 0.003);
+      for (let i = t0; i < n; i++) { h[i] = rnd() * Math.pow(10, -3 * (i - t0) / sr / room); tail += h[i] * h[i]; }
+      const dE = Math.pow(10, drr / 10) * tail; h[0] = Math.sqrt(dE); // direct : reverberant energy = drr dB
+      let e = 0; for (let i = 0; i < n; i++) e += h[i] * h[i]; const k = 1 / Math.sqrt(e); for (let i = 0; i < n; i++) h[i] *= k;
+      const cv = synth.createConvolver(); cv.normalize = false; cv.buffer = ir; conn.call(dl, cv); conn.call(cv, g);
+    } else conn.call(dl, g);
+    conn.call(g, dest);
   };
   window.AudioContext = function (...a) {
     const ctx = new AC(...a);
@@ -72,7 +91,7 @@ const TOOLS = {
 };
 
 (async () => {
-  const dir = C.buildDir(REF), res = { ref: REF, real: REAL, def: DEF, cap: CAP, q: Q, sdStream: SDS, runs: RUNS, cells: [] };
+  const dir = C.buildDir(REF), res = { room: ROOM, drr: DRR, tail: TAIL, arenaMin: AMIN, ref: REF, real: REAL, def: DEF, cap: CAP, q: Q, sdStream: SDS, runs: RUNS, cells: [] };
   const b = await C.chromium.launch({ headless: !REAL, args: ['--autoplay-policy=no-user-gesture-required', ...(REAL ? ['--use-fake-ui-for-media-stream'] : [])] });
   const volume0 = REAL ? osa('output volume of (get volume settings)') : null, muted0 = REAL ? osa('output muted of (get volume settings)') : null;
   if (REAL) osa('set volume without output muted');
@@ -82,12 +101,12 @@ const TOOLS = {
     db(`update public.users set subscription_plan = 'choir', trial_start_date = current_date - 30 where id = '${uid}' returning 1`);
     db(`update public.user_progress set xp = 1000 where user_id = '${uid}' returning 1`);
     const state = await c0.storageState(); await c0.close();
-    console.log(`== the guard, nobody singing · ${REAL ? 'this Mac, volumes ' + LEVELS.join('/') : 'the loop rig, gains ' + LEVELS.join('/')} · build ${REF} · def ${DEF} cap ${CAP} q ${Q} sd ${SDS} · ${RUNS} runs`);
+    console.log(`== the guard, nobody singing · ${REAL ? 'this Mac, volumes ' + LEVELS.join('/') : 'the loop rig, gains ' + LEVELS.join('/') + (ROOM ? `, room ${ROOM} s drr ${DRR} dB` : ', no room')} · build ${REF} · def ${DEF} cap ${CAP} q ${Q} sd ${SDS} · ${RUNS} runs`);
     for (const lvl of LEVELS) for (const name of NAMES) for (const [key, tool] of Object.entries(TOOLS)) for (let k = 0; k < RUNS; k++) {
       if (ONLY && !ONLY.includes(key)) continue;
       if (REAL) osa(`set volume output volume ${lvl}`);
       const cfg = { ...APPROACHES[name], sdStream: SDS };
-      const { ctx, page } = await C.openPage(b, { dir, storageState: state, prepare: async c => { await c.addInitScript(g => { window.__guard = g; }, cfg); if (!REAL) await c.addInitScript(LOOP, { D, gain: lvl }); } });
+      const { ctx, page } = await C.openPage(b, { dir, storageState: state, prepare: async c => { await c.addInitScript(g => { window.__guard = g; }, cfg); if (!REAL) await c.addInitScript(LOOP, { D, gain: lvl, room: ROOM, drr: DRR }); } });
       let r;
       try {
         await C.clearOverlays(page);
@@ -97,12 +116,24 @@ const TOOLS = {
           return r && { ok: r.ok, ms: r.ms, heard: r.heard, gain: r.gain, chordGain: r.chordGain, chordMs: r.chordMs, delayUsed: sdDelayMs() };
         });
         await C.showPanel(page, tool.panel); await C.clearOverlays(page);
+        await page.evaluate(() => { // part d: the frames the guard let through with a level (leaked: nobody sings)
+          const ob = window.overBleed; window.__leak = { calls: 0, passed: 0 };
+          window.__leak.first = []; window.__leak.histGapMaxMs = 0;
+          window.overBleed = function (raw) { const v = ob(raw); window.__leak.calls++;
+            const rms = computeRMS(raw);
+            if (v && rms > 0.012) { window.__leak.passed++;
+              if (window.__leak.first.length < 25) { const t = audioCtx.currentTime, at = t - sdDelayMs() / 1000, near = bleedHist.filter(h => Math.abs(h.t - at) <= 0.05);
+                let gap = 0; for (let i = 1; i < bleedHist.length; i++) gap = Math.max(gap, bleedHist[i].t - bleedHist[i - 1].t);
+                window.__leak.first.push({ t: +t.toFixed(3), rms: +rms.toFixed(4), pred: +bleedPredicted(t).toFixed(4), g: +guardGain(sdStored()).toFixed(3), near: near.length, histGapMs: Math.round(gap * 1000), outNow: bleedHist.length ? +bleedHist[bleedHist.length - 1].r.toFixed(4) : null }); } }
+            return v; };
+          window.__arenaDropped = 0; });
         await page.evaluate(`(${tool.start})()`);
         const t0 = Date.now();
         await page.waitForFunction(`(${tool.busy})()`, null, { timeout: 15000 }).catch(() => {});
         await page.waitForFunction(`!(${tool.busy})()`, null, { timeout: 90000 }).catch(() => {});
         await C.sleep(800);
         r = await page.evaluate(`(${tool.read})()`); r.secs = Math.round((Date.now() - t0) / 1000); r.sd = sd;
+        r.leak = await page.evaluate(() => ({ ...window.__leak, ...(key => key ? {} : {})(), arena: typeof harmonyHeardFrames !== 'undefined' ? { heard: harmonyHeardFrames, total: harmonyTotalFrames, readings: harmonyCentsSamples.length, dropped: window.__arenaDropped || 0 } : null }));
         r.used = await page.evaluate(() => ({ gain: +guardGain(sdStored()).toFixed(4), learned: window.__bleedLearn ? { g: window.__bleedLearn.g, n: window.__bleedLearn.n || window.__bleedLearn.r.length } : null }));
         if (REAL) r.aec = await page.evaluate(() => micStream ? micStream.getAudioTracks()[0].getSettings().echoCancellation : null);
       } catch (e) { r = { error: String(e).split('\n')[0].slice(0, 120) }; }

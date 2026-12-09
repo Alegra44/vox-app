@@ -52,7 +52,10 @@ async function devicesReady(wantSpeakers) {
     if (why.join() !== told) { say('WAITING: ' + why.join('; ')); told = why.join(); }
     await C.sleep(3000); } }
 const APPROACHES = { off: { mode: 'off' }, chord: { mode: 'chord', def: DEF, max: true },
-  chordoff: { mode: 'chord', def: DEF, max: true, sdStream: 'aecoff' }, leadin: { mode: 'leadin', def: DEF, q: Q, cap: CAP, pad: true, arenaLeadIn: true } };
+  chordoff: { mode: 'chord', def: DEF, max: true, sdStream: 'aecoff' }, tail: { mode: 'chord', def: DEF, max: true, tail: +(arg('--tail') || 0.6) }, // part d
+  arena: { mode: 'chord', def: DEF, max: true, arenaMin: +(arg('--arena-min') || 0.3) }, both: { mode: 'chord', def: DEF, max: true, tail: +(arg('--tail') || 0.6), arenaMin: +(arg('--arena-min') || 0.3) },
+  gateonly: { mode: 'off', arenaMin: +(arg('--arena-min') || 0.3) }, // part d: Arena's note gate with no guard (its cost to a singer)
+  aheadarena: { mode: 'chord', def: DEF, max: true, ahead: +(arg('--ahead') || 100), arenaMin: +(arg('--arena-min') || 0.3) }, leadin: { mode: 'leadin', def: DEF, q: Q, cap: CAP, pad: true, arenaLeadIn: true } };
 const osa = cmd => execFileSync('osascript', ['-e', cmd]).toString().trim();
 const D = 120;
 const TOOLS = {
