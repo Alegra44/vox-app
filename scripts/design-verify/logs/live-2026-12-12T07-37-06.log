@@ -1,0 +1,30 @@
+live 2026-12-12T07-37-06  master vs branch (master)  1 runs per side  stimuli steady  tools register, resonance  samples at 4100, 5100 ms  synced take
+steady register master #1: {"note":"A4","chest":72,"zone":"chest","pushing":1,"crossing (0.1 s)":0} {"note":"A4","chest":73,"zone":"chest","pushing":1,"crossing (0.1 s)":0}
+steady register branch #1: {"note":"A4","chest":72,"zone":"chest","pushing":1,"crossing (0.1 s)":0} {"note":"A4","chest":73,"zone":"chest","pushing":1,"crossing (0.1 s)":0}
+steady resonance master #1: {"zone":"Chest","steadiness":87,"ripple":90,"rippling":1} {"zone":"Chest","steadiness":80,"ripple":54,"rippling":1}
+steady resonance branch #1: {"zone":"Chest","steadiness":87,"ripple":90,"rippling":1} {"zone":"Chest","steadiness":80,"ripple":63,"rippling":1}
+
+== steady · Register Coach: median of 1 runs, master → branch (gate ±2)
+   ✓ 4.1 s note                      A4 → A4      (master A4; branch A4)
+   ✓ 4.1 s chest                     72 → 72      (master 72; branch 72)
+   ✓ 4.1 s zone                   chest → chest   (master chest; branch chest)
+   ✓ 4.1 s pushing                    1 → 1       (master 1; branch 1)
+   ✓ 4.1 s crossing (0.1 s)           0 → 0       (master 0; branch 0)
+   ✓ 5.1 s note                      A4 → A4      (master A4; branch A4)
+   ✓ 5.1 s chest                     73 → 73      (master 73; branch 73)
+   ✓ 5.1 s zone                   chest → chest   (master chest; branch chest)
+   ✓ 5.1 s pushing                    1 → 1       (master 1; branch 1)
+   ✓ 5.1 s crossing (0.1 s)           0 → 0       (master 0; branch 0)
+
+== steady · Resonance: median of 1 runs, master → branch (gate ±2)
+   ✓ 4.1 s zone                   Chest → Chest   (master Chest; branch Chest)
+   ✓ 4.1 s steadiness                87 → 87      (master 87; branch 87)  [ranges 87–87 / 87–87]
+   ✓ 4.1 s ripple                    90 → 90      (master 90; branch 90)  [ranges 90–90 / 90–90]
+   ✓ 4.1 s rippling                   1 → 1       (master 1; branch 1)
+   ✓ 5.1 s zone                   Chest → Chest   (master Chest; branch Chest)
+   ✓ 5.1 s steadiness                80 → 80      (master 80; branch 80)  [ranges 80–80 / 80–80]
+   ✗ 5.1 s ripple                    54 → 63      (master 54; branch 63)  [ranges 54–54 / 63–63]
+   ✓ 5.1 s rippling                   1 → 1       (master 1; branch 1)
+
+GATE: 1 differences beyond ±2
+log: scripts/design-verify/logs/live-2026-12-12T07-37-06.log  json: scripts/design-verify/logs/live-2026-12-12T07-37-06.json

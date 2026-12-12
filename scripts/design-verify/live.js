@@ -16,11 +16,18 @@
 // from a very different reading; --at picks other times (ms after the mic opened).
 // [--branch-url https://…]: the branch side is that site (production after a deploy) instead of the working copy.
 // [--branch-ref <git ref>]: the branch side is that ref's build (--branch-ref master: an A/A run; release M's local A/B).
-// Usage: node scripts/design-verify/live.js [--base master] [--branch-url https://…] [--runs 3] [--at 4000,5000,6000,7000] [--tools register,livefeedback,resonance] [--stims steady,sharp]
+// Release N step 0 (SURVEY_STABILITY.md): the synced take by default. Each page's mic is the synthetic mic (synthmic.js)
+// playing the stimulus file, restarted from its first sample when the tool starts (window.__t0 just before its Start), and
+// the sample times count from that restart, so every run reads the same stretch of the take (the fake mic played on from
+// getUserMedia, and Register Coach on master opened it earlier through the Tuner: each run heard a different stretch).
+// --no-sync: the fake mic as before (the times from getUserMedia).
+// Usage: node scripts/design-verify/live.js [--no-sync] [--base master] [--branch-url https://…] [--runs 3] [--at 4000,5000,6000,7000] [--tools register,livefeedback,resonance] [--stims steady,sharp]
 const path = require('path'), fs = require('fs');
-const C = require('./common'), S = require('./stage'), T4 = require('./tools4b');
+const SYN = require('./synthmic'), C = require('./common'), S = require('./stage'), T4 = require('./tools4b');
 const arg = n => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : null; };
 const BASE = arg('--base') || 'master', RUNS = +(arg('--runs') || 3), TOL = 2, AT = (arg('--at') || '4000,5000,6000,7000').split(',').map(Number); // ms after the mic opened
+const SYNC = !process.argv.includes('--no-sync');
+let STIM_NOW = 'steady';
 // in the page, before the app: when the mic stream first arrives
 const GUM = () => { const md = navigator.mediaDevices; if (!md) return; const g = md.getUserMedia.bind(md);
   md.getUserMedia = async c => { const st = await g(c); if (!window.__gumAt) window.__gumAt = performance.now(); return st; }; };
@@ -33,16 +40,18 @@ const logf = fs.createWriteStream(OUT + '.log'); const log = (...a) => { const s
 
 // one tool on a fresh page: [{ at, ...readout }]
 async function oneRun(b, dir, state, tool, side) {
-  const { ctx, page, errors } = await C.openPage(b, { dir, theme: 'light', storageState: state, prepare: c => c.addInitScript(GUM) });
+  const { ctx, page, errors } = await C.openPage(b, { dir, theme: 'light', storageState: state, prepare: async c => { await c.addInitScript(GUM);
+    if (SYNC) await SYN.attach(c, S.STIM[STIM_NOW], { level: 1, sync: true, offset: 0 }); } });
   try {
     await C.clearOverlays(page);
     if (tool.key === 'register' && side === 'master') { await S.startTuner(page); await C.sleep(800); await S.stopTuner(page); await C.sleep(500); }
     await tool.open(page); await C.sleep(300);
+    if (SYNC) await page.evaluate(() => { window.__t0 = performance.now(); }); // restarts the take (synthmic.js sync)
     await tool.act(page);
     const started = await page.waitForFunction(`(${tool.busy})()`, null, { timeout: 8000 }).then(() => true, () => false);
     // the readouts at fixed times from the moment the mic opened (the fake file's own clock)
     const samples = await page.evaluate(async ({ src, at }) => {
-      const f = new Function('return (' + src + ')()'), t0 = window.__gumAt ?? performance.now(), out = [];
+      const f = new Function('return (' + src + ')()'), t0 = window.__stabRestartAt ?? window.__gumAt ?? performance.now(), out = [];
       for (const ms of at) { while (performance.now() - t0 < ms) await new Promise(r => setTimeout(r, 5)); out.push({ at: ms, ...f() }); }
       return out;
     }, { src: tool.readout.toString(), at: AT });
@@ -57,7 +66,7 @@ const median = a => { const v = a.filter(x => x !== null && x !== undefined); if
 (async () => {
   S.ensureStimuli();
   const BRANCH_URL = arg('--branch-url'), dirs = { master: C.buildDir(BASE), branch: BRANCH_URL || C.buildDir(arg('--branch-ref') || null) };
-  log(`live ${stamp}  ${BASE} vs branch (${BRANCH_URL || arg('--branch-ref') || 'working copy'})  ${RUNS} runs per side  stimuli ${STIMS.join(', ')}  tools ${TOOLS.map(t => t.key).join(', ')}  samples at ${AT.join(', ')} ms`);
+  log(`live ${stamp}  ${BASE} vs branch (${BRANCH_URL || arg('--branch-ref') || 'working copy'})  ${RUNS} runs per side  stimuli ${STIMS.join(', ')}  tools ${TOOLS.map(t => t.key).join(', ')}  samples at ${AT.join(', ')} ms  ${SYNC ? 'synced take' : 'fake mic (--no-sync)'}`);
   let state;
   { const b0 = await C.chromium.launch(); const { ctx, page } = await C.openPage(b0, { dir: dirs.master }); await C.signUp(page, 'dvlive', 'Live Check'); state = await ctx.storageState(); await ctx.close(); await b0.close(); }
   // the same account on the site: its session is in the local origin's localStorage (same backend)
@@ -65,7 +74,7 @@ const median = a => { const v = a.filter(x => x !== null && x !== undefined); if
   const data = {}; let fail = 0;
   try {
     for (const stim of STIMS) {
-      const b = await S.launchMic(S.STIM[stim]);
+      STIM_NOW = stim; const b = SYNC ? await SYN.launch() : await S.launchMic(S.STIM[stim]);
       try {
         for (const tool of TOOLS) {
           const st = data[`${stim} ${tool.key}`] = { master: [], branch: [] };

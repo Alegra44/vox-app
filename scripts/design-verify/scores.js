@@ -30,6 +30,13 @@
 // steady note moved onto the Lead line, each note on its chord from the tool's own start). Gated ±2, or by master's own
 // range wherever master's runs spread wider than that (SPREAD: Dynamics and Expression move with the onset and the room).
 // Run them with --tools pd,staykey,karaoke,emotion.
+// Release N step 0 (SURVEY_STABILITY.md): the 4b take tools on a file stimulus (steady, sharp, vibrato) hear the synced
+// take by default: the synthetic mic (synthmic.js) plays the file and restarts it from its first sample when each tool
+// starts (window.__t0, set by tools4b.js as it presses Start), so every run hears the same stretch (the fake mic played the
+// file on from the page's open, a different stretch each run). Register Drills and Voice Quality don't take the synthetic
+// mic's restarted take (the survey: every note not heard, ok 0): they stay on the fake mic, on a page of their own. The
+// synthetic stimuli (onbeat, late60, louder, lead) were already synced; the 4a and phase 6 tools are as before.
+// --no-sync: every take as before.
 // --alternate: master, branch, master, branch… (by default the sides swap order each run: m b, b m, m b…).
 // Usage: node scripts/design-verify/scores.js [--base master] [--runs 3] [--tools interval,scale,…] [--stims steady,sharp]
 //   [--branch-url https://…]: the branch side is that site (production after a deploy) instead of the working copy
@@ -73,6 +80,8 @@ const EXPECTED = { emotionmode: { steady: { 'take 1 stability': [76, 79], 'pitch
 const expectedOf = (key, stim, n) => EXPECTED[key]?.[stim]?.[n] || null;
 const spreadOf = (key, stim, n) => { const t = SPREAD[key]; const re = t && (t[stim] || t['*']); return !!re && re.test(n); };
 const ALTERNATE = process.argv.includes('--alternate');
+const SYNC = !process.argv.includes('--no-sync'), NO_SYNC_TOOLS = ['registerdrills', 'voicequality'];
+const synced = (tool, stim) => SYNC && !SYNTH[stim] && T4.TAKE.includes(tool) && !NO_SYNC_TOOLS.includes(tool.key);
 
 // a take's numbers, flattened to name → value
 function flatten(tool, r) {
@@ -102,10 +111,11 @@ const AEC_OFF = () => {
   const gum = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
   navigator.mediaDevices.getUserMedia = c => gum(c && c.audio ? { ...c, audio: { ...(typeof c.audio === 'object' ? c.audio : {}), echoCancellation: false } } : c);
 };
-async function oneRun(b, dir, state, tools, stim) {
+async function oneRun(b, dir, state, tools, stim, sync = false) {
   const syn = SYNTH[stim];
   const { ctx, page, errors } = await C.openPage(b, { dir, theme: 'light', storageState: state,
-    prepare: async c => { await c.addInitScript(AEC_OFF); if (syn) await SYN.attach(c, S.STIM.steady, { level: syn.level }); } });
+    prepare: async c => { await c.addInitScript(AEC_OFF); if (syn) await SYN.attach(c, S.STIM.steady, { level: syn.level, sync: false, offset: 0 });
+      else if (sync) await SYN.attach(c, stimFile(stim), { level: 1, sync: true, offset: 0 }); } }); // step 0: the synced take
   const out = {};
   try {
     await C.clearOverlays(page); await page.evaluate(T.CAPTURE_TAP); await S.warmMic(page);
@@ -144,7 +154,7 @@ const median = a => { const v = a.filter(x => x !== null && x !== undefined); if
   }
   const BRANCH_URL = arg('--branch-url'), dirs = { master: C.buildDir(BASE), branch: BRANCH_URL || C.buildDir(arg('--branch-ref') || null) };
   const data = arg('--resume') ? JSON.parse(fs.readFileSync(arg('--resume'))) : { base: BASE, runs: RUNS, tools: TOOLS.map(t => t.key), stims: {} };
-  log(`scores ${stamp}  ${BASE} vs branch (${BRANCH_URL || arg('--branch-ref') || 'working copy'})  ${RUNS} runs per side  stimuli ${STIMS.join(', ')}  tools ${TOOLS.map(t => t.key).join(', ')}`);
+  log(`scores ${stamp}  ${BASE} vs branch (${BRANCH_URL || arg('--branch-ref') || 'working copy'})  ${RUNS} runs per side  stimuli ${STIMS.join(', ')}  tools ${TOOLS.map(t => t.key).join(', ')}  ${SYNC ? 'synced take: ' + (TOOLS.filter(t => STIMS.some(st => toolStims(t).includes(st) && synced(t, st))).map(t => t.key).join(', ') || 'none') : 'fake mic (--no-sync)'}`);
   // the same account on the site: its session is in the local origin's localStorage (same backend)
   const onSite = st => { if (BRANCH_URL) st.origins = [...st.origins, ...st.origins.map(o => ({ ...o, origin: new URL(BRANCH_URL).origin }))]; return st; };
   const state = onSite(await freshState(dirs.master));
@@ -155,12 +165,16 @@ const median = a => { const v = a.filter(x => x !== null && x !== undefined); if
       const tools = toolsFor(stim); if (!tools.length) continue;
       // Release D4 (Survey D d): a browser of its own per run, so the file-backed fake mic starts each run at the start of
       // its file (one browser loops it on, and Emotion Mode's take landed wherever the loop was: 77 or 87).
-      const launch = () => SYNTH[stim] ? SYN.launch() : S.launchMic(stimFile(stim));
+      const launch = sync => SYNTH[stim] || sync ? SYN.launch() : S.launchMic(stimFile(stim));
+      // step 0: the synced tools on one page, the rest on another (each its own browser), merged into one run
+      const groups = [tools.filter(t => synced(t, stim)), tools.filter(t => !synced(t, stim))].filter(g => g.length);
       {
         for (let k = 0; k < RUNS; k++) for (const side of k % 2 && !ALTERNATE ? ['branch', 'master'] : ['master', 'branch']) {
           if (st[side].length > k) continue;
-          const b = await launch(), t0 = Date.now();
-          const r = await oneRun(b, dirs[side], tools.some(t => t.fresh) ? onSite(await freshState(dirs.master)) : state, tools, stim).finally(() => b.close());
+          const t0 = Date.now(), r = { __errors: [] };
+          for (const g of groups) { const sync = synced(g[0], stim), b = await launch(sync);
+            const rg = await oneRun(b, dirs[side], g.some(t => t.fresh) ? onSite(await freshState(dirs.master)) : state, g, stim, sync).finally(() => b.close());
+            Object.assign(r, rg, { __errors: [...r.__errors, ...rg.__errors] }); }
           st[side].push(r);
           log(`${stim} ${side.padEnd(6)} #${k + 1} (${Math.round((Date.now() - t0) / 1000)} s): ` + tools.map(t => `${t.key} ${r[t.key].done ? '' : '(not done) '}${JSON.stringify(Object.fromEntries(Object.entries(r[t.key].nums).filter(([n]) => /score$|big|overall|type|^pitch$|accuracy$|average|rate|^ok$|%$/.test(n))))}`).join(' · ') + (r.__errors.length ? ` · page errors: ${r.__errors.slice(0, 2).join(' | ')}` : ''));
           fs.writeFileSync(OUT + '.json', JSON.stringify(data));
