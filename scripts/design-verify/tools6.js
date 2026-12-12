@@ -29,7 +29,8 @@ const SKILL_TAP = () => {
 const open = panel => async page => {
   await C.showPanel(page, panel); await C.clearOverlays(page);
   await page.evaluate(SKILL_TAP);
-  await page.evaluate(() => { if (typeof selectSong === 'function' && currentSongId !== 'hymn') selectSong('hymn'); });
+  // the song (release N: SCORES_SONG=velvet runs the four tools on Velvet Hour; the hymn otherwise, as before)
+  await page.evaluate(id => { if (typeof selectSong === 'function' && currentSongId !== id) selectSong(id); }, process.env.SCORES_SONG || 'hymn');
 };
 // Start, and with the "lead" stimulus the synthetic mic sings the Lead line from the tool's own start time
 const startSung = (id, active, startVar) => page => page.evaluate(async ({ id, active, startVar }) => {
