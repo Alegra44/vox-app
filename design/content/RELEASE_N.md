@@ -168,3 +168,18 @@ Everything that reads `SONGS` or the live `SONG` reference:
 0 (test/sync, merged to master first). Then on content/n: 2 (genres), 5 (Velvet Hour plus the label fix plus
 `velvet.js`), 6 (ripple). Then 7 (the full local run against master), secret check, push, report. 3 and 4 are reported
 only.
+
+## Part 6 finding (2026-12-12 evening): the band doesn't make the gate's steady take read calm
+
+- The full run's live check (synced take, 3 runs a side): the branch's ripple is repeatable but not calm. Steady reads
+  45/36/45 and "rippling" (master 90/63–72/81); sharp reads 18/36/18 (master 18–72). The vibrato take ripples on the
+  branch as it should (ripple-vibrato passed).
+- The survey's 0–9 came from takes that read steadiness 91–96 (steady and sharp alike). Every other run of the same files,
+  before and since (release M's logs, this afternoon's A/A with and without sync, tonight), reads steady at 80–88 and sharp
+  at 19–53. Steadiness = 100 − 2.2 × the spread in cents, so the gate's steady take wobbles by about 5–9 cents, more than
+  the 4-cent band. The survey's figure doesn't hold for the take the gate uses. Why the survey's takes were smoother is
+  open: the same code and files tonight (the survey's live.js beside today's) read 82–86 and 19–84.
+- So the step's check ("steady reads calm") fails with RES_RIPPLE_BAND = 4. Not widened on the branch: that's the
+  user's number, and a band wide enough for a 5–9 cent wobble starts to swallow a light vibrato. Reported for a decision.
+- Also found: tools6.js timed out every Velvet Hour take (a 40 s limit, a 42 s song): 60 s for another song now; the
+  Velvet Hour score run is to be rerun.
