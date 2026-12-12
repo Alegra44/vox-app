@@ -68,6 +68,10 @@ probes() {
 }
 case $STEP in
   velvet) velvet ;;
+  rest2) # rest after the network dropped at 16:21 UTC (the CDN unreachable): batch1, the scores4b A/B, the choir gate
+      two batch1 34 "node scripts/vocal-load-verify/batch1.js"
+      AB=scores4b ab
+      one choir 900 "${LOCALENV[@]}" bash scripts/choir-verify/choirregress.sh working master ;;
   rest) # after the stopped full run (2026-12-12): the Velvet Hour scores again (tools6's limit fixed), batch1 again (the PD
         # first-note flake), live against master (the band held out), the scores4b A/B (Emotion Mode sharp 99→102), the choir gate
       one scores6-velvet 120 "${LOCALENV[@]}" env SCORES_SONG=velvet node scripts/design-verify/scores.js --tools pd,staykey,karaoke,emotion --stims steady,lead --base content/n
