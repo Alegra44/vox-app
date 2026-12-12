@@ -1,0 +1,27 @@
+scores 2026-12-12T07-38-01  master vs branch (master)  1 runs per side  stimuli steady  tools mirror, voicequality  synced take: mirror
+steady master #1 (21 s): mirror {"result: accuracy":97,"accuracy":97} · voicequality {"ok":1}
+steady branch #1 (21 s): mirror {"result: accuracy":97,"accuracy":97} · voicequality {"ok":1}
+
+== steady: median of 1 runs, master → branch (gate ±2)
+-- Mirror
+   ✓ result: accuracy                97 → 97      (master 97; branch 97)
+   ✓ note 1                          98 → 98      (master 98; branch 98)  [master's range 98–98 or ±1%: 96–100]
+   ✓ note 2                          97 → 97      (master 97; branch 97)  [master's range 97–97 or ±1%: 95–99]
+   ✓ note 3                          97 → 97      (master 97; branch 97)  [master's range 97–97 or ±1%: 95–99]
+   ✓ note 4                          97 → 97      (master 97; branch 97)  [master's range 97–97 or ±1%: 95–99]
+   ✓ accuracy                        97 → 97      (master 97; branch 97)
+   ✓ phrase                     A4 A4 A4 A4 → A4 A4 A4 A4 (master A4 A4 A4 A4; branch A4 A4 A4 A4)
+-- Voice Quality
+   ✓ ok                               1 → 1       (master 1; branch 1)
+   ✓ f0 Hz                          440 → 440     (master 440; branch 440)
+   ✓ note                            A4 → A4      (master A4; branch A4)
+   ✓ seconds (0.1)                   40 → 40      (master 40; branch 40)
+   ✓ vibrato found                    0 → 0       (master 0; branch 0)
+   ✓ HNR dB                          33 → 33      (master 33; branch 33)
+   ✓ HNR band                     clear → clear   (master clear; branch clear)
+   ✓ centroid Hz                    987 → 988     (master 987; branch 988)  [master's range 987–987 or ±1%: 977.1–996.9]
+   ✓ brightness (0.01×)             224 → 224     (master 224; branch 224)
+   ✓ brightness band             bright → bright  (master bright; branch bright)
+
+GATE: every gated value within its gate (±2; Rhythm's average within the A/A range {"onbeat":[90,91],"late60":[52,56]}, its per-beat values reported; master's own range or ±1%, whichever is wider, on mirror, voicequality, emotionmode, registerdrills, pd, staykey, karaoke, emotion)
+log: scripts/design-verify/logs/scores-2026-12-12T07-38-01.log  json: scripts/design-verify/logs/scores-2026-12-12T07-38-01.json

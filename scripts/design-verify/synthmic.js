@@ -13,9 +13,12 @@ const C = require('./common');
 
 const launch = () => C.chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required', '--use-fake-ui-for-media-stream'] });
 
-const INIT = level0 => {
+// Score stability survey (SURVEY_STABILITY.md): with sync, the take restarts from its first sample when the harness marks
+// a tool's start (window.__t0 = …, as tools*.js's clickId does), offset ms later; pulses/melody/sing are moved by the
+// same offset (the whole take starts offset ms later). Without sync, as before.
+const INIT = ({ level: level0, sync, offset }) => {
   const md = navigator.mediaDevices; if (!md) return;
-  let S = null, opening = null, level = level0;
+  let S = null, opening = null, level = level0; const OFF = (offset || 0);
   const make = async () => {
     const ac = new AudioContext({ sampleRate: 48000 });
     const buf = await ac.decodeAudioData(await (await fetch('/__stim.wav')).arrayBuffer());
@@ -23,11 +26,16 @@ const INIT = level0 => {
     src.buffer = buf; src.loop = true; g.gain.value = level;
     src.connect(g).connect(dest); src.start();
     if (ac.state !== 'running') await ac.resume();
-    return (S = { ac, g, dest, src });
+    return (S = { ac, g, dest, src, buf });
   };
+  const restart = () => { if (!S) return; const { ac, g, buf } = S; try { S.src.stop(); S.src.disconnect(); } catch (e) {}
+    const src = ac.createBufferSource(); src.buffer = buf; src.loop = true; src.connect(g); src.start(ac.currentTime + OFF / 1000); S.src = src;
+    window.__stabRestartAt = performance.now() + OFF; };
+  if (sync) { let t0v; Object.defineProperty(window, '__t0', { configurable: true, get: () => t0v, set: v => { t0v = v; restart(); } }); }
   window.__synth = {
     level: v => { level = v; if (S) { S.g.gain.cancelScheduledValues(S.ac.currentTime); S.g.gain.setValueAtTime(v, S.ac.currentTime); } },
     pulses: (times, ms = 150) => {
+      times = times.map(x => x + OFF);
       const { ac, g } = S, now = performance.now(), base = ac.currentTime;
       g.gain.cancelScheduledValues(base); g.gain.setValueAtTime(0, base);
       for (const ts of times) {
@@ -38,12 +46,14 @@ const INIT = level0 => {
     },
   };
   window.__synth.melody = (t0, semis, stepMs) => {
+    t0 += OFF;
     const { ac, src } = S, now = performance.now(), base = ac.currentTime, r = src.playbackRate;
     r.cancelScheduledValues(base);
     semis.forEach((s, i) => r.setValueAtTime(Math.pow(2, s / 12), Math.max(base, base + (t0 + i * stepMs - now) / 1000)));
   };
   // (release B) notes [{semis, on, off, gain}] in performance.now() ms: each rises over 40 ms to its gain, holds, falls over 60 ms
   window.__synth.sing = notes => {
+    notes = notes.map(n => ({ ...n, on: n.on + OFF, off: n.off + OFF }));
     const { ac, g, src } = S, now = performance.now(), base = ac.currentTime, at = ms => base + (ms - now) / 1000, r = src.playbackRate;
     g.gain.cancelScheduledValues(base); g.gain.setValueAtTime(0, base); r.cancelScheduledValues(base);
     for (const n of notes) {
@@ -60,10 +70,10 @@ const INIT = level0 => {
 };
 
 // Serves `file` at /__stim.wav (registered after openPage's own route, so it wins) and installs the mic.
-async function attach(ctx, file, { level = 1 } = {}) {
+async function attach(ctx, file, { level = 1, sync = !!process.env.STAB_SYNC, offset = +(process.env.STAB_OFFSET_MS || 0) } = {}) {
   const body = fs.readFileSync(file);
   await ctx.route('**/__stim.wav', r => r.fulfill({ status: 200, contentType: 'audio/wav', body }));
-  await ctx.addInitScript(INIT, level);
+  await ctx.addInitScript(INIT, { level, sync, offset });
 }
 
 module.exports = { launch, attach };
