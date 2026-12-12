@@ -68,6 +68,13 @@ probes() {
 }
 case $STEP in
   velvet) velvet ;;
+  rest) # after the stopped full run (2026-12-12): the Velvet Hour scores again (tools6's limit fixed), batch1 again (the PD
+        # first-note flake), live against master (the band held out), the scores4b A/B (Emotion Mode sharp 99→102), the choir gate
+      one scores6-velvet 120 "${LOCALENV[@]}" env SCORES_SONG=velvet node scripts/design-verify/scores.js --tools pd,staykey,karaoke,emotion --stims steady,lead --base content/n
+      two batch1 34 "node scripts/vocal-load-verify/batch1.js"
+      one live 30 "${LOCALENV[@]}" node scripts/design-verify/live.js --runs 3 --at 4100,5100,7100
+      AB=scores4b ab
+      one choir 900 "${LOCALENV[@]}" bash scripts/choir-verify/choirregress.sh working master ;;
   ripple) ripple ;;
   ab) ab ;;
   full|probes|stopcheck|pairs|others|choir)

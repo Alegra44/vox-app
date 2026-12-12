@@ -183,3 +183,6 @@ only.
   user's number, and a band wide enough for a 5–9 cent wobble starts to swallow a light vibrato. Reported for a decision.
 - Also found: tools6.js timed out every Velvet Hour take (a 40 s limit, a 42 s song): 60 s for another song now; the
   Velvet Hour score run is to be rerun.
+- **The user's decision (2026-12-12, 21:10 IST): part 6 is held out of N.** The band is reverted on content/n (live.js's
+  ripple expectations apply only to a build with the band, so its gate is as before). Next for part 6: find why the
+  survey's takes read steadier, then propose a band from that.
