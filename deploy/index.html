@@ -24446,10 +24446,6 @@ document.getElementById('resonanceStartBtn')?.addEventListener('click', ()=>{
   if(resonanceActive) stopResonanceVisualizer(); else startResonanceVisualizer();
 });
 
-// Release N (SURVEY_STABILITY.md fix 1): the ripple counts a crossing only once the pitch has gone RES_RIPPLE_BAND cents past
-// the mean on the other side (hysteresis). A steady note's sub-cent jitter crossed the mean at random: 18–100 run to run,
-// "rippling" on a held note; with the band a steady note reads 0–9 (calm) and a 5.5 Hz ±40 ct vibrato 72 (rippling).
-const RES_RIPPLE_BAND = 4;
 function resonanceLoop(){
   if(!resonanceActive) return;
   const fr = readRegisterFrame(), freq = fr.freq;
@@ -24466,10 +24462,9 @@ function resonanceLoop(){
       const variance = resonanceCentsBuffer.reduce((a,b)=>a+(b-mean)*(b-mean),0)/resonanceCentsBuffer.length;
       const stddev = Math.sqrt(variance);
       steadiness = Math.max(0, Math.min(100, 100-stddev*2.2));
-      let crossings=0, side=0;
-      for(const c of resonanceCentsBuffer){
-        const d = c-mean, s = d>RES_RIPPLE_BAND ? 1 : d<-RES_RIPPLE_BAND ? -1 : 0;
-        if(s){ if(side && s!==side) crossings++; side = s; }
+      let crossings=0;
+      for(let i=1;i<resonanceCentsBuffer.length;i++){
+        if((resonanceCentsBuffer[i-1]-mean)*(resonanceCentsBuffer[i]-mean) < 0) crossings++;
       }
       oscillation = Math.max(0, Math.min(100, crossings*9));
     }
