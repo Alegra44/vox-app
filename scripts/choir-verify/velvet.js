@@ -46,7 +46,7 @@ let fail = 0; const ok = (c, msg) => { console.log(`${c ? '✓' : '✗'} ${msg}`
     ok(d.songs.join() === 'hymn,ballad,velvet' && d.row && d.row.includes(d.name) && d.row.includes(d.tag) && !/choir_song_|song_key_/.test(d.name + d.tag + d.key), `${lang}: Velvet Hour listed third with its name and tag ("${d.name}", "${d.tag}", key "${d.key}")`);
   }
   await ev(() => setLanguage('en'));
-  const wu = await ev(() => { wuMode = 'song'; wuRender(); return [...document.querySelectorAll('#warmupList [data-wu-item]')].map(b => b.dataset.wuItem + ' ' + b.innerText.replace(/\s+/g, ' ').trim()); });
+  const wu = await ev(() => { wuMode = 'song'; wuRender(); return [...document.querySelectorAll('#warmupList [data-wu-item]')].map(b => `${b.dataset.wuItem} ${b.querySelector('b').textContent} ${b.querySelector('small').textContent}`); }); // textContent: the list may be hidden (no innerText layout)
   console.log('== warm-up songs:', JSON.stringify(wu));
   ok(wu.some(x => x.startsWith('song:velvet Velvet Hour E♭ Major · Intermediate · 42 s')), 'the warm-up lists Velvet Hour (E♭ Major · Intermediate · 42 s)');
 
