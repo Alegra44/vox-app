@@ -17,6 +17,13 @@ const STEADY_MIDI = 69; // A4: S1 is centred on it
 // "drift" (phase 7, 2a): S1 for 2.0 s, then the same voice 25 cents flat for 1.2 s (resampled), so the looping fake mic
 // locks the Tuner, drifts off it (-25 ct: off the 6 ct lock) and comes back every 3.2 s. Built once from S1.
 STIM.drift = path.join(TESTDATA, 'design-drift.wav');
+// a 5.5 Hz ±40 ct vibrato tone on A4 (vq-verify/gen.py; scores.js builds the same file): release N's live.js ripple check
+STIM.vibrato = path.join(TESTDATA, 'design-vib55.wav');
+function ensureVib() {
+  if (fs.existsSync(STIM.vibrato)) return;
+  execFileSync('python3', [path.join(__dirname, '..', 'vq-verify', 'gen.py'), STIM.vibrato,
+    JSON.stringify({ f0: 440, harmonics: [1, 0.5, 0.33, 0.25], vibRate: 5.5, vibCents: 40, seconds: 40, seed: 3 })], { encoding: 'utf8' });
+}
 function ensureDrift() {
   if (fs.existsSync(STIM.drift)) return;
   execFileSync('python3', ['-I', '-c', [
@@ -135,4 +142,4 @@ async function runStates(page, stim, onState, only = null) {
 const STATE_STIM = { steady: ['tuner-idle', 'tuner-live-locked', 'tuner-result', 'pitch-idle', 'pitch-cue', 'pitch-live', 'pitch-result-heard', 'pitch-result-measure', 'breath-live', 'warmup-overlay'],
   sharp: ['tuner-live-unlocked'], silence: ['pitch-result-noheard'] };
 
-module.exports = { ensureDrift, openWarmup, closeWarmup, houseIs, runStates, STATE_STIM, STIM, STEADY_MIDI, ensureStimuli, launchMic, warmMic, startTuner, tunerRunning, stopTuner, openPitch, clickPitch, pitchBusy, waitPitchDone };
+module.exports = { ensureVib, ensureDrift, openWarmup, closeWarmup, houseIs, runStates, STATE_STIM, STIM, STEADY_MIDI, ensureStimuli, launchMic, warmMic, startTuner, tunerRunning, stopTuner, openPitch, clickPitch, pitchBusy, waitPitchDone };

@@ -21,6 +21,11 @@
 // the sample times count from that restart, so every run reads the same stretch of the take (the fake mic played on from
 // getUserMedia, and Register Coach on master opened it earlier through the Tuner: each run heard a different stretch).
 // --no-sync: the fake mic as before (the times from getUserMedia).
+// Release N part 6 (RELEASE_N.md): Resonance's ripple with the 4-cent band (RES_RIPPLE_BAND). Each run notes whether its
+// build has the band. Branch with it, master without (N's A/B): the branch's ripple is checked against what it should read,
+// not against master: steady and sharp ripple ≤ 9 and calm (rippling 0) in every reading, "vibrato" (5.5 Hz ±40 ct on A4,
+// --stims vibrato) ripple ≥ 54 and rippling in every reading. Both with it: ripple ±9 (one step) on the medians and
+// rippling equal, in place of the overlap of ranges (which let 9–54 against 9–54 through). Neither: as before.
 // Usage: node scripts/design-verify/live.js [--no-sync] [--base master] [--branch-url https://…] [--runs 3] [--at 4000,5000,6000,7000] [--tools register,livefeedback,resonance] [--stims steady,sharp]
 const path = require('path'), fs = require('fs');
 const SYN = require('./synthmic'), C = require('./common'), S = require('./stage'), T4 = require('./tools4b');
@@ -32,6 +37,7 @@ let STIM_NOW = 'steady';
 const GUM = () => { const md = navigator.mediaDevices; if (!md) return; const g = md.getUserMedia.bind(md);
   md.getUserMedia = async c => { const st = await g(c); if (!window.__gumAt) window.__gumAt = performance.now(); return st; }; };
 const RANGED = ['ripple', 'steadiness']; // Resonance's, compared by range (4b.1)
+const RIPPLE_STEP = 9, RIPPLE_EXPECT = { steady: { ripple: [0, 9], rippling: [0, 0] }, sharp: { ripple: [0, 9], rippling: [0, 0] }, vibrato: { ripple: [54, 100], rippling: [1, 1] } };
 const ONLY = arg('--tools') ? arg('--tools').split(',') : null, STIMS = (arg('--stims') || 'steady,sharp').split(',');
 const TOOLS = T4.LIVE.filter(t => !ONLY || ONLY.includes(t.key));
 const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
@@ -57,7 +63,8 @@ async function oneRun(b, dir, state, tool, side) {
     }, { src: tool.readout.toString(), at: AT });
     await tool.stop(page); await C.sleep(400);
     const stopped = await page.evaluate(`!(${tool.busy})()`);
-    return { started, stopped, samples, errors: errors.slice() };
+    const band = await page.evaluate(() => typeof RES_RIPPLE_BAND !== 'undefined');
+    return { started, stopped, samples, band, errors: errors.slice() };
   } finally { await page.evaluate(() => stopAllActiveSessions()).catch(() => {}); await ctx.close(); }
 }
 
@@ -66,6 +73,7 @@ const median = a => { const v = a.filter(x => x !== null && x !== undefined); if
 (async () => {
   S.ensureStimuli();
   const BRANCH_URL = arg('--branch-url'), dirs = { master: C.buildDir(BASE), branch: BRANCH_URL || C.buildDir(arg('--branch-ref') || null) };
+  if (STIMS.includes('vibrato')) S.ensureVib();
   log(`live ${stamp}  ${BASE} vs branch (${BRANCH_URL || arg('--branch-ref') || 'working copy'})  ${RUNS} runs per side  stimuli ${STIMS.join(', ')}  tools ${TOOLS.map(t => t.key).join(', ')}  samples at ${AT.join(', ')} ms  ${SYNC ? 'synced take' : 'fake mic (--no-sync)'}`);
   let state;
   { const b0 = await C.chromium.launch(); const { ctx, page } = await C.openPage(b0, { dir: dirs.master }); await C.signUp(page, 'dvlive', 'Live Check'); state = await ctx.storageState(); await ctx.close(); await b0.close(); }
@@ -93,12 +101,17 @@ const median = a => { const v = a.filter(x => x !== null && x !== undefined); if
       for (const [i, at] of AT.entries()) for (const n of names) {
         const vals = s => st[s].map(r => r.samples[i] ? r.samples[i][n] : null);
         const m = median(vals('master')), b = median(vals('branch'));
-        const byRange = tool.key === 'resonance' && RANGED.includes(n), num = s => vals(s).filter(v => typeof v === 'number');
+        const band = s => st[s].length && st[s].every(r => r.band), ripple = tool.key === 'resonance' && (n === 'ripple' || n === 'rippling');
+        const expect = ripple && band('branch') && !band('master') && RIPPLE_EXPECT[stim] && RIPPLE_EXPECT[stim][n]; // part 6: the branch against what it should read
+        const bothBand = ripple && band('branch') && band('master');
+        const byRange = !expect && !bothBand && tool.key === 'resonance' && RANGED.includes(n), num = s => vals(s).filter(v => typeof v === 'number');
         const span = s => num(s).length ? [Math.min(...num(s)), Math.max(...num(s))] : null, mr = byRange && span('master'), br = byRange && span('branch');
-        const ok = byRange ? (!mr && !br) || (!!mr && !!br && br[0] <= mr[1] + TOL && br[1] >= mr[0] - TOL)
+        const ok = expect ? vals('branch').every(v => typeof v === 'number' && v >= expect[0] && v <= expect[1])
+          : bothBand ? (n === 'rippling' ? m === b : m !== null && b !== null && Math.abs(b - m) <= RIPPLE_STEP)
+          : byRange ? (!mr && !br) || (!!mr && !!br && br[0] <= mr[1] + TOL && br[1] >= mr[0] - TOL)
           : typeof m === 'string' || typeof b === 'string' ? m === b : (m === null && b === null) || (m !== null && b !== null && Math.abs(b - m) <= TOL);
         if (!ok) fail++;
-        log(`   ${ok ? '✓' : '✗'} ${(at / 1000 + ' s ' + n).padEnd(26)} ${String(m ?? '—').padStart(7)} → ${String(b ?? '—').padEnd(7)} (master ${vals('master').map(v => v ?? '—').join('/')}; branch ${vals('branch').map(v => v ?? '—').join('/')})${byRange ? `  [ranges ${mr ? mr.join('–') : '—'} / ${br ? br.join('–') : '—'}]` : ''}`);
+        log(`   ${ok ? '✓' : '✗'} ${(at / 1000 + ' s ' + n).padEnd(26)} ${String(m ?? '—').padStart(7)} → ${String(b ?? '—').padEnd(7)} (master ${vals('master').map(v => v ?? '—').join('/')}; branch ${vals('branch').map(v => v ?? '—').join('/')})${byRange ? `  [ranges ${mr ? mr.join('–') : '—'} / ${br ? br.join('–') : '—'}]` : expect ? `  [the band: every branch reading in ${expect.join('–')}]` : bothBand ? `  [both with the band: ${n === 'rippling' ? 'equal' : '±' + RIPPLE_STEP}]` : ''}`);
       }
       const bad = ['master', 'branch'].flatMap(s => st[s].map((r, i) => r.started && r.stopped ? null : `${s} #${i + 1}`)).filter(Boolean);
       if (bad.length) { fail++; log(`   ✗ did not start or stop: ${bad.join(', ')}`); }
