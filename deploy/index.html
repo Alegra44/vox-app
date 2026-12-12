@@ -5028,6 +5028,11 @@ try{var t=localStorage.getItem('theme');if(t==='cyberpunk'||t==='aurora'||t==='v
           <div class="mode-card-name" data-i18n="choir_song_ballad_name">Autumn Requiem</div>
           <div class="mode-card-tag" data-i18n="choir_song_ballad_tag">A Minor · Professional · 12 chords, wide leaps</div>
         </button>
+        <button class="ex-type-btn mode-card" data-song-id="velvet" aria-pressed="false">
+          <div class="mode-card-icon"></div>
+          <div class="mode-card-name" data-i18n="choir_song_velvet_name">Velvet Hour</div>
+          <div class="mode-card-tag" data-i18n="choir_song_velvet_tag">E♭ Major · Intermediate · 12 chords, extended harmony</div>
+        </button>
       </div>
     </div>
 
@@ -7834,6 +7839,8 @@ const TRANSLATIONS = {
     choir_song_ballad_tag:'A Minor · Professional · 12 chords, wide leaps',
     choir_song_hymn_name:'Demo Hymn',
     choir_song_hymn_tag:'C Major · Beginner–Intermediate · 8 chords',
+    choir_song_velvet_name:"Velvet Hour",
+    choir_song_velvet_tag:"E♭ Major · Intermediate · 12 chords, extended harmony",
     choir_songdna_desc:"Four dimensions computed from this song's notes.",
     choir_songdna_label:"Song DNA",
     choir_synthdemo_tag:'SYNTHESIZED DEMO',
@@ -8752,6 +8759,7 @@ const TRANSLATIONS = {
     glider_adapt_range:"Adapted to {skill}, your lowest score ({v}%): the gaps swing wider across your range.",
     song_key_c_major:"C Major",
     song_key_a_minor:"A Minor",
+    'song_key_e♭_major':"E♭ Major",
     boss_res_your_health:"Your health",
     boss_res_boss_health:"Boss health",
     // phase 9 (PHASE9.md)
@@ -9636,6 +9644,8 @@ const TRANSLATIONS = {
     choir_song_ballad_tag:'La mineur · Professionnel · 12 accords, larges sauts',
     choir_song_hymn_name:'Hymne de démo',
     choir_song_hymn_tag:'Do majeur · Débutant–Intermédiaire · 8 accords',
+    choir_song_velvet_name:"L'Heure de velours",
+    choir_song_velvet_tag:"Mi bémol majeur · Intermédiaire · 12 accords, harmonies enrichies",
     choir_songdna_desc:"Quatre dimensions calculées à partir des notes de ce morceau.",
     choir_songdna_label:"ADN du chant",
     choir_synthdemo_tag:'DÉMO SYNTHÉTISÉE',
@@ -10554,6 +10564,7 @@ const TRANSLATIONS = {
     glider_adapt_range:"Adapté à {skill}, votre score le plus bas ({v} %) : les trouées balaient plus largement votre tessiture.",
     song_key_c_major:"Do majeur",
     song_key_a_minor:"La mineur",
+    'song_key_e♭_major':"Mi bémol majeur",
     boss_res_your_health:"Votre santé",
     boss_res_boss_health:"Santé du boss",
     // phase 9 (PHASE9.md)
@@ -11438,6 +11449,8 @@ const TRANSLATIONS = {
     choir_song_ballad_tag:'La menor · Profesional · 12 acordes, saltos amplios',
     choir_song_hymn_name:'Himno de demostración',
     choir_song_hymn_tag:'Do mayor · Principiante–Intermedio · 8 acordes',
+    choir_song_velvet_name:"La hora de terciopelo",
+    choir_song_velvet_tag:"Mi bemol mayor · Intermedio · 12 acordes, armonías extendidas",
     choir_songdna_desc:"Cuatro dimensiones calculadas a partir de las notas de esta canción.",
     choir_songdna_label:"ADN de la canción",
     choir_synthdemo_tag:'DEMO SINTETIZADA',
@@ -12356,6 +12369,7 @@ const TRANSLATIONS = {
     glider_adapt_range:"Adaptado a {skill}, tu puntuación más baja ({v} %): los huecos recorren más tu rango.",
     song_key_c_major:"Do mayor",
     song_key_a_minor:"La menor",
+    'song_key_e♭_major':"Mi bemol mayor",
     boss_res_your_health:"Tu salud",
     boss_res_boss_health:"Salud del jefe",
     // phase 9 (PHASE9.md)
@@ -13240,6 +13254,8 @@ const TRANSLATIONS = {
     choir_song_ballad_tag:'La minör · Profesyonel · 12 akor, geniş sıçramalar',
     choir_song_hymn_name:'Demo İlahi',
     choir_song_hymn_tag:'Do Majör · Başlangıç–Orta · 8 akor',
+    choir_song_velvet_name:"Kadife Saat",
+    choir_song_velvet_tag:"Mi bemol Majör · Orta · 12 akor, genişletilmiş armoni",
     choir_songdna_desc:"Bu şarkının notalarından hesaplanan dört boyut.",
     choir_songdna_label:"Şarkı DNA'sı",
     choir_synthdemo_tag:'SENTEZLENMİŞ DEMO',
@@ -14158,6 +14174,7 @@ const TRANSLATIONS = {
     glider_adapt_range:"En düşük puanın {skill} (%{v}) için uyarlandı: boşluklar aralığında daha geniş salınır.",
     song_key_c_major:"Do majör",
     song_key_a_minor:"La minör",
+    'song_key_e♭_major':"Mi bemol majör",
     boss_res_your_health:"Sağlığın",
     boss_res_boss_health:"Boss'un sağlığı",
     // phase 9 (PHASE9.md)
@@ -16410,6 +16427,24 @@ const SONGS = {
     },
     chordLabels: ['i — A Minor','iv — D Minor','VII — G Major','III — C Major','VI — F Major','ii° — B Dim','V — E Major','i — A Minor','iv — D Minor','V — E Major','VI — F Major','i — A Minor'],
   },
+  velvet: {
+    // Release N: an original soul-choir arrangement in E♭ major (I–vi–IV–V13sus–iii–vi–ii9–V7–I–IV–ii–V7sus–I), extended
+    // harmony. Every note is a tone of its chord symbol (scripts/release-n/velvet-check.js checks each one): Bass on the
+    // roots; the 7ths and 9ths in Alto and Tenor (chord 2's 9th is in the descant: under the Lead's E♭ it was a
+    // semitone cluster); Soprano a descant above the Lead throughout (B♭4–G5); Lead B♭3–E♭5, falling to B♭3 over the
+    // 13sus and climbing through D5 to E♭5 at the return home, no leap over 6. Chord 11 is one slot for Fm7–B♭7sus:
+    // every part holds a tone of both (F, A♭, E♭).
+    name: 'Velvet Hour', key: 'E♭ Major', difficulty: 'Intermediate',
+    tempo: 68, beatsPerChord: 4,
+    parts: {
+      Soprano: { notes:[70,74,72,75,74,75,72,77,79,75,77,75] },
+      Lead:    { notes:[67,63,60,58,62,67,68,74,75,72,68,67] },
+      Alto:    { notes:[65,67,67,67,65,63,63,65,62,63,63,62] },
+      Tenor:   { notes:[62,58,56,56,58,58,55,56,55,55,56,53] },
+      Bass:    { notes:[51,48,44,46,43,48,41,46,51,44,41,39] },
+    },
+    chordLabels: ['I — E♭maj9','vi — Cm9','IV — A♭maj7','V — B♭13sus','iii — Gm7','vi — Cm7','ii — Fm9','V — B♭7','I — E♭maj7','IV — A♭maj7','ii–V — Fm7–B♭7sus','I — E♭maj9'],
+  },
 };
 let currentSongId = 'hymn';
 let SONG = SONGS[currentSongId];
@@ -18592,15 +18627,25 @@ const tkUnlocked = ()=>chUnlockedUpTo('ladder', TK_RUNGS.length, i=>tkSlot(i));
 const tkSteps = (rung, dir)=>(dir==='down' ? -1 : 1)*TK_RUNGS[rung].steps;
 
 // "V — G Major" → "V — G# Major": only the root moves; the roman numerals are key-relative so they stay.
-function transposeChordLabel(label, semis){
-  return label.replace(/\b([A-G]#?) (Major|Minor|Dim)/, (m, root, q)=>NOTE_NAMES[(NOTE_NAMES.indexOf(root)+semis+120)%12]+' '+q);
+// A key ("C Major", "E♭ Major") or a chord label ("V — G Major", "I — E♭maj9", "ii–V — Fm7–B♭7sus") moved by semis. Every
+// root letter that names a chord is moved (a label can hold two chords). Spelling: the app's sharps (NOTE_NAMES), as
+// before, unless songKey is a flat key (written with ♭, Velvet Hour): then the moved key's own spelling (flats for F, B♭,
+// E♭, A♭, D♭, G♭ major, sharps for the others). Release N: flats and chord symbols; a label of the old kind
+// ("X Major/Minor/Dim", one root, no songKey) gives the same text as before.
+const FLAT_NAMES = ['C','D♭','D','E♭','E','F','G♭','G','A♭','A','B♭','B'];
+const pcOfName = (letter, acc)=>(NOTE_NAMES.indexOf(letter) + (acc==='#' ? 1 : acc==='♭' ? -1 : 0) + 12) % 12;
+function transposeChordLabel(label, semis, songKey){
+  const k = songKey && /♭/.test(songKey) ? songKey.match(/^([A-G])([#♭]?)/) : null;
+  const names = k && [1,3,5,6,8,10].includes((pcOfName(k[1], k[2]) + semis + 120) % 12) ? FLAT_NAMES : NOTE_NAMES;
+  return label.replace(/(^|[\s—–(])([A-G])([#♭]?)(?=$|\s(?:Major|Minor|Dim)\b|maj|m|\d|sus|[–)])/g, (m, pre, letter, acc)=>
+    pre + names[(pcOfName(letter, acc) + semis + 120) % 12]);
 }
 function makeSongVariant(base, {tempoMul=1, shift=0, shiftFrom=0}={}){
   const parts = {};
   Object.keys(base.parts).forEach(p=>{ parts[p] = {notes: base.parts[p].notes.map((m,i)=>i>=shiftFrom ? m+shift : m)}; });
   return {...base, tempo: base.tempo*tempoMul, parts,
-    key: shift && shiftFrom===0 ? transposeChordLabel(base.key, shift) : base.key,
-    chordLabels: base.chordLabels.map((l,i)=>i>=shiftFrom ? transposeChordLabel(l, shift) : l)};
+    key: shift && shiftFrom===0 ? transposeChordLabel(base.key, shift, base.key) : base.key,
+    chordLabels: base.chordLabels.map((l,i)=>i>=shiftFrom ? transposeChordLabel(l, shift, base.key) : l)};
 }
 function chShiftText(steps){
   if(!steps) return t('tk_written_key');
@@ -18858,7 +18903,7 @@ function renderLadder(){
   const base = SONGS[currentSongId], r = TK_RUNGS[chSel.rung], steps = tkSteps(chSel.rung, chSel.dir);
   document.getElementById('tkRungDesc').textContent = t(steps ? 'tk_rung_desc_tpl' : 'tk_rung_same_tpl')
     .replace('{bpm}', Math.round(base.tempo*r.tempo)).replace('{pct}', Math.round(r.tempo*100)).replace('{base}', base.tempo)
-    .replace('{key}', transposeChordLabel(base.key, steps)).replace('{shift}', chShiftText(steps)).replace('{orig}', base.key);
+    .replace('{key}', transposeChordLabel(base.key, steps, base.key)).replace('{shift}', chShiftText(steps)).replace('{orig}', base.key);
   document.getElementById('tkStartLabel').textContent = running ? t('tt_stop_btn') : t('tk_start_tpl').replace('{n}', chSel.rung+1);
   if(running) challenge.lastIdx = -2;
   renderChallengeResults('ladder');
@@ -19256,7 +19301,7 @@ const RD_PASS_KEY = 'rehearsalPasses';
 const RD_READY = {levels:REHEARSAL_LEVELS.length, hm:5, bosses:2};
 const RD_DEVELOPING = {levels:3, hm:1, bosses:1};
 const RD_RUNS_MAX = 100;
-const RD_SONGS = ['hymn','ballad'];
+const RD_SONGS = ['hymn','ballad','velvet'];
 
 // Shared by Harmony Memory and the challenges. Voice is looked for from the note's start (timing); the
 // pitch frames that judgeHeldNote() scores still skip the first HM_SKIP_ATTACK_SEC, exactly as before.
