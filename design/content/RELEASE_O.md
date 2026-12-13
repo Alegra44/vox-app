@@ -187,3 +187,39 @@ Tuesday's real-speakers step for Flow (on the user's go, not before 15 December,
 (this Mac's speakers and microphone, the echo canceller on, the app's own speaker-delay sheet first, patterns eighths and
 pocket in both feels, 2 takes each: 0 hits). Then the phone track (guard c's way) with syllables on pattern eighths in
 each feel: ≥ 90, every target hit; that track is to be made with the guard c scripts on the day.
+
+## Results (full local run against master, 2026-12-13; logs scripts/release-o/logs/)
+
+- `full-2026-12-13T05-03-00`: mprobe all-cases, yc, stopcheck ×3 PASS. Pairs: batch2, batch3a, batch3c, verify, persist,
+  outbox, hearme, warmup-entries, bootcheck PASS both sides; batch3b and pilot FAIL on both sides (master's known
+  failures, as in N); batch1 FAIL on the branch only (Performance Director's first-note timing flake, 36 vs 34): rerun
+  below. house PASS; **scores PASS (Scale Run's Echo against master)**; scores6, scores4b (Rhythm's Clicks inside) and
+  live outside the gate: the A/B below. Velvet Hour PASS. Flow ×3 PASS. Runs: see "As built" (8 a second capped). The
+  choir step STOPPED: the production Supabase address doesn't resolve (below). The runner script was edited while it
+  ran and started a second pass after the choir step; stopped, nothing of it counted.
+- `new-2026-12-13T11-51-41` (the capped build): runs.js ×3 at intermediate, at beginner, at professional: PASS (every
+  case at 4 and 6 a second, silence and bleed 0); flow.js: flow-2 and flow-3 PASS (46/46 each), flow-1 a page-load
+  timeout while the network dropped (its first 14 checks had passed).
+- `rest-2026-12-13T13-11-07`: batch1 PASS both sides. **The A/B on scores4b and live (3 runs of the branch against
+  master, 3 of master against itself; settle.js): VERDICT NOISE**: 0 real of 266 values; the 6 that moved (Emotion Mode,
+  Live Feedback) move the same way with master against itself. Rhythm's Clicks isn't among them.
+
+## Not run
+
+- **The choir gate**, for N's remaining scripts and for O: choirregress.sh serves both builds against the production
+  backend, and `ccharikhpeqtzpobarxi.supabase.co` has returned NXDOMAIN all day (13 December) from 1.1.1.1, 8.8.8.8,
+  9.9.9.9 and Cloudflare's own name servers for supabase.co: the project's DNS record is gone (paused, deleted or
+  suspended?), not this Mac. The live app depends on it. Once it answers:
+  `bash scripts/release-o/ocheck.sh choir` (about 7 h; O contains N).
+- The real-speakers step (Tuesday, on the user's go): above.
+
+## Deploy plan (when the user types deploy; app only: no migration, no api change)
+
+content/o contains content/n (genres, Velvet Hour, the label fix) plus O, so it ships both as one release.
+1. **Before**: production Supabase answering again; then the choir gate (`ocheck.sh choir`) equal on everything N and
+   O don't change (expected moves: N's Passport row for Velvet Hour, the live-HTML lines).
+2. Merge content/o into master (`--no-ff`), push; the user deploys from Vercel and sends the deployment line.
+3. Production checks (as release M): yc, mprobe all-cases, stopcheck ×3, core with `PREV_SITE` = M's deployment, batch3c,
+   plus runs.js and flow.js against the site (the stand-in singer and the loop rig, silent).
+4. Rollback target: **M, dpl_5dG1JbPdQL6G9GjenbZcWUmpCL1C** (promote it in Vercel; nothing to undo in the database).
+5. After: HANDOFF with O's deployment as the new rollback target; content/n and content/o deleted once merged.
