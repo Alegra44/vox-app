@@ -54,6 +54,11 @@ Line numbers are master's `deploy/index.html` at 5e9ab5b.
   "For verses use Rhythm's flow patterns". Neither exists unless parts 3 and 4 are built (below). The strings are
   written verbatim on the branch. The report asks whether to keep them, or to use the alternative wording given
   there, if N ships without parts 3 and 4.
+- **The user's decision (2026-12-13): reworded for N** (four languages, §7 checked), so nothing points at what isn't built:
+  rnb tip1 "Runs and riffs (fast, ornamented turns between notes) are the signature: build them slowly before adding
+  speed. Scale Run on the pentatonic and blues scales is the place to start." hiphop tip1 "A limit to know: rap verses
+  are spoken rhythm, not sung pitch, and most tools here score pitch. For verses, Rhythm and Breath are the closest
+  practice; for sung hooks the pitch tools work as usual." Release O puts the pointers back.
 
 ### Part 3: R&B runs in Scale Run: STOPPED (needs a change to Scale Run's scoring engine)
 
