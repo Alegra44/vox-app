@@ -3914,7 +3914,6 @@ try{var t=localStorage.getItem('theme');if(t==='cyberpunk'||t==='aurora'||t==='v
             <div class="ex-type-row" id="runSpeedRow" role="group" data-i18n-aria-label="runs_speed_label" aria-label="Speed">
               <button class="ex-type-btn active" data-run-speed="4" data-i18n="runs_speed_4" aria-pressed="true">4 a second</button>
               <button class="ex-type-btn" data-run-speed="6" data-i18n="runs_speed_6" aria-pressed="false">6 a second</button>
-              <button class="ex-type-btn" data-run-speed="8" data-i18n="runs_speed_8" aria-pressed="false">8 a second</button>
             </div>
           </div>
 
@@ -7111,7 +7110,6 @@ const TRANSLATIONS = {
     runs_speed_label:"Speed",
     runs_speed_4:"4 a second",
     runs_speed_6:"6 a second",
-    runs_speed_8:"8 a second",
     runs_hear_btn:"Listen to the run…",
     runs_sing_btn:"Your turn: sing it",
     runs_none:"No run heard: start singing within 2.5 seconds of the run ending.",
@@ -8955,7 +8953,6 @@ const TRANSLATIONS = {
     runs_speed_label:"Vitesse",
     runs_speed_4:"4 par seconde",
     runs_speed_6:"6 par seconde",
-    runs_speed_8:"8 par seconde",
     runs_hear_btn:"Écoutez le run…",
     runs_sing_btn:"À vous : chantez-le",
     runs_none:"Aucun run entendu : commencez à chanter dans les 2,5 secondes qui suivent la fin du run.",
@@ -10799,7 +10796,6 @@ const TRANSLATIONS = {
     runs_speed_label:"Velocidad",
     runs_speed_4:"4 por segundo",
     runs_speed_6:"6 por segundo",
-    runs_speed_8:"8 por segundo",
     runs_hear_btn:"Escucha el run…",
     runs_sing_btn:"Tu turno: cántalo",
     runs_none:"No se oyó ningún run: empieza a cantar en los 2,5 segundos siguientes al final del run.",
@@ -12643,7 +12639,6 @@ const TRANSLATIONS = {
     runs_speed_label:"Hız",
     runs_speed_4:"Saniyede 4",
     runs_speed_6:"Saniyede 6",
-    runs_speed_8:"Saniyede 8",
     runs_hear_btn:"Run'ı dinleyin…",
     runs_sing_btn:"Sıra sizde: söyleyin",
     runs_none:"Run duyulmadı: run bittikten sonraki 2,5 saniye içinde söylemeye başlayın.",
@@ -21160,7 +21155,10 @@ document.getElementById('scaleStartBtn').addEventListener('click', async ()=>{
    The whole run plays once (one legato reference), then one listening window: the grid of note slots starts at your
    first sung onset; each note scores its pitch (the middle half of its slot, the level's tolerance) and its timing (its
    onset against its slot's start), and the run's score is the mean of the notes. */
-const RUN_SPEEDS = [4, 6, 8]; // notes a second (a unit is one note at that speed)
+// notes a second (a unit is one note at that speed). Capped at 6: at 8 the detector's 43 ms window smears 125 ms notes,
+// and runs.js failed 1–4 cases at 8 in 5 runs of 7 (uneven timing costing pitch, a wrong note moving its neighbour);
+// 4 and 6 passed every case in all 7 (release O's step: cap at the fastest speed that passes)
+const RUN_SPEEDS = [4, 6];
 let runSpeed = 4;
 // Original patterns: [semitones from the root, length in units]. No two neighbours share a pitch, so every onset is a
 // change of note.

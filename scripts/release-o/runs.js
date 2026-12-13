@@ -8,14 +8,14 @@
 //   5. the reference's bleed, nobody there, on the loop rig (bleed.js's, D 120 ms) at gains 0.125 and 0.58: 0
 // A speed where 1–3 fail is reported: the speed row would stop at the fastest speed that passes.
 // Usage: VOX_BACKEND=local NODE_OPTIONS="--require $PWD/scripts/localBackend.js" node scripts/release-o/runs.js
-//   [--speeds 4,6,8] [--patterns fall,turn,…] [--level intermediate] [--only correct,semitone,uneven,silence,bleed] [--out f.json]
+//   [--speeds 4,6] [--patterns fall,turn,…] [--level intermediate] [--only correct,semitone,uneven,silence,bleed] [--out f.json]
 require('../runguard').auto();
 if (process.env.VOX_BACKEND !== 'local') { console.error('runs.js runs against the local Supabase stack only'); process.exit(2); }
 const fs = require('fs');
 const C = require('../design-verify/common');
 const { SINGER, LOOP } = require('./rig');
 const arg = n => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : null; };
-const SPEEDS = (arg('--speeds') || '4,6,8').split(',').map(Number);
+const SPEEDS = (arg('--speeds') || '4,6').split(',').map(Number);
 const PATTERNS = (arg('--patterns') || 'fall,turn,blues,octave,grace,bluesturn').split(',');
 const LEVEL = arg('--level') || 'intermediate', ONLY = arg('--only') ? arg('--only').split(',') : null;
 const want = k => !ONLY || ONLY.includes(k);
@@ -100,7 +100,7 @@ async function setup(page, sd) {
       try {
         await setup(page, 120); if (process.env.RUNS_DEBUG) await page.evaluate(() => { window.__runsDebug = true; });
         console.log(`\n== loop rig, gain ${gain}, nobody there`);
-        for (const pat of ['fall', 'octave']) for (const speed of [4, 8]) {
+        for (const pat of ['fall', 'octave']) for (const speed of [4, 6]) {
           const s = await take(page, pat, speed, null); out.takes.push({ case: 'bleed', gain, pat, speed, ...s });
           if (process.env.RUNS_DEBUG) console.log(JSON.stringify({ anchor: s.result && s.frames && s.frames.filter(f => f[1]).slice(0, 12) }));
           check(`bleed ${gain} ${pat} ${speed}/s: 0`, s.result === null || (s.result && s.result.score === 0), fmt(s.result));

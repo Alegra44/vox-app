@@ -7,6 +7,7 @@
 #           scores6, scores4b (Rhythm's Clicks) and live against master (a scores4b or live failure: the A/B, by itself);
 #           Velvet Hour's runs (N's, still on this branch); new; the choir gate (choirregress.sh working master: production
 #           Supabase must answer)
+#   rest    after full: the batch1 pair again, the A/B on scores4b and live
 #   ab      the A/B rule (as release M): 3 runs of the branch against master and 3 of master against itself; settle.js
 #   <name>  one part of full: probes, stopcheck, pairs, others, new, choir
 # Usage: bash scripts/release-o/ocheck.sh <step> [tag]
@@ -69,6 +70,9 @@ probes() {
 }
 case $STEP in
   new) new ;;
+  rest) # after the full run (2026-12-13): the batch1 pair again (the PD first-note flake), the A/B on scores4b and live
+      two batch1 34 "node scripts/vocal-load-verify/batch1.js"
+      AB="scores4b live" ab ;;
   ab) ab ;;
   full|probes|stopcheck|pairs|others|choir)
       [[ $STEP = full || $STEP = probes ]] && probes

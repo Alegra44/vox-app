@@ -162,7 +162,11 @@ scoring-verify/devicemic.js, and bleed.js's loop rig):
 - Checks as run: the semitone-off note goes flat where sharp would be a neighbour's pitch (blues: the ♭5 sharp is the 5th);
   the other notes: pitch within 3, onset found, score within 6 (the timing's frame-to-frame jitter); uneven timing is a
   quarter of a note (62, 42, 31 ms) alternately early and late: timing down ≥ 8, pitch within 3.
-- Result: **63/63 at intermediate, 8 a second included**: no cap needed.
+- First result: 63/63 at intermediate, 8 a second included. **The full run (7 runs: intermediate ×5, beginner,
+  professional) didn't hold it at 8 a second**: 1–4 cases failed at 8 in 5 runs of 7 (uneven timing costing pitch on the
+  moved notes, a semitone-off note moving its neighbour, once a note's onset not found): the detector's 43 ms window
+  smears 125 ms notes. 4 and 6 a second passed every case in all 7. **Capped at 6 a second**, per the step (the speed row
+  is 4 · 6; `RUN_SPEEDS`).
 
 Flow (`622dacf`; `scripts/release-o/flow.js`):
 - **The snare's band is 200 Hz–6 kHz.** At 1–6 kHz, what reached the pitch path (its 1.5 kHz low-pass) was a narrow
