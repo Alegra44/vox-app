@@ -891,6 +891,7 @@ try{var t=localStorage.getItem('theme');if(t==='cyberpunk'||t==='aurora'||t==='v
     padding:9px 16px;border-radius:999px;cursor:pointer;
   }
   #exPanelScale[data-scale-mode="echo"] .runs-only{display:none !important;}
+  #panel-rhythm[data-rhythm-mode="clicks"] .flow-only, #panel-rhythm[data-rhythm-mode="flow"] .clicks-only{display:none !important;}
   #exPanelScale[data-scale-mode="runs"] #scaleTypeRow, #exPanelScale[data-scale-mode="runs"] #scaleModeSub{display:none !important;}
   .ex-type-btn.active{background:var(--hl-sunk);color:var(--hl-ink);border-color:var(--hl-rule-strong);}
 
@@ -4508,7 +4509,7 @@ try{var t=localStorage.getItem('theme');if(t==='cyberpunk'||t==='aurora'||t==='v
   </section>
 
   <!-- RHYTHM TRAINER PANEL -->
-  <section class="panel" id="panel-rhythm">
+  <section class="panel" id="panel-rhythm" data-rhythm-mode="clicks">
     <div class="journey-hero">
       <div class="j-title" data-i18n="rhythm_title">Rhythm Trainer</div>
       <div class="j-sub" data-i18n="rhythm_sub">This one measures when you sing, not pitch: your onsets against a metronome.</div>
@@ -4516,15 +4517,40 @@ try{var t=localStorage.getItem('theme');if(t==='cyberpunk'||t==='aurora'||t==='v
 
     <div class="key-card" id="rhythmBuilderCard">
       <div class="vc-stage rhythm-stage" id="rhythmStage">
-      <div class="step-label vc-paper-only" data-i18n="rhythm_tempo_label">Tempo</div>
-      <div class="ex-type-row vc-paper-only" id="rhythmTempoRow" style="margin:10px 0 20px;">
+      <div class="ex-type-row vc-paper-only" id="rhythmModeRow" style="margin:0 0 16px;">
+        <button class="ex-type-btn active" data-rhythm-mode="clicks" data-i18n="rhythm_mode_clicks" aria-pressed="true">Clicks</button>
+        <button class="ex-type-btn" data-rhythm-mode="flow" data-i18n="rhythm_mode_flow" aria-pressed="false">Flow</button>
+      </div>
+      <div class="flow-only vc-paper-only">
+        <div class="field-row" style="justify-content:center;margin-bottom:12px;">
+          <div class="field">
+            <label for="flowPatternSel" data-i18n="flow_pattern_label">Pattern</label>
+            <select id="flowPatternSel">
+              <option value="eighths" data-i18n="flow_p_eighths">Straight eighths</option>
+              <option value="burst" data-i18n="flow_p_burst">Sixteenth burst</option>
+              <option value="triplets" data-i18n="flow_p_triplets">Triplets</option>
+              <option value="pocket" data-i18n="flow_p_pocket">Off-beat pocket, with rests</option>
+              <option value="and" data-i18n="flow_p_and">Enter on the "and"</option>
+            </select>
+          </div>
+        </div>
+        <div class="step-label" data-i18n="flow_feel_label">Beat</div>
+        <div class="ex-type-row" id="flowFeelRow" style="margin:10px 0 16px;">
+          <button class="ex-type-btn active" data-flow-feel="boombap" data-i18n="flow_feel_boombap" aria-pressed="true">Boom-bap, 90 BPM</button>
+          <button class="ex-type-btn" data-flow-feel="halftime" data-i18n="flow_feel_halftime" aria-pressed="false">Half-time, 140 BPM</button>
+        </div>
+        <p class="desc" style="margin-bottom:12px;" data-i18n="flow_desc">A bar of the beat counts you in, then the pattern: rap or say a syllable on each dot. Only voiced syllables count, so the beat itself never does.</p>
+        <button class="ghost-btn" id="flowHearBtn" data-i18n="flow_hear_btn" style="margin-bottom:8px;">Hear the pattern</button>
+      </div>
+      <div class="step-label vc-paper-only clicks-only" data-i18n="rhythm_tempo_label">Tempo</div>
+      <div class="ex-type-row vc-paper-only clicks-only" id="rhythmTempoRow" style="margin:10px 0 20px;">
         <button class="ex-type-btn" data-rhythm-tempo="slow" data-i18n="rhythm_slow_btn" aria-pressed="false">Slow — 70 BPM</button>
         <button class="ex-type-btn active" data-rhythm-tempo="medium" data-i18n="rhythm_medium_btn" aria-pressed="true">Medium — 100 BPM</button>
         <button class="ex-type-btn" data-rhythm-tempo="fast" data-i18n="rhythm_fast_btn" aria-pressed="false">Fast — 130 BPM</button>
       </div>
-      <p class="desc vc-paper-only" style="margin-bottom:16px;" data-i18n="rhythm_desc">A 2-beat count-in, then 8 scored beats. Sing, tap or say "ta" right on each click: any sound works, this measures timing only, not pitch.</p>
+      <p class="desc vc-paper-only clicks-only" style="margin-bottom:16px;" data-i18n="rhythm_desc">A 2-beat count-in, then 8 scored beats. Sing, tap or say "ta" right on each click: any sound works, this measures timing only, not pitch.</p>
       <div class="rhythm-tempo vc-live-only" id="rhythmTempoNow"></div>
-      <div class="rhythm-countin vc-live-only" id="rhythmCountIn"><span data-i18n="rhythm_countin">Count-in</span><span class="rhythm-cdots" aria-hidden="true"><i></i><i></i></span></div>
+      <div class="rhythm-countin vc-live-only clicks-only" id="rhythmCountIn"><span data-i18n="rhythm_countin">Count-in</span><span class="rhythm-cdots" aria-hidden="true"><i></i><i></i></span></div>
       <div class="rhythm-beat-dots" id="rhythmBeatDots"></div>
       <button class="mic-btn vc-take-pill" id="rhythmStartBtn" style="margin-top:20px;"><span class="dot-icon"></span><span id="rhythmStartLabel" data-i18n="action_start">Start</span></button>
       <p class="fine-print" id="rhythmLiveStatus" role="status" style="margin-top:12px;"></p>
@@ -4539,9 +4565,10 @@ try{var t=localStorage.getItem('theme');if(t==='cyberpunk'||t==='aurora'||t==='v
       <h3 class="hl-h3" data-i18n="rhythm_result_desc">Average timing accuracy</h3>
       <p class="ex-feedback-text hl-coach" id="rhythmCoach"></p>
       <div class="rhythm-chart" id="rhythmChart" role="img"></div>
-      <div class="vc-result-dims"><div class="vc-dim"><span data-i18n="rhythm_caught_label">Beats caught</span><span id="rhythmCaught">—</span></div></div>
+      <div class="vc-result-dims clicks-only"><div class="vc-dim"><span data-i18n="rhythm_caught_label">Beats caught</span><span id="rhythmCaught">—</span></div></div>
+      <div class="vc-result-dims flow-only"><div class="vc-dim"><span data-i18n="flow_hit_label">Targets hit</span><span id="flowHit">—</span></div></div>
       <div class="vc-result-dims" id="rhythmResultRows"></div>
-      <details class="hl-measure"><summary><svg class="hl-icon hl-icon--s" aria-hidden="true"><use href="#hl-info"/></svg><span data-i18n="measure_summary">How this is measured</span><svg class="hl-icon hl-icon--s vc-measure-chev" aria-hidden="true"><use href="#hl-chev"/></svg></summary><p data-i18n="rhythm_measure"></p></details>
+      <details class="hl-measure"><summary><svg class="hl-icon hl-icon--s" aria-hidden="true"><use href="#hl-info"/></svg><span data-i18n="measure_summary">How this is measured</span><svg class="hl-icon hl-icon--s vc-measure-chev" aria-hidden="true"><use href="#hl-chev"/></svg></summary><p class="clicks-only" data-i18n="rhythm_measure"></p><p class="flow-only" data-i18n="rhythm_flow_measure"></p></details>
       <button class="ghost-btn" id="rhythmRetryBtn" data-i18n="rhythm_retry_btn">Try again</button>
       </div>
     </div>
@@ -25236,6 +25263,7 @@ function rhythmStop(){
 }
 
 document.getElementById('rhythmStartBtn')?.addEventListener('click', async ()=>{
+  if(rhythmMode==='flow'){ flowStart(); return; }
   if(!requireProFeature('Rhythm Trainer')) return;
   const tok = startGen;
   await initAudio();
@@ -25350,6 +25378,270 @@ function finishRhythmTrainer(beatMs = 60000/RHYTHM_BPM[rhythmTempo]){
 document.getElementById('rhythmRetryBtn')?.addEventListener('click', ()=>{
   document.getElementById('rhythmResultCard').style.display='none';
 });
+
+/* ---------------- Rhythm: Flow (release O). A mode beside Clicks: the 8-click code above is unchanged and only runs in
+   Clicks. A beat the app synthesises (built so the voicing check can't read it as a voice: the kick's body under the
+   detector's lowest pitch, the snare and hats noise only), a pattern of targets over 1–2 bars, and onsets that count only
+   when voicing follows within FLOW_VOICE_WITHIN_MS (a rapper's consonant comes first). ---------------- */
+let rhythmMode = 'clicks';
+// Feels: beats per minute; swing: how late the off-beat eighths fall, in beats (1/12: 56 %); kick and snare in beats of a bar
+const FLOW_FEELS = {
+  boombap:  {bpm:90,  swing:1/12, kick:[0, 1.5], snare:[1, 3]},
+  halftime: {bpm:140, swing:0,    kick:[0, 1.5], snare:[2]},
+};
+// Patterns (original): targets in beats from the first scored downbeat; bars of 4 beats
+const FLOW_PATTERNS = {
+  eighths:  {bars:1, targets:[0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5]},
+  burst:    {bars:1, targets:[0, 1, 1.25, 1.5, 1.75, 2, 3]},
+  triplets: {bars:1, targets:[0, 1/3, 2/3, 1, 4/3, 5/3, 2, 3]},
+  pocket:   {bars:2, targets:[0.5, 1.5, 2.5, 3.5, 4.5, 5.5, 7]},
+  and:      {bars:2, targets:[0.5, 1, 1.5, 2, 3.5, 4, 4.5, 5, 6]},
+};
+const FLOW_VOICE_WITHIN_MS = 80, FLOW_VOICED_FRAMES = 2, FLOW_RISE_DB = 9, FLOW_LEVEL_N = 512, FLOW_KICK_HZ = [58, 42];
+let flowFeel = 'boombap', flowActive = false, flowStopTicker = null, flowRaf = null, flowL = null, flowNodes = [];
+let flowTargets = [], flowResults = [], flowWin = 0.1, flowEndAt = 0, flowDelayS = 0, flowCountIn = [], flowBeatS = 0.667;
+let flowDet = null; // the onset detector's state (flowTick)
+// Flow's own readers on the raw path (micGraph: a reader connects its analyser and disconnects it when done), both
+// after two 120 Hz high-passes, so the kick (all of it under 63 Hz) is out: flowAn, the level (a consonant is bright: no
+// low-pass), and flowVAn, the voicing, also through the pitch path's two VQ_PITCH_LP_HZ low-passes (without them the
+// hats' noise read as "voiced" at 7–12 kHz). On the pitch path itself a kick at the loop rig's 0.58 hid a syllable sung on it.
+let flowAn = null, flowVAn = null, flowFilters = null, flowRawBuf = null;
+function flowReaderOn(){
+  if(flowAn) return;
+  const bq = (type, hz)=>{ const f = audioCtx.createBiquadFilter(); f.type = type; f.frequency.value = hz; f.Q.value = Math.SQRT1_2; return f; };
+  const hp = [bq('highpass', 120), bq('highpass', 120)], lp = [bq('lowpass', VQ_PITCH_LP_HZ), bq('lowpass', VQ_PITCH_LP_HZ)];
+  flowAn = audioCtx.createAnalyser(); flowAn.fftSize = 2048;
+  flowVAn = audioCtx.createAnalyser(); flowVAn.fftSize = 2048;
+  micG.raw.connect(hp[0]); hp[0].connect(hp[1]); hp[1].connect(flowAn);
+  hp[1].connect(lp[0]); lp[0].connect(lp[1]); lp[1].connect(flowVAn);
+  flowFilters = [...hp, ...lp];
+  flowRawBuf = new Float32Array(flowAn.fftSize);
+}
+function flowReaderOff(){
+  if(!flowAn) return;
+  try{ micG.raw.disconnect(flowFilters[0]); }catch(e){}
+  flowFilters.forEach(f=>f.disconnect()); flowAn = null; flowVAn = null; flowFilters = null;
+}
+function flowPattern(){ return FLOW_PATTERNS[document.getElementById('flowPatternSel').value] || FLOW_PATTERNS.eighths; }
+// beats → seconds for a feel, the off-beat eighths swung
+function flowBeatTime(b, feel){
+  const f = FLOW_FEELS[feel], frac = b - Math.floor(b);
+  return (b + (Math.abs(frac - 0.5) < 1e-6 ? f.swing : 0)) * 60/f.bpm;
+}
+function flowSmallestSpacing(pat, feel){
+  const ts = pat.targets.map(b=>flowBeatTime(b, feel)).sort((a,b)=>a-b);
+  let m = Infinity; for(let i=1;i<ts.length;i++) m = Math.min(m, ts[i]-ts[i-1]);
+  return m===Infinity ? 60/FLOW_FEELS[feel].bpm : m;
+}
+let flowNoise = null;
+function flowNoiseBuf(){
+  if(flowNoise && flowNoise.sampleRate===audioCtx.sampleRate) return flowNoise;
+  const n = audioCtx.sampleRate, b = audioCtx.createBuffer(1, n, audioCtx.sampleRate), d = b.getChannelData(0);
+  for(let i=0;i<n;i++) d[i] = Math.random()*2 - 1;
+  return flowNoise = b;
+}
+function flowKeep(...nodes){ flowNodes.push(...nodes); }
+// the kick: a sine falling FLOW_KICK_HZ over 180 ms, no click layer: all of it under VOICE_MIN_HZ
+function flowKick(t){
+  const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+  o.type = 'sine'; o.frequency.setValueAtTime(FLOW_KICK_HZ[0], t); o.frequency.exponentialRampToValueAtTime(FLOW_KICK_HZ[1], t+0.18);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.45, t+0.004); g.gain.exponentialRampToValueAtTime(0.001, t+0.26);
+  o.connect(g).connect(playbackDest()); o.start(t); o.stop(t+0.28); flowKeep(o);
+}
+// noise through a band (wide, so nothing in it is periodic), an attack and a decay
+function flowNoiseHit(t, lo, hi, peak, decay){
+  const s = audioCtx.createBufferSource(), g = audioCtx.createGain();
+  s.buffer = flowNoiseBuf();
+  let node = s;
+  if(lo){ const f = audioCtx.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = lo; f.Q.value = Math.SQRT1_2; node.connect(f); node = f; }
+  if(hi){ const f = audioCtx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = hi; f.Q.value = Math.SQRT1_2; node.connect(f); node = f; }
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(peak, t+0.002); g.gain.exponentialRampToValueAtTime(0.001, t+decay);
+  node.connect(g).connect(playbackDest()); s.start(t, Math.random()*0.5); s.stop(t+decay+0.02); flowKeep(s);
+}
+// the snare's band is wide (200 Hz–6 kHz): what reaches the pitch path (its 1.5 kHz low-pass) stays broadband noise; a band
+// starting at 1 kHz left a narrow 1–1.5 kHz band there that read as voiced once at gain 0.58 (flow.js, 2026-12-13)
+const flowSnare = t=>flowNoiseHit(t, 200, 6000, 0.3, 0.14);
+const flowHat = t=>flowNoiseHit(t, 7000, 0, 0.12, 0.04);
+// The beat from t0 for `bars` bars (a bar is 4 beats), on the audio clock
+function scheduleFlowBeat(t0, bars, feel){
+  const f = FLOW_FEELS[feel];
+  for(let bar=0; bar<bars; bar++){
+    const b0 = bar*4;
+    f.kick.forEach(b=>flowKick(t0 + flowBeatTime(b0+b, feel)));
+    f.snare.forEach(b=>flowSnare(t0 + flowBeatTime(b0+b, feel)));
+    for(let e=0; e<8; e++) flowHat(t0 + flowBeatTime(b0 + e/2, feel));
+  }
+}
+function flowSilence(){ flowNodes.forEach(n=>{ try{ n.stop(); }catch(e){} }); flowNodes = []; }
+function setRhythmMode(mode){
+  rhythmMode = mode==='flow' ? 'flow' : 'clicks';
+  document.getElementById('panel-rhythm').dataset.rhythmMode = rhythmMode;
+  document.querySelectorAll('#rhythmModeRow [data-rhythm-mode]').forEach(b=>{ const on = b.dataset.rhythmMode===rhythmMode; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on?'true':'false'); });
+  document.getElementById('rhythmResultCard').style.display='none';
+  if(rhythmMode==='flow'){ flowResults = []; renderFlowDots(-1); } else renderRhythmDots(-1);
+}
+function setFlowFeel(feel){
+  flowFeel = FLOW_FEELS[feel] ? feel : 'boombap';
+  document.querySelectorAll('#flowFeelRow [data-flow-feel]').forEach(b=>{ const on = b.dataset.flowFeel===flowFeel; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on?'true':'false'); });
+}
+document.querySelectorAll('#rhythmModeRow [data-rhythm-mode]').forEach(b=>b.addEventListener('click', ()=>{ if(!flowActive && !rhythmActive) setRhythmMode(b.dataset.rhythmMode); }));
+document.querySelectorAll('#flowFeelRow [data-flow-feel]').forEach(b=>b.addEventListener('click', ()=>{ if(!flowActive) setFlowFeel(b.dataset.flowFeel); }));
+document.getElementById('flowPatternSel').addEventListener('change', ()=>{ if(!flowActive){ flowResults = []; renderFlowDots(-1); } });
+function renderFlowDots(activeIdx){
+  const wrap = document.getElementById('rhythmBeatDots'); if(!wrap) return;
+  const n = flowPattern().targets.length;
+  const html = Array.from({length:n}, (_,i)=>{
+    const r = flowResults[i]; let cls = 'scale-dot';
+    if(i===activeIdx) cls += ' current'; else if(r && r.claimed) cls += ' done-'+accuracyClass(r.accuracy);
+    return `<div class="${cls}">${i+1}</div>`;
+  }).join('');
+  if(wrap.innerHTML!==html) wrap.innerHTML = html;
+}
+// "Hear it": one pass of the beat with a soft tick on each target (no mic)
+let flowHearing = false;
+document.getElementById('flowHearBtn').addEventListener('click', async ()=>{
+  if(flowActive || flowHearing) return;
+  await initAudioOnly();
+  const pat = flowPattern(), feel = flowFeel, bar = 4*60/FLOW_FEELS[feel].bpm, t0 = audioCtx.currentTime + 0.1;
+  flowHearing = true;
+  scheduleFlowBeat(t0, 1 + pat.bars, feel);
+  pat.targets.forEach(b=>scheduleTone(1200, 0.05, t0 + bar + flowBeatTime(b, feel) - audioCtx.currentTime, 0.08, false));
+  setTimeout(()=>{ flowHearing = false; }, ((1 + pat.bars)*bar + 0.4)*1000);
+});
+function flowStop(){
+  if(!flowActive && !flowStopTicker) return;
+  flowActive = false;
+  cancelAnimationFrame(flowRaf);
+  if(flowStopTicker){ flowStopTicker(); flowStopTicker = null; }
+  flowSilence(); flowReaderOff();
+  document.getElementById('rhythmStartBtn').disabled = false;
+  document.getElementById('rhythmStartLabel').textContent = t('action_start');
+  document.getElementById('rhythmLiveStatus').textContent = '';
+  flowResults = []; renderFlowDots(-1);
+}
+async function flowStart(){
+  if(!requireProFeature('Rhythm Trainer')) return;
+  if(flowActive) return;
+  const tok = startGen;
+  await initAudio();
+  if(tok!==startGen) return;
+  if(!await sdGate() || tok!==startGen) return;
+  const pat = flowPattern(), feel = flowFeel, f = FLOW_FEELS[feel];
+  flowBeatS = 60/f.bpm;
+  const bar = 4*flowBeatS, t0 = audioCtx.currentTime + 0.3, s0 = t0 + bar; // a bar of count-in, then the pattern
+  flowTargets = pat.targets.map(b=>s0 + flowBeatTime(b, feel));
+  flowWin = flowSmallestSpacing(pat, feel)/2;
+  flowResults = flowTargets.map(()=>({claimed:false, offsetMs:null, accuracy:0}));
+  flowCountIn = [0,1,2,3].map(i=>t0 + i*flowBeatS);
+  flowDelayS = sdDelayMs()/1000;
+  flowEndAt = s0 + pat.bars*bar + bar/2; // the beat goes on half a bar past the pattern
+  flowActive = true;
+  flowDet = {armed:true, floor:Infinity, peak:0, cands:[], voiced:[]};
+  flowReaderOn();
+  document.getElementById('rhythmResultCard').style.display='none';
+  document.getElementById('rhythmStartBtn').disabled = true;
+  document.getElementById('rhythmStartLabel').textContent = t('action_listening');
+  document.getElementById('rhythmTempoNow').textContent = t('flow_feel_'+feel);
+  scheduleFlowBeat(t0, 1 + pat.bars + 1, feel); // the last bar is cut at flowEndAt
+  document.getElementById('rhythmLiveStatus').textContent = t('flow_listen_instructions');
+  renderFlowDots(-1);
+  flowL = {};
+  flowStopTicker = await startAudioTicker(flowTick);
+  if(!flowActive){ if(flowStopTicker){ flowStopTicker(); flowStopTicker = null; } return; }
+  flowDraw();
+  singingSession(()=>flowActive, document.getElementById('rhythmStage'));
+}
+// Onsets on the audio clock (~every 5 ms): the raw path's level (above 120 Hz: flowReaderOn) over its last FLOW_LEVEL_N samples (~11 ms). A rise over
+// ONSET_RMS_THRESHOLD and FLOW_RISE_DB over the lowest level since the last onset ended is a candidate (so syllables that
+// don't fall to silence still part), placed by the onsets' shared rule (edgeAgoAbove), less the speaker delay. It counts
+// only if FLOW_VOICED_FRAMES voiced frames (flowDraw) fall within FLOW_VOICE_WITHIN_MS after it; then it claims the nearest target not yet
+// claimed within half the pattern's smallest spacing.
+function flowTick(){
+  if(!flowActive) return;
+  const now = audioCtx.currentTime, D = flowDet;
+  if(now > flowEndAt + flowDelayS + 0.15){ finishFlow(); return; }
+  if(now > flowEndAt) flowSilence();
+  flowAn.getFloatTimeDomainData(flowRawBuf);
+  const raw = flowRawBuf;
+  let s = 0; for(let i=raw.length-FLOW_LEVEL_N;i<raw.length;i++) s += raw[i]*raw[i];
+  const lvl = Math.sqrt(s/FLOW_LEVEL_N), rise = Math.pow(10, FLOW_RISE_DB/20);
+  if(D.armed){
+    D.floor = Math.min(D.floor, lvl);
+    if(lvl > ONSET_RMS_THRESHOLD && lvl > D.floor*rise){
+      const edgeT = now - edgeAgoAbove(raw, audioCtx.sampleRate, onsetEdgeThr(minHopRms(raw))) - flowDelayS;
+      D.cands.push(edgeT); D.armed = false; D.peak = lvl;
+    }
+  } else {
+    D.peak = Math.max(D.peak, lvl);
+    if(lvl < Math.max(ONSET_RMS_THRESHOLD, D.peak/rise)){ D.armed = true; D.floor = lvl; }
+  }
+  // candidates: counted when voiced within FLOW_VOICE_WITHIN_MS after; dropped once that can no longer happen
+  const within = FLOW_VOICE_WITHIN_MS/1000, frameS = flowAn.fftSize/audioCtx.sampleRate;
+  D.cands = D.cands.filter(c=>{
+    // voicing after the edge (≥ FLOW_VOICED_FRAMES frames), not a syllable's tail before it
+    if(D.voiced.filter(v=>v >= c && v <= c + within).length >= FLOW_VOICED_FRAMES){
+      const i = claimNearestTarget(flowTargets, flowResults, c, flowWin);
+      if(i>=0){ const off = Math.round((c - flowTargets[i])*1000); flowResults[i] = {claimed:true, offsetMs:off, accuracy:timingAccuracy(off)}; }
+      return false;
+    }
+    return now - flowDelayS < c + within + frameS + 0.05;
+  });
+  D.voiced = D.voiced.filter(v=>v > now - flowDelayS - 0.5);
+}
+// On animation frames: the voicing (the detector, autoCorrelate, on Flow's voicing reader, flowVAn: the beat has no pitch,
+// and with the kick filtered out a syllable sung on a kick still reads as voiced), each voiced frame at the middle of the detector's window less the speaker delay; and the stage (the
+// current target ringed)
+let flowVoiceBuf = null;
+function flowDraw(){
+  if(!flowActive) return;
+  if(!flowVoiceBuf || flowVoiceBuf.length!==flowVAn.fftSize) flowVoiceBuf = new Float32Array(flowVAn.fftSize);
+  flowVAn.getFloatTimeDomainData(flowVoiceBuf);
+  const now = audioCtx.currentTime;
+  if(autoCorrelate(flowVoiceBuf, audioCtx.sampleRate) > 0) flowDet.voiced.push(now - flowAn.fftSize/2/audioCtx.sampleRate - flowDelayS);
+  let idx = flowTargets.findIndex(ts=>now < ts + flowWin);
+  if(idx<0) idx = flowTargets.length-1;
+  vcFeed(flowL, ()=>renderFlowDots(now < flowTargets[0] - flowWin ? -1 : idx));
+  flowRaf = requestAnimationFrame(flowDraw);
+}
+// The chart for n targets: each at its place in the bars; offset up (late) / down (early) to ± half the smallest spacing;
+// a missed target an ink-3 ring on the row under it
+function drawFlowChart(box){
+  const span = Math.max(1e-3, flowTargets[flowTargets.length-1] - flowTargets[0]), half = flowWin*1000;
+  const x = i=>(6 + (flowTargets[i]-flowTargets[0])/span*88).toFixed(2), y = off=>(50 - Math.max(-1, Math.min(1, off/half))*44).toFixed(2);
+  const n = Math.round(half).toLocaleString(localeForLang());
+  box.innerHTML = '<div class="rhythm-plot"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><line class="rhythm-zero" x1="0" x2="100" y1="50" y2="50"/>'
+    + '<line class="rhythm-edge" x1="0" x2="100" y1="6" y2="6"/><line class="rhythm-edge" x1="0" x2="100" y1="94" y2="94"/></svg>'
+    + flowResults.map((r,i)=>r.claimed ? `<i class="rhythm-dot" style="--x:${x(i)};--y:${y(r.offsetMs)}"></i>` : '').join('') + '</div>'
+    + `<div class="rhythm-axis-col" aria-hidden="true"><span class="rhythm-axis">${t('rhythm_ms_late').replace('{n}', n)}</span><span class="rhythm-axis">${t('rhythm_ms_on')}</span><span class="rhythm-axis">${t('rhythm_ms_early').replace('{n}', n)}</span></div>`
+    + `<span class="rhythm-axis rhythm-miss-label">${t('rhythm_missed')}</span><div class="rhythm-missrow">`
+    + flowResults.map((r,i)=>r.claimed ? '' : `<i class="rhythm-miss" style="--x:${x(i)}"></i>`).join('') + '</div>'
+    + `<div class="rhythm-beats" aria-hidden="true">${flowResults.map((r,i)=>`<span style="--x:${x(i)}">${i+1}</span>`).join('')}</div>`;
+  box.setAttribute('aria-label', t('flow_chart_label'));
+}
+function finishFlow(){
+  flowActive = false;
+  cancelAnimationFrame(flowRaf);
+  if(flowStopTicker){ flowStopTicker(); flowStopTicker = null; }
+  flowSilence(); flowReaderOff();
+  document.getElementById('rhythmStartBtn').disabled = false;
+  document.getElementById('rhythmStartLabel').textContent = t('action_start');
+  document.getElementById('rhythmLiveStatus').textContent = '';
+  renderFlowDots(-1);
+  const hit = flowResults.filter(r=>r.claimed), N = flowResults.length;
+  const avg = hit.length ? Math.round(hit.reduce((a,b)=>a+b.accuracy,0)/hit.length) : 0;
+  document.getElementById('rhythmResultCard').style.display='block';
+  vcResultNum(document.getElementById('rhythmResultAvg'), hit.length ? avg+'%' : null);
+  document.getElementById('rhythmCoach').textContent = hit.length ? accuracyFeedback(avg, true) : t('flow_none');
+  document.getElementById('flowHit').textContent = `${hit.length} ${t('word_of')} ${N}`;
+  drawFlowChart(document.getElementById('rhythmChart'));
+  const ms = n=>t(n>0 ? 'rhythm_ms_late' : n<0 ? 'rhythm_ms_early' : 'rhythm_ms_on').replace('{n}', Math.abs(n));
+  document.getElementById('rhythmResultRows').innerHTML = flowResults.map((r,i)=>
+    `<div class="vc-dim"><span>${t('flow_target_label')} ${i+1}</span><span${!r.claimed ? ' class="vc-not-heard"' : ''}>${r.claimed ? ms(r.offsetMs)+' · '+r.accuracy+'%' : t('rhythm_missed')}</span></div>`
+  ).join('');
+  window.__lastFlow = {hit:hit.length, N, avg, results:flowResults.map(r=>({...r})), win:Math.round(flowWin*1000)}; // for the checks (scripts/release-o/flow.js)
+  if(hit.length){ recordSkillScore('agility', avg); }
+  registerExerciseCompletion();
+}
 
 /* ---------------- Mirror Mode (AI phrase -> real echo -> real contour comparison) ---------------- */
 let mirrorPhrase = [];
