@@ -7,8 +7,13 @@
 //      and feel
 //   4. the stand-in voice with the beat in the mic (the in-context device, the output at 0.125 and 0.58): ≥ 90, every
 //      target hit (the beat mustn't mask the voice), both feels, patterns eighths, burst and pocket
+//   --real (Tuesday's guard session, LOUD, only on the user's go, 09:00–21:00): check 3 on this Mac's own speakers and
+//      microphone instead of the loop rig (a visible window, the echo canceller on as the app asks, the system volume set to
+//      each of --volumes and put back at exit, the speaker delay measured by the app's own sheet), patterns eighths and
+//      pocket in both feels, 2 takes each: 0 hits. Nobody in the room may speak or sing during it.
 // Usage: VOX_BACKEND=local NODE_OPTIONS="--require $PWD/scripts/localBackend.js" node scripts/release-o/flow.js
 //   [--only voice,shift,beat,mixed] [--feels boombap,halftime] [--patterns eighths,…] [--out f.json]
+//   [--real --volumes 50,100]
 require('../runguard').auto();
 if (process.env.VOX_BACKEND !== 'local') { console.error('flow.js runs against the local Supabase stack only'); process.exit(2); }
 const fs = require('fs');
@@ -18,7 +23,8 @@ const arg = n => { const i = process.argv.indexOf(n); return i > 0 ? process.arg
 const FEELS = (arg('--feels') || 'boombap,halftime').split(',');
 const PATTERNS = (arg('--patterns') || 'eighths,burst,triplets,pocket,and').split(',');
 const ONLY = arg('--only') ? arg('--only').split(',') : null, want = k => !ONLY || ONLY.includes(k);
-const Do = 40, Di = 25;
+const Do = 40, Di = 25, REAL = process.argv.includes('--real'), VOLUMES = (arg('--volumes') || '50,100').split(',').map(Number);
+const { execFileSync } = require('child_process'), osa = cmd => execFileSync('osascript', ['-e', cmd]).toString().trim();
 let pass = 0, fail = 0; const out = { takes: [] };
 const check = (name, ok, d) => { console.log(`  ${ok ? '✓' : '✗'} ${name}${d ? ` — ${d}` : ''}`); ok ? pass++ : fail++; };
 
@@ -51,7 +57,9 @@ async function setup(page, sd) {
 }
 
 (async () => {
-  const b = await C.chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required', '--use-fake-ui-for-media-stream'] });
+  const b = await C.chromium.launch({ headless: !REAL, args: ['--autoplay-policy=no-user-gesture-required', '--use-fake-ui-for-media-stream'] });
+  const volume0 = REAL ? osa('output volume of (get volume settings)') : null, muted0 = REAL ? osa('output muted of (get volume settings)') : null;
+  if (REAL) osa('set volume without output muted');
   try {
     const a = await C.openPage(b, {}); await C.signUp(a.page, 'dvflow', 'Flow O');
     const uid = await a.page.evaluate(() => profile.id);
@@ -61,7 +69,23 @@ async function setup(page, sd) {
       const { ctx, page } = await C.openPage(b, { storageState: state, prepare: c => c.addInitScript(SINGER, [Do, Di, room]) });
       try { await setup(page, Do + Di); await fn(page); } finally { await ctx.close(); }
     };
-    if (want('voice') || want('shift')) await singer(0, async page => {
+    if (REAL) for (const vol of VOLUMES) { // LOUD
+      osa(`set volume output volume ${vol}`);
+      const { ctx, page } = await C.openPage(b, { storageState: state });
+      try {
+        await C.clearOverlays(page);
+        const sd = await page.evaluate(async () => { await initAudio({ noWarmup: true }); const k = await sdOutputKey(); sdKeyNow = k; const r = await sdMeasure({});
+          sdSave(k, { ms: r && r.ok ? r.ms : sdReportedMs() + SD_FALLBACK_EXTRA_MS, how: r && r.ok ? 'measured' : 'estimate', heard: r ? r.heard : 0, at: Date.now() });
+          return { ok: r && r.ok, ms: r && r.ms, aec: micStream ? micStream.getAudioTracks()[0].getSettings().echoCancellation : null }; });
+        console.log(`\n== this Mac's speakers at ${vol} %, nobody there · speaker delay ${JSON.stringify(sd)}`);
+        await C.showPanel(page, 'rhythm'); await C.clearOverlays(page);
+        for (const feel of FEELS) for (const pat of ['eighths', 'pocket']) for (let k = 1; k <= 2; k++) {
+          const r = await take(page, pat, feel, null); out.takes.push({ case: 'real', vol, pat, feel, k, r });
+          check(`real ${vol} % ${feel} ${pat} #${k}: 0 hits`, r.results && r.hit === 0, fmt(r));
+        }
+      } finally { await ctx.close(); }
+    }
+    if (!REAL && (want('voice') || want('shift'))) await singer(0, async page => {
       for (const feel of FEELS) {
         console.log(`\n== ${feel}: the stand-in voice, no beat in the mic`);
         if (want('voice')) for (const pat of PATTERNS) {
@@ -75,7 +99,7 @@ async function setup(page, sd) {
         }
       }
     });
-    if (want('beat')) for (const gain of [0.125, 0.58]) {
+    if (!REAL && want('beat')) for (const gain of [0.125, 0.58]) {
       const { ctx, page } = await C.openPage(b, { storageState: state, prepare: c => c.addInitScript(LOOP, { D: 120, gain }) });
       try {
         await setup(page, 120);
@@ -86,14 +110,17 @@ async function setup(page, sd) {
         }
       } finally { await ctx.close(); }
     }
-    if (want('mixed')) for (const room of [0.125, 0.58]) await singer(room, async page => {
+    if (!REAL && want('mixed')) for (const room of [0.125, 0.58]) await singer(room, async page => {
       console.log(`\n== the stand-in voice with the beat in the mic at ${room}`);
       for (const feel of FEELS) for (const pat of ['eighths', 'burst', 'pocket']) {
         const r = await take(page, pat, feel, 0); out.takes.push({ case: 'mixed', room, pat, feel, r });
         check(`mixed ${room} ${feel} ${pat}: ≥ 90, every target hit`, r.results && r.avg >= 90 && r.hit === r.N, fmt(r));
       }
     });
-  } finally { await b.close(); C.cleanup(); }
+  } finally {
+    if (REAL && volume0 !== null) { osa(`set volume output volume ${volume0}`); if (muted0 === 'true') osa('set volume with output muted'); }
+    await b.close(); C.cleanup();
+  }
   console.log(`\n${pass} passed, ${fail} failed`);
   if (arg('--out')) fs.writeFileSync(arg('--out'), JSON.stringify(out, null, 1));
   process.exit(fail ? 1 : 0);

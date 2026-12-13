@@ -142,3 +142,44 @@ scores must equal master's (checked: below).
 
 When O is built: rnb tip1 names the R&B runs in Scale Run, hiphop tip1 names Rhythm's flow patterns (four languages,
 §7).
+
+## As built (2026-12-13): what the checks changed in the design
+
+Runs (`02a31d7`; `scripts/release-o/runs.js`, the stand-in singer inside the app's AudioContext as in
+scoring-verify/devicemic.js, and bleed.js's loop rig):
+- **The anchor is a fresh onset**, placed on the voice's loudness edge in the raw window (as the onset tools place
+  theirs, ~1 ms), and only after ≥ 50 ms with no voice inside the window. On the loop rig at 0.58 the reference's last
+  note was still sounding 66–99 ms into the window and anchored the grid (scored 10); a sound already there when the
+  window opens can't be an onset now. Placed at the frame (~17 ms steps) it moved every note's timing in a take together.
+- **A note's onset** is searched from half a slot before its start (never more than half the note before: in the turn,
+  the root two notes back was found as the last note's onset) to half a slot after. A change of note is found 11–16 ms
+  after it on average (the detector's window filling with the new pitch, a frame every ~17 ms), so 13 ms is subtracted
+  (`RUNS_PITCH_LAG_MS`).
+- **Pitch is read over the middle half of the note as sung** (its onset to the next one's), not of the slot: with the
+  slot, uneven timing also cost pitch (82–89 on the moved notes at 8 a second), against "loses timing, not pitch".
+- A race found and fixed: Start came back before the next root was picked (after an await), so a quick second Start
+  could sing one root and be scored on another.
+- Checks as run: the semitone-off note goes flat where sharp would be a neighbour's pitch (blues: the ♭5 sharp is the 5th);
+  the other notes: pitch within 3, onset found, score within 6 (the timing's frame-to-frame jitter); uneven timing is a
+  quarter of a note (62, 42, 31 ms) alternately early and late: timing down ≥ 8, pitch within 3.
+- Result: **63/63 at intermediate, 8 a second included**: no cap needed.
+
+Flow (`622dacf`; `scripts/release-o/flow.js`):
+- **The snare's band is 200 Hz–6 kHz.** At 1–6 kHz, what reached the pitch path (its 1.5 kHz low-pass) was a narrow
+  1–1.5 kHz band that read as voiced once at gain 0.58.
+- **Flow has its own two readers on the raw path, both after two 120 Hz high-passes** (the kick, all under 63 Hz, is
+  out): the level for onsets (no low-pass: a consonant is bright), and the voicing (`autoCorrelate`), also through the
+  pitch path's two 1.5 kHz low-passes. On the pitch path itself a kick at 0.58 hid a syllable sung on it (the sixteenth
+  burst missed its targets on the kick); on the high-passed signal without the low-pass the hats read as "voiced" at
+  7–12 kHz. The shared mic graph is unchanged: a reader connects its analyser and disconnects it when done.
+- **Voicing must come after the edge**: ≥ 2 voiced frames within 80 ms after it. A window from 20 ms before let a beat
+  edge borrow the previous syllable's tail (a hit 212 ms early at 0.58).
+- Result: **46/46**: the stand-in voice ≥ 90 with every target hit in both feels and every pattern; 40 ms early and late
+  read −40 and +40; the beat alone 0 hits on the loop rig at 0.125 and 0.58, every pattern and feel; the voice with the
+  beat in the mic at 0.125 and 0.58 ≥ 90, every target hit.
+
+Tuesday's real-speakers step for Flow (on the user's go, not before 15 December, 09:00–21:00, LOUD, nobody speaking):
+`VOX_BACKEND=local NODE_OPTIONS="--require $PWD/scripts/localBackend.js" node scripts/release-o/flow.js --real --volumes 50,100`
+(this Mac's speakers and microphone, the echo canceller on, the app's own speaker-delay sheet first, patterns eighths and
+pocket in both feels, 2 takes each: 0 hits). Then the phone track (guard c's way) with syllables on pattern eighths in
+each feel: ≥ 90, every target hit; that track is to be made with the guard c scripts on the day.
