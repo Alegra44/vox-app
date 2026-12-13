@@ -1,0 +1,52 @@
+release M part 1 probes on the working copy
+[localBackend] slow, shuffled answers: 200–1500 ms, swaps; VOX_SLOW_SEED=1841860080 (VOX_SLOW=0: off)
+
+== counters: Stay in Key, Emotional Singing, Karaoke (double tap while the start is held 1.5 s; then tap, tap, tap)
+  ✓ staykey double: at most one start   starts 0
+  ✓ staykey double: the loop runs once per frame   frames with a second loop call 0
+  ✓ staykey double: the run never restarts, its counter never goes down   restarts 0, drops 0, counter 0
+  ✓ staykey tap-cancel-tap: at most one start   starts 1
+  ✓ staykey tap-cancel-tap: the loop runs once per frame   frames with a second loop call 0
+  ✓ staykey tap-cancel-tap: the run never restarts, its counter never goes down   restarts 0, drops 0, counter 272
+  ✓ staykey tap-cancel-tap: the third tap's run is going   active true
+  ✓ emotion double: at most one start   starts 0
+  ✓ emotion double: the loop runs once per frame   frames with a second loop call 0
+  ✓ emotion double: the run never restarts, its counter never goes down   restarts 0, drops 0, counter 0
+  ✓ emotion tap-cancel-tap: at most one start   starts 1
+  ✓ emotion tap-cancel-tap: the loop runs once per frame   frames with a second loop call 0
+  ✓ emotion tap-cancel-tap: the run never restarts, its counter never goes down   restarts 0, drops 0, counter 259
+  ✓ emotion tap-cancel-tap: the third tap's run is going   active true
+  ✓ karaoke double: at most one start   starts 0
+  ✓ karaoke double: the loop runs once per frame   frames with a second loop call 0
+  ✓ karaoke double: the run never restarts, its counter never goes down   restarts 0, drops 0, counter 0
+  ✓ karaoke tap-cancel-tap: at most one start   starts 1
+  ✓ karaoke tap-cancel-tap: the loop runs once per frame   frames with a second loop call 0
+  ✓ karaoke tap-cancel-tap: the run never restarts, its counter never goes down   restarts 0, drops 0, counter 1
+  ✓ karaoke tap-cancel-tap: the third tap's run is going   active true
+
+== sampling: Harmony Memory, Bosses, Chaos, Ladder (double tap while held; the run to its end; a single start for comparison)
+  · hm single start: score 38, frames per note 182 182 182 182 182 183 182 182
+  ✓ hm double: at most one start   starts 0
+  ✓ hm double: each frame sampled once (one tick chain)   frames with a second tick 0
+  · hm double: no run finished (the second tap cancelled it)
+  ✓ hm tap-cancel-tap: at most one start   starts 1
+  ✓ hm tap-cancel-tap: each frame sampled once (one tick chain)   frames with a second tick 0
+  · hm tap-cancel-tap: score 38 (single 38), frames per note 182 182 182 182 182 182 182 182, heard 8 (single 8)
+  · boss single start: score 25, frames per note 182 182 182 182 182 0 0 0
+  ✓ boss double: at most one start   starts 0
+  ✓ boss double: each frame sampled once (one tick chain)   frames with a second tick 0
+  · boss double: no run finished (the second tap cancelled it)
+  ✓ boss tap-cancel-tap: at most one start   starts 1
+  ✓ boss tap-cancel-tap: each frame sampled once (one tick chain)   frames with a second tick 0
+  · boss tap-cancel-tap: score 25 (single 25), frames per note 182 181 183 182 181 0 0 0, heard 5 (single 5)
+  · chaos single start: score 38, frames per note 182 182 182 182 182 182 182 182
+  ✓ chaos double: at most one start   starts 0
+  ✓ chaos double: each frame sampled once (one tick chain)   frames with a second tick 0
+  · chaos double: no run finished (the second tap cancelled it)
+  ✓ chaos tap-cancel-tap: at most one start   starts 1
+  ✓ chaos tap-cancel-tap: each frame sampled once (one tick chain)   frames with a second tick 0
+  · chaos tap-cancel-tap: score 38 (single 38), frames per note 182 181 183 182 181 183 182 181, heard 8 (single 8)
+  · ladder single start: score 38, frames per note 182 182 182 182 182 182 182 182
+  ✓ ladder double: at most one start   starts 0
+  ✓ ladder double: each frame sampled once (one tick chain)   frames with a second tick 0
+  · ladder double: no run finished (the second tap cancelled it)
