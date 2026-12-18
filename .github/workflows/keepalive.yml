@@ -1,0 +1,34 @@
+# Keep-alive (HANDOFF.md, "Keep-alive"): one small database read a day, so the free plan doesn't pause the project.
+# The URL and the anon (publishable) key are read from deploy/index.html at run time: no key is stored in the repo.
+# Nothing from the answer is printed (public repo, public logs): only the HTTP status. Rows back (RLS broken): exit 3, silent.
+name: keep-alive
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: deploy/index.html
+          sparse-checkout-cone-mode: false
+      - name: One read through PostgREST
+        run: |
+          set -euo pipefail
+          URL=$(grep -o "SUPABASE_URL = '[^']*'" deploy/index.html | head -1 | cut -d"'" -f2)
+          KEY=$(grep -o "SUPABASE_ANON_KEY = '[^']*'" deploy/index.html | head -1 | cut -d"'" -f2)
+          if [ -z "$URL" ] || [ -z "$KEY" ]; then echo "SUPABASE_URL or SUPABASE_ANON_KEY not found in deploy/index.html"; exit 1; fi
+          echo "::add-mask::$KEY"
+          CODE=$(curl -s -o "$RUNNER_TEMP/body" -w '%{http_code}' -m 30 "$URL/rest/v1/users?select=id&limit=1" -H "apikey: $KEY") || CODE="no answer (curl exit $?)"
+          # RLS must hide every row of users from the anon key. Any row back is a security hole, not a keep-alive result:
+          # exit 3 with nothing printed (no count, no body); the failed run's email is the alarm (HANDOFF.md, "Keep-alive").
+          EMPTY=$(python3 -c "import json,sys; b=json.load(open(sys.argv[1])); print('yes' if b == [] else 'no')" "$RUNNER_TEMP/body" 2>/dev/null || echo "?")
+          rm -f "$RUNNER_TEMP/body"
+          if [ "$CODE" = 200 ] && [ "$EMPTY" != yes ]; then exit 3; fi
+          echo "HTTP $CODE"
+          [ "$CODE" = 200 ]
