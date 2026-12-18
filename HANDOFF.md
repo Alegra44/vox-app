@@ -987,11 +987,13 @@ database activity. The real fix is a paid plan (the user's call); until then:
 
 - **What**: `.github/workflows/keepalive.yml`, once a day (06:17 UTC) and by hand (`workflow_dispatch`): one small read
   through PostgREST, `GET <url>/rest/v1/users?select=id&limit=1` with the anon (publishable) key as `apikey`. RLS
-  returning no rows is fine: it is still a query on the database.
+  returning no rows is expected: it is still a query on the database.
+- **The read must return 0 rows** (user, 2026-12-18). Any row back means RLS on `users` lets the anon key read: a
+  **security hole**, not a keep-alive result. The job then exits **3** and prints nothing (no count, no body); a failed
+  run with exit code 3 means: stop and tell the user. Checked once by hand before the merge.
 - **No key in the repo**: the job checks out only `deploy/index.html` and reads `SUPABASE_URL` and `SUPABASE_ANON_KEY`
   from it at run time (the same values the live page ships), masks the key in the log, so the secret check stays clean.
-- **Nothing printed from the answer** (the repo is public, so are its Actions logs): only the HTTP status and the number
-  of rows returned.
+- **Nothing printed from the answer** (the repo is public, so are its Actions logs): only the HTTP status.
 - **A failure fails visibly**: any status but 200, or the values not found in the page, exits 1; GitHub emails the owner
   about a failed scheduled run. A paused project answers no DNS / 540: that fails too, which is the alarm.
 - **No new api route.** If a PostgREST read turns out not to count as activity, the next step is a proposal for a
