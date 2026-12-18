@@ -979,6 +979,25 @@ Spec, results and the user's review: design/warmup/RELEASE_F.md (the survey: des
   within k of the highest moves right readings an octave up on clean vibrato (k 0.85: 228 frames). No next step.
   (design/accuracy/SURVEY_I.md, SURVEY_I2.md.)
 
+## Production outage 2026-12-13 → 2026-12-18 (the free plan's pause)
+
+- **What happened**: production Supabase (`ccharikhpeqtzpobarxi`) was paused for inactivity: found on 2026-12-13 (API
+  NXDOMAIN everywhere, storage `540 Project paused`), CLI status `INACTIVE`. The live page (M) was up but had no backend:
+  no sign-in, no saves. Restored by the user on 2026-12-18 (`COMING_UP` → `ACTIVE_HEALTHY` in ~4 min). Note: another
+  project with the same name ("Alegra44's Project", `snmojcaktjtpwojkwxba`, ap-south-1) is not VoxCoach's.
+- **Check after the restore** (2026-12-18, live page M, api v12; logs scripts/design-verify/logs/outage-2026-12-18T17-43-31):
+  system, batch1, batch3c, warmup-tracking, levelup, stopcheck, navcheck pass; bootcheck 8/9 on the first run (a signed-in
+  case's splash 6.1 s, the first sign-in after the restore), 9/9 on the rerun. Every test account deleted.
+- **Against a repeat**: the keep-alive (below). The real fix is a paid plan (the user's call).
+
+## Production data counts (for the next check to compare)
+
+Counts only. Take them before any test account is made; test accounts are deleted after each check.
+
+| Date (UTC) | auth.users | users | user_progress | feedback | voice_clips | vocal_load_sessions | vocal_load_daily | teacher_* (3 tables) |
+|---|---|---|---|---|---|---|---|---|
+| 2026-12-18 17:43 | 12 | 12 | 12 | 1 | 0 | 0 | 0 | 0 / 0 / 0 |
+
 ## Keep-alive (ops/keepalive, 2026-12-13): a stopgap against the free plan's pause
 
 On 2026-12-13 the production project (`ccharikhpeqtzpobarxi`) was found **paused**: its API address returned NXDOMAIN
