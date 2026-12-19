@@ -223,3 +223,15 @@ content/o contains content/n (genres, Velvet Hour, the label fix) plus O, so it 
    plus runs.js and flow.js against the site (the stand-in singer and the loop rig, silent).
 4. Rollback target: **M, dpl_5dG1JbPdQL6G9GjenbZcWUmpCL1C** (promote it in Vercel; nothing to undo in the database).
 5. After: HANDOFF with O's deployment as the new rollback target; content/n and content/o deleted once merged.
+
+## Choir gate (2026-12-19, rerun with the local api up)
+
+`ocheck.sh choir` (logs scripts/release-o/logs/choir-2026-12-19T03-16-56, scripts/choir-verify/logs/regress-2026-12-19T03-16-57):
+every one of the 21 scripts passed 3/3 on master (base) and O (branch); 19 compare clean. The gate prints FAIL (2 of 21)
+on two moved numbers, both Chaos Mode's random plan (`makeChaosPlan`, identical on master and O; the stand-in sings calm
+chords in tune and chaos chords +90¢, so notes held = the plan's calm chords):
+- p5 Chaos scoring: calm chords base 1/2/3, branch 2/4/4 → notes held equal in every run; pitch's average cents follows.
+- live5 (French): calm chords base 2/2/1, branch 2/4/3 → notes held equal in every run.
+Expected one-sided lines: the served page's sha/size (base serves master), p7's Passport "1 of 10" → "1 of 15" (Velvet
+Hour's parts). The first run (2026-12-18) is invalid: the local edge runtime had exited before it started (api 503 on
+both sides); choirregress.sh now checks the local api before each script.
