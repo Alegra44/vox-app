@@ -26,10 +26,13 @@ const SKILL_TAP = () => {
   if (window.__skillTap) return; window.__skillTap = true; const orig = recordSkillScore;
   recordSkillScore = function (cat, score) { window.__skills.push({ cat, score, t: performance.now() }); return orig.apply(this, arguments); };
 };
+// a take's limit: 40 s for the hymn (27 s); another song (SCORES_SONG, release N: Velvet Hour runs 42 s) gets 60 s
+const T6_TIMEOUT = process.env.SCORES_SONG && process.env.SCORES_SONG !== 'hymn' ? 60000 : 40000;
 const open = panel => async page => {
   await C.showPanel(page, panel); await C.clearOverlays(page);
   await page.evaluate(SKILL_TAP);
-  await page.evaluate(() => { if (typeof selectSong === 'function' && currentSongId !== 'hymn') selectSong('hymn'); });
+  // the song (release N: SCORES_SONG=velvet runs the four tools on Velvet Hour; the hymn otherwise, as before)
+  await page.evaluate(id => { if (typeof selectSong === 'function' && currentSongId !== id) selectSong(id); }, process.env.SCORES_SONG || 'hymn');
 };
 // Start, and with the "lead" stimulus the synthetic mic sings the Lead line from the tool's own start time
 const startSung = (id, active, startVar) => page => page.evaluate(async ({ id, active, startVar }) => {
@@ -80,7 +83,7 @@ const TOOLS = [
     idleOk: `(() => !(${STUDIO_REC})() && !document.getElementById('studioRecordBtn').disabled && document.getElementById('studioRecordLabel').textContent.trim() === t('studio_record_btn'))` },
 
   { key: 'pd', name: 'Performance Director', panel: 'performancedirector', sung: true, idle: '#pdStartBtn', btn: '#pdStopBtn', stage: '#pdStage',
-    result: '#pdResultCard', liveAt: 6000, timeout: 40000, stims: ['steady', 'lead'],
+    result: '#pdResultCard', liveAt: 6000, timeout: T6_TIMEOUT, stims: ['steady', 'lead'],
     open: open('performancedirector'),
     act: startSung('pdStartBtn', 'pdActive', 'pdStartTime'),
     busy: () => pdActive,
@@ -111,7 +114,7 @@ const TOOLS = [
       return !aiDuetActive && !choirIsPlaying && !b.disabled && tx !== 'Stop' && tx !== t('action_stop') && !Object.values(choirState).some(s => s.muted); })` },
 
   { key: 'staykey', name: 'Stay in Key', panel: 'staykey', sung: true, idle: '#stayKeyStartBtn', btn: '#stayKeyStartBtn', stage: '#stayKeyStage',
-    result: '#stayKeyResult', liveAt: 6000, timeout: 40000, stims: ['steady', 'lead'],
+    result: '#stayKeyResult', liveAt: 6000, timeout: T6_TIMEOUT, stims: ['steady', 'lead'],
     open: open('staykey'),
     act: startSung('stayKeyStartBtn', 'stayKeyActive', 'stayKeyStartTime'),
     busy: () => stayKeyActive,
@@ -126,7 +129,7 @@ const TOOLS = [
     idleOk: startIdle('stayKeyStartBtn', 'stayKeyStartLabel', 'stayKeyActive') },
 
   { key: 'karaoke', name: 'Karaoke Coach', panel: 'karaoke', sung: true, idle: '#karaokeStartBtn', btn: '#karaokeStartBtn', stage: '#karaokeStage',
-    result: '#karaokeResult', liveAt: 6000, timeout: 40000, stims: ['steady', 'lead'],
+    result: '#karaokeResult', liveAt: 6000, timeout: T6_TIMEOUT, stims: ['steady', 'lead'],
     open: open('karaoke'),
     act: startSung('karaokeStartBtn', 'karaokeActive', 'karaokeStartTime'),
     busy: () => karaokeActive,
@@ -151,7 +154,7 @@ const TOOLS = [
     idleOk: startIdle('karaokeStartBtn', 'karaokeStartLabel', 'karaokeActive') },
 
   { key: 'emotion', name: 'Emotional Singing', panel: 'emotion', sung: true, idle: '#emotionStartBtn', btn: '#emotionStartBtn', stage: '#emotionStage',
-    result: '#emotionResult', liveAt: 6000, timeout: 40000, stims: ['steady', 'lead'],
+    result: '#emotionResult', liveAt: 6000, timeout: T6_TIMEOUT, stims: ['steady', 'lead'],
     open: open('emotion'),
     act: startSung('emotionStartBtn', 'emotionActive', 'emotionStartTime'),
     busy: () => emotionActive,

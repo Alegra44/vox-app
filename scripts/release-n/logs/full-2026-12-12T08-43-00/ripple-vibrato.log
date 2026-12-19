@@ -1,0 +1,27 @@
+live 2026-12-12T15-34-51  master vs branch (working copy)  3 runs per side  stimuli vibrato  tools resonance  samples at 4100, 5100, 7100 ms  synced take
+[localBackend] slow, shuffled answers: 200–1500 ms, swaps; VOX_SLOW_SEED=1793369411 (VOX_SLOW=0: off)
+vibrato resonance master #1: {"zone":"Mixed","steadiness":43,"ripple":72,"rippling":1} {"zone":"Mixed","steadiness":43,"ripple":72,"rippling":1} {"zone":"Mixed","steadiness":44,"ripple":72,"rippling":1}
+vibrato resonance branch #1: {"zone":"Mixed","steadiness":44,"ripple":72,"rippling":1} {"zone":"Mixed","steadiness":44,"ripple":72,"rippling":1} {"zone":"Mixed","steadiness":44,"ripple":72,"rippling":1}
+vibrato resonance branch #2: {"zone":"Mixed","steadiness":43,"ripple":72,"rippling":1} {"zone":"Mixed","steadiness":43,"ripple":72,"rippling":1} {"zone":"Mixed","steadiness":43,"ripple":72,"rippling":1}
+vibrato resonance master #2: {"zone":"Mixed","steadiness":43,"ripple":72,"rippling":1} {"zone":"Mixed","steadiness":43,"ripple":72,"rippling":1} {"zone":"Mixed","steadiness":43,"ripple":72,"rippling":1}
+vibrato resonance master #3: {"zone":"Mixed","steadiness":43,"ripple":72,"rippling":1} {"zone":"Mixed","steadiness":43,"ripple":72,"rippling":1} {"zone":"Mixed","steadiness":43,"ripple":54,"rippling":1}
+vibrato resonance branch #3: {"zone":"Mixed","steadiness":44,"ripple":72,"rippling":1} {"zone":"Mixed","steadiness":45,"ripple":81,"rippling":1} {"zone":"Mixed","steadiness":44,"ripple":63,"rippling":1}
+
+== vibrato · Resonance: median of 3 runs, master → branch (gate ±2)
+   ✓ 4.1 s zone                   Mixed → Mixed   (master Mixed/Mixed/Mixed; branch Mixed/Mixed/Mixed)
+   ✓ 4.1 s steadiness                43 → 44      (master 43/43/43; branch 44/43/44)  [ranges 43–43 / 43–44]
+   ✓ 4.1 s ripple                    72 → 72      (master 72/72/72; branch 72/72/72)  [the band: every branch reading in 54–100]
+   ✓ 4.1 s rippling                   1 → 1       (master 1/1/1; branch 1/1/1)  [the band: every branch reading in 1–1]
+   ✓ 5.1 s zone                   Mixed → Mixed   (master Mixed/Mixed/Mixed; branch Mixed/Mixed/Mixed)
+   ✓ 5.1 s steadiness                43 → 44      (master 43/43/43; branch 44/43/45)  [ranges 43–43 / 43–45]
+   ✓ 5.1 s ripple                    72 → 72      (master 72/72/72; branch 72/72/81)  [the band: every branch reading in 54–100]
+   ✓ 5.1 s rippling                   1 → 1       (master 1/1/1; branch 1/1/1)  [the band: every branch reading in 1–1]
+   ✓ 7.1 s zone                   Mixed → Mixed   (master Mixed/Mixed/Mixed; branch Mixed/Mixed/Mixed)
+   ✓ 7.1 s steadiness                43 → 44      (master 44/43/43; branch 44/43/44)  [ranges 43–44 / 43–44]
+   ✓ 7.1 s ripple                    72 → 72      (master 72/72/54; branch 72/72/63)  [the band: every branch reading in 54–100]
+   ✓ 7.1 s rippling                   1 → 1       (master 1/1/1; branch 1/1/1)  [the band: every branch reading in 1–1]
+
+GATE: every median within ±2
+log: scripts/design-verify/logs/live-2026-12-12T15-34-51.log  json: scripts/design-verify/logs/live-2026-12-12T15-34-51.json
+
+[cleanup] deleted 1 test account(s) this run created; 0 left of voxcoach-dvlive-1797089698231@example.com

@@ -26,13 +26,17 @@ SCRIPTS=(
   "desc|1|" "shot|1|" "verify|2|all" "fix|2|" "s6fr|1|" "live|1|" "live5|2|" "live6|2|" "live7|2|" "live9|2|" "modalz|1|"
   "p5|5|all" "p7|3|all" "p7signed|3|" "p8|6|all" "p9|10|" "p10|11|all" "paywall|1|" "peaks|4|" "timing|2|" "yc|7|"
 )
-reachable() { local c; c=$(curl -s -o /dev/null -m 10 -w '%{http_code}' "$SB/auth/v1/health"); [[ $c =~ ^[1-4][0-9][0-9]$ ]]; }
+reachable() { local c; c=$(curl -s -o /dev/null -m 10 -w '%{http_code}' "$SB/auth/v1/health"); [[ $c =~ ^[1-4][0-9][0-9]$ ]] || return 1
+  # On the local stack the api function must answer too (2026-12-18: the edge runtime had exited, every api call 503 on
+  # both sides, a gate run wasted): /me without a token is 401 when it is up, 503 "name resolution failed" when it is not.
+  [ "$VOX_BACKEND" = local ] || return 0
+  c=$(curl -s -o /dev/null -m 10 -w '%{http_code}' "http://127.0.0.1:54321/functions/v1/api/me"); [ "$c" = 401 ]; }
 runone() { # side n name usual args
   local side=$1 n=$2 name=$3 usual=$4 args=$5 url limit t0 pid dog res rc
   [ "$side" = base ] && url=http://localhost:8766/ || url=http://localhost:8767/
   while pmset -g batt | head -1 | grep -q "Battery Power"; do echo "$(date -u +%H:%M:%S) on battery: waiting for AC before $name" >> "$OUT/progress.txt"; sleep 300; done
-  local tries=0; while ! reachable; do tries=$((tries+1)); echo "$(date -u +%H:%M:%S) Supabase unreachable before $name, try $tries of 5" >> "$OUT/progress.txt"
-    [ $tries -ge 5 ] && { echo "$(date -u +%H:%M:%S) STOPPED: Supabase unreachable 5 times" >> "$OUT/progress.txt"; exit 2; }; sleep 60; done
+  local tries=0; while ! reachable; do tries=$((tries+1)); echo "$(date -u +%H:%M:%S) Supabase or the local api unreachable before $name, try $tries of 5" >> "$OUT/progress.txt"
+    [ $tries -ge 5 ] && { echo "$(date -u +%H:%M:%S) STOPPED: Supabase or the local api unreachable 5 times" >> "$OUT/progress.txt"; exit 2; }; sleep 60; done
   limit=$(( usual * 3 )); [ $limit -gt 30 ] && limit=30
   local attempt; for attempt in 1 2; do
   t0=$(date +%s); echo "$(date -u +%H:%M:%S) start $side $name #$n" >> "$OUT/progress.txt"

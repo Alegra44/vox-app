@@ -1,0 +1,107 @@
+Choir regress: scripts/choir-verify/logs/regress-2026-12-12T21-04-31
+
+pass  desc: runs passed base 2/2, branch 2/2 | 66 numbers compared, 0 moved | 0 variable lines (not compared) | lines only on base 0, only on branch 0
+pass  fix: runs passed base 2/2, branch 2/2 | 78 numbers compared, 0 moved | 3 variable lines (not compared) | lines only on base 0, only on branch 0
+FAIL  live: runs passed base 2/2, branch 2/2 | 144 numbers compared, 1 moved | 0 variable lines (not compared) | lines only on base 1, only on branch 1
+    moved: "    Notes held6/8 notes held within ±50 cents75PitchTypically 13 cents from the target across the 7 notes heard92Timing7/7 notes heard: your voice ar
+      slot 9: base [16,16] median 16 | branch [11,11] median 11 | moved -5, allowed ±2
+    only on base:   live sha 4b770596d425ec01 local sha b4b0e99b66e5ac37 DIFFERENT
+    only on branch: live sha b4b0e99b66e5ac37 local sha b4b0e99b66e5ac37 IDENTICAL
+FAIL  live5: runs passed base 2/2, branch 2/2 | 65 numbers compared, 1 moved | 11 variable lines (not compared) | lines only on base 1, only on branch 1
+    moved: Drowner output peak: {"peak":0.829,"peakDbfs":-1.63,"samplesOver1":0,"samples":1459200,"rmsDbfs":-11.54,"trimAfter":0.22585435211658478}
+      slot 5: base [1459200,1459200] median 1459200 | branch [1460224,1459200] median 1459712 | moved 512, allowed ±2
+    only on base:   live sha 4b770596d425ec01 local sha b4b0e99b66e5ac37 DIFFERENT
+    only on branch: live sha b4b0e99b66e5ac37 local sha b4b0e99b66e5ac37 IDENTICAL
+FAIL  live6: runs passed base 2/2, branch 2/2 | 129 numbers compared, 1 moved | 0 variable lines (not compared) | lines only on base 1, only on branch 1
+    moved: VU meters at 25 s: {"Soprano":"0%","Lead":"0%","Alto":"36%","Tenor":"0%","Bass":"36%"} | stacked output {"peak":0.829,"peakDbfs":-1.63,"pctOver":0}
+      slot 6: base [36,38] median 37 | branch [44,36] median 40 | moved 3, allowed ±2
+    only on base:   live sha 4b770596d425ec01 local sha b4b0e99b66e5ac37 DIFFERENT
+    only on branch: live sha b4b0e99b66e5ac37 local sha b4b0e99b66e5ac37 IDENTICAL
+FAIL  live7: runs passed base 2/2, branch 2/2 | 106 numbers compared, 2 moved | 6 variable lines (not compared) | lines only on base 2, only on branch 2
+    moved: │ 3       │ 4     │ 'A4'   │ 84     │ 1           │ 1744    │ 3133   │ 'held'      │ 'held'      │
+      slot 6: base [1744,1744] median 1744 | branch [1733,1744] median 1738.5 | moved -5.5, allowed ±2
+    moved: Timing 6/7 notes heard: your voice arrived in the first 40% of the note · median 11 ms after it started 93
+      slot 3: base [11,11] median 11 | branch [16,16] median 16 | moved 5, allowed ±2
+    only on base:   live HTML DIFFERENT (live 1932519 B, local 1943225 B)
+    only on base:   │ 2       │ 3     │ 'A4'   │ 182    │ 81          │ 5       │ 3133   │ 'off'       │ 'off'       │
+    only on branch: live HTML IDENTICAL to deploy/index.html
+    only on branch: │ 2       │ 3     │ 'A4'   │ 182    │ 81          │ 16      │ 3133   │ 'off'       │ 'off'       │
+FAIL  live9: runs passed base 2/2, branch 2/2 | 10 numbers compared, 1 moved | 0 variable lines (not compared), 4 not gated (network) | lines only on base 1, only on branch 1
+    moved: toast -13 ms after the run ended: Achievement unlocked: First Choir Boss Defeated
+      slot 1: base [-13,-12] median -12.5 | branch [-9,-8] median -8.5 | moved 4, allowed ±2
+    only on base:   live HTML identical to deploy/index.html: false (1932519 bytes)
+    only on branch: live HTML identical to deploy/index.html: true (1943225 bytes)
+pass  modalz: runs passed base 2/2, branch 2/2 | 18 numbers compared, 0 moved | 0 variable lines (not compared) | lines only on base 0, only on branch 0
+FAIL  p10: runs passed base 1/1, branch 2/2 | 302 numbers compared, 1 moved | 0 variable lines (not compared) | lines only on base 0, only on branch 0
+    moved: [localBackend] slow, shuffled answers: 200–1500 ms, swaps; VOX_SLOW_SEED=1818078467 (VOX_SLOW=0: off)
+      slot 3: base [1818078467] median 1818078467 | branch [1818700545,1825964515] median 1822332530 | moved 4254063, allowed ±2
+FAIL  p5: runs passed base 2/2, branch 2/2 | 889 numbers compared, 1 moved | 25 variable lines (not compared) | lines only on base 1, only on branch 2
+    moved: '    Notes held2/8 notes held within ±50 cents25PitchTypically 69 cents from the target across the 8 notes heard59Timing8/8 notes heard: your voice ar
+      slot 9: base [16,16] median 16 | branch [5,11] median 8 | moved -8, allowed ±2
+    only on base:   t=25.013 chord 8 tempo 72 | Soprano mix 0.65 fx 1 rms 0.4133 Δ0¢ | Lead mix 0.85 fx 1 rms 0.5411 Δ0¢ | Alto mix 0.7 fx 1 rms 0.4452 Δ0¢ | Tenor mix 0.7 fx 2 rms
+    only on branch: t=11.68 chord 4 tempo 72 | Soprano mix 0.65 fx 1 rms 0.4133 Δ0¢ | Lead mix 0.85 fx 2 rms 1.0822 Δ0¢ | Alto mix 0.7 fx 1 rms 0.4457 Δ0¢ | Tenor mix 0.7 fx 1 rms 
+    only on branch: t=25.019 chord 8 tempo 72 | Soprano mix 0.65 fx 1 rms 0.4134 Δ0¢ | Lead mix 0.85 fx 1 rms 0.5404 Δ0¢ | Alto mix 0.7 fx 1 rms 0.4455 Δ0¢ | Tenor mix 0.7 fx 1 rms
+FAIL  p7: runs passed base 2/2, branch 2/2 | 485 numbers compared, 2 moved | 8 variable lines (not compared) | lines only on base 4, only on branch 4
+    moved: │ 7       │ 8     │ 'G4'   │ 2      │ 24     │ 11      │ 3133   │ 'not heard' │
+      slot 6: base [11,11] median 11 | branch [21,21] median 21 | moved 10, allowed ±2
+    moved: What the mic heardMedian pitch G4 +24 cents (397.5 Hz), which is +24 cents from the target. 2 of 2 readings were within ±50 cents. Your voice was firs
+      slot 8: base [11,11] median 11 | branch [21,21] median 21 | moved 10, allowed ±2
+    only on base:   [passport] Monde Chorale Hymne de démo Répéter Labo du chant Entraîneurs Votre chœur Passeport Passeport Chorale Comment c'est mesuré Bilan d'ensemble VOIX PRÊT
+    only on base:   [passport] Mundo Coral Himno de demostración Ensayar Laboratorio Entrenadores Tu coro Pasaporte Pasaporte Coral Cómo se mide Récord de conjunto VOCES LISTAS 1 d
+    only on base:   [passport] Koro Dünyası Demo İlahi Çalış Şarkı Lab Antrenörler Korunuz Pasaport Koro Pasaportu Nasıl ölçülüyor Topluluk sicili HAZIR PARTİLER 10 partiden 1 hazı
+    only on base:   [passport] Choir World Demo Hymn Rehearse Song Lab Trainers Your Choir Passport Choir Passport How this is measured Ensemble record PARTS READY 1 of 10 (2 devel
+    only on branch: [passport] Monde Chorale Hymne de démo Répéter Labo du chant Entraîneurs Votre chœur Passeport Passeport Chorale Comment c'est mesuré Bilan d'ensemble VOIX PRÊT
+    only on branch: [passport] Mundo Coral Himno de demostración Ensayar Laboratorio Entrenadores Tu coro Pasaporte Pasaporte Coral Cómo se mide Récord de conjunto VOCES LISTAS 1 d
+    only on branch: [passport] Koro Dünyası Demo İlahi Çalış Şarkı Lab Antrenörler Korunuz Pasaport Koro Pasaportu Nasıl ölçülüyor Topluluk sicili HAZIR PARTİLER 15 partiden 1 hazı
+    only on branch: [passport] Choir World Demo Hymn Rehearse Song Lab Trainers Your Choir Passport Choir Passport How this is measured Ensemble record PARTS READY 1 of 15 (2 devel
+pass  p7signed: runs passed base 2/2, branch 2/2 | 116 numbers compared, 0 moved | 2 variable lines (not compared) | lines only on base 1, only on branch 2
+    only on base:   #9 HTTP 200 | sent==returned: false (keys sorted: true) | returned parts.hymn.Alto: {"hm":[100,null,null,null,null,null],"snap":{"hm":0,"ts":null,"bosses":0,"le
+    only on branch: #9 HTTP 200 | sent==returned: true (keys sorted: true) | returned parts.hymn.Alto: {"hm":[100,null,null,null,null,null],"snap":{"hm":0,"ts":null,"bosses":0,"lev
+    only on branch: #10 HTTP 200 | sent==returned: true (keys sorted: true) | returned parts.hymn.Alto: {"hm":[100,null,null,null,null,null],"snap":{"hm":0,"ts":null,"bosses":0,"le
+pass  p8: runs passed base 2/2, branch 2/2 | 146 numbers compared, 0 moved | 0 variable lines (not compared) | lines only on base 0, only on branch 0
+pass  p9: runs passed base 2/2, branch 2/2 | 210 numbers compared, 0 moved | 2 variable lines (not compared) | lines only on base 0, only on branch 0
+FAIL  paywall: runs passed base 1/1, branch 1/1 | 31 numbers compared, 1 moved | 0 variable lines (not compared) | lines only on base 0, only on branch 0
+    moved: [localBackend] slow, shuffled answers: 200–1500 ms, swaps; VOX_SLOW_SEED=1819326502 (VOX_SLOW=0: off)
+      slot 3: base [1819326502] median 1819326502 | branch [1819385933] median 1819385933 | moved 59431, allowed ±2
+FAIL  peaks: runs passed base 1/1, branch 1/1 | 94 numbers compared, 1 moved | 0 variable lines (not compared) | lines only on base 0, only on branch 0
+    moved: [localBackend] slow, shuffled answers: 200–1500 ms, swaps; VOX_SLOW_SEED=1819443657 (VOX_SLOW=0: off)
+      slot 3: base [1819443657] median 1819443657 | branch [1819688816] median 1819688816 | moved 245159, allowed ±2
+pass  s6fr: runs passed base 2/2, branch 2/2 | 66 numbers compared, 0 moved | 0 variable lines (not compared) | lines only on base 0, only on branch 0
+pass  shot: runs passed base 2/2, branch 2/2 | 8 numbers compared, 0 moved | 0 variable lines (not compared) | lines only on base 0, only on branch 0
+FAIL  timing: runs passed base 1/1, branch 1/1 | 56 numbers compared, 3 moved | 0 variable lines (not compared) | lines only on base 0, only on branch 0
+    moved: [localBackend] slow, shuffled answers: 200–1500 ms, swaps; VOX_SLOW_SEED=1819932039 (VOX_SLOW=0: off)
+      slot 3: base [1819932039] median 1819932039 | branch [1820033452] median 1820033452 | moved 101413, allowed ±2
+    moved: entrance: injected [0,60,-50,20,-120,100,0,35] measured [17,80,-29,40,-100,120,20,55] error ms [17,20,21,20,20,20,20,20] maxAbs 21
+      slot 9: base [17] median 17 | branch [20] median 20 | moved 3, allowed ±2
+    moved: entrance: injected [0,60,-50,20,-120,100,0,35] measured [17,80,-29,40,-100,120,20,55] error ms [17,20,21,20,20,20,20,20] maxAbs 21
+      slot 17: base [17] median 17 | branch [20] median 20 | moved 3, allowed ±2
+pass  verify: runs passed base 2/2, branch 2/2 | 409 numbers compared, 0 moved | 6 variable lines (not compared) | lines only on base 1, only on branch 1
+    only on base:   stage 6 {"Soprano":0,"Lead":0,"Alto":0,"Tenor":0,"Bass":0} {"status":"Stage 6 — chord 1/8","acOn":true,"notesVisible":false,"level":0,"readout":"0.000"} | count
+    only on branch: stage 6 {"Soprano":0,"Lead":0,"Alto":0,"Tenor":0,"Bass":0} {"status":"Stage 6 — chord 1/8","acOn":true,"notesVisible":false,"level":0,"readout":"0.000"} | count
+FAIL  yc: runs passed base 1/1, branch 1/1 | 460 numbers compared, 12 moved | 0 variable lines (not compared) | lines only on base 0, only on branch 0
+    moved: [localBackend] slow, shuffled answers: 200–1500 ms, swaps; VOX_SLOW_SEED=1820134535 (VOX_SLOW=0: off)
+      slot 3: base [1820134535] median 1820134535 | branch [1820575725] median 1820575725 | moved 441190, allowed ±2
+    moved: MICTAKE {"levelDb":-16.3,"p5Db":-16.7,"p95Db":-15.8,"gaps":0,"longestGapMs":0,"windows":1333,"spanS":26.67,"song":26.67,"peakDb":-6.4,"mime":"audio/we
+      slot 15: base [2584576] median 2584576 | branch [2580480] median 2580480 | moved -4096, allowed ±2
+    moved: Recorded Alto: status ["Recording Alto — count-in…","Recording Alto — chord 2/8"] → Alto saved. | take {"lead":3.4133,"peak":0.594,"dur":27.19,"mime":
+      slot 8: base [73.7] median 73.7 | branch [67.7] median 67.7 | moved -6, allowed ±2
+    moved: Recorded Alto: status ["Recording Alto — count-in…","Recording Alto — chord 2/8"] → Alto saved. | take {"lead":3.4133,"peak":0.594,"dur":27.19,"mime":
+      slot 11: base [74.3] median 74.3 | branch [68.3] median 68.3 | moved -6, allowed ±2
+    moved: VU meters at 25 s: {"Soprano":"0%","Lead":"0%","Alto":"37%","Tenor":"0%","Bass":"36%"} | stacked output {"peak":0.766,"peakDbfs":-2.31,"pctOver":0}
+      slot 6: base [36] median 36 | branch [42] median 42 | moved 6, allowed ±2
+    moved: Recorded Soprano: status ["Recording Soprano — count-in…","Recording Soprano — chord 2/8"] → Soprano saved. | take {"lead":3.4133,"peak":1.589,"dur":2
+      slot 5: base [135] median 135 | branch [141] median 141 | moved 6, allowed ±2
+    moved: Recorded Soprano: status ["Recording Soprano — count-in…","Recording Soprano — chord 2/8"] → Soprano saved. | take {"lead":3.4133,"peak":1.589,"dur":2
+      slot 8: base [75.7] median 75.7 | branch [65.7] median 65.7 | moved -10, allowed ±2
+    moved: Recorded Soprano: status ["Recording Soprano — count-in…","Recording Soprano — chord 2/8"] → Soprano saved. | take {"lead":3.4133,"peak":1.589,"dur":2
+      slot 11: base [74.3] median 74.3 | branch [64.3] median 64.3 | moved -10, allowed ±2
+    moved: Recorded Tenor: status ["Recording Tenor — count-in…","Recording Tenor — chord 2/8"] → Tenor saved. | take {"lead":3.4133,"peak":1.085,"dur":27.19,"mi
+      slot 11: base [64.3] median 64.3 | branch [67.3] median 67.3 | moved 3, allowed ±2
+    moved: VU meters at 25 s: {"Soprano":"66%","Lead":"87%","Alto":"37%","Tenor":"67%","Bass":"36%"} | stacked output {"peak":0.732,"peakDbfs":-2.71,"pctOver":0}
+      slot 3: base [87] median 87 | branch [92] median 92 | moved 5, allowed ±2
+    moved: VU meters at 25 s: {"Soprano":"66%","Lead":"87%","Alto":"37%","Tenor":"67%","Bass":"36%"} | stacked output {"peak":0.732,"peakDbfs":-2.71,"pctOver":0}
+      slot 5: base [67] median 67 | branch [73] median 73 | moved 6, allowed ±2
+    moved: VU meters at 25 s: {"Soprano":"66%","Lead":"87%","Alto":"37%","Tenor":"67%","Bass":"36%"} | stacked output {"peak":0.732,"peakDbfs":-2.71,"pctOver":0}
+      slot 6: base [36] median 36 | branch [39] median 39 | moved 3, allowed ±2
+
+GATE: FAIL (12 of 21 scripts)

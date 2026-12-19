@@ -1,0 +1,595 @@
+Choir regress: scripts/choir-verify/logs/regress-2026-12-18T18-38-01 (A/A ranges scripts/choir-verify/aa-ranges.json)
+
+pass  desc: runs passed base 3/3, branch 3/3 | 66 numbers compared, 0 moved | 0 variable lines (not compared) | lines only on base 0, only on branch 0
+pass  fix: runs passed base 3/3, branch 3/3 | 78 numbers compared, 0 moved | 3 variable lines (not compared) | lines only on base 0, only on branch 0
+pass  live: runs passed base 3/3, branch 3/3 | 144 numbers compared, 0 moved | 0 variable lines (not compared) | lines only on base 1, only on branch 1
+    only on base:   live sha 4b770596d425ec01 local sha 27469e38cd1921c4 DIFFERENT
+    only on branch: live sha 27469e38cd1921c4 local sha 27469e38cd1921c4 IDENTICAL
+FAIL  live5: runs passed base 3/3, branch 3/3 | 142 numbers compared, 22 moved | 21 variable lines (not compared) | lines only on base 1, only on branch 1
+    moved: '    at apiFetch (http://localhost:8766/:7022:15)\n' +
+      slot 2: base [7022,7022,7022] median 7022 | branch [7078,7078,7078] median 7078 | moved 56, allowed ±2
+    moved: '    at async loadProfile (http://localhost:8766/:14370:17)\n' +
+      slot 2: base [14370,14370,14370] median 14370 | branch [14630,14630,14630] median 14630 | moved 260, allowed ±2
+    moved: '    at async onSignedIn (http://localhost:8766/:14984:3)\n' +
+      slot 2: base [14984,14984,14984] median 14984 | branch [15244,15244,15244] median 15244 | moved 260, allowed ±2
+    moved: '    at async HTMLButtonElement.<anonymous> (http://localhost:8766/:15036:5)',
+      slot 2: base [15036,15036,15036] median 15036 | branch [15296,15296,15296] median 15296 | moved 260, allowed ±2
+    moved: '    at apiFetch (http://localhost:8766/:7022:15)\n' +
+      slot 2: base [7022,7022,7022] median 7022 | branch [7078,7078,7078] median 7078 | moved 56, allowed ±2
+    moved: '    at async loadProgress (http://localhost:8766/:14413:19)\n' +
+      slot 2: base [14413,14413,14413] median 14413 | branch [14673,14673,14673] median 14673 | moved 260, allowed ±2
+    moved: '    at async onSignedIn (http://localhost:8766/:14984:3)\n' +
+      slot 2: base [14984,14984,14984] median 14984 | branch [15244,15244,15244] median 15244 | moved 260, allowed ±2
+    moved: '    at async HTMLButtonElement.<anonymous> (http://localhost:8766/:15036:5)',
+      slot 2: base [15036,15036,15036] median 15036 | branch [15296,15296,15296] median 15296 | moved 260, allowed ±2
+    moved: '    at apiFetch (http://localhost:8766/:7022:15)\n' +
+      slot 2: base [7022,7022,7022] median 7022 | branch [7078,7078,7078] median 7078 | moved 56, allowed ±2
+    moved: '    at async vlFetchDayOnce (http://localhost:8766/:15555:14)\n' +
+      slot 2: base [15555,15555,15555] median 15555 | branch [15815,15815,15815] median 15815 | moved 260, allowed ±2
+    moved: '    at async vlFetchDay (http://localhost:8766/:15542:16)\n' +
+      slot 2: base [15542,15542,15542] median 15542 | branch [15802,15802,15802] median 15802 | moved 260, allowed ±2
+    moved: '    at async loadVocalLoadToday (http://localhost:8766/:15587:16)',
+      slot 2: base [15587,15587,15587] median 15587 | branch [15847,15847,15847] median 15847 | moved 260, allowed ±2
+    moved: '    at apiFetch (http://localhost:8766/:7022:15)\n' +
+      slot 2: base [7022,7022,7022] median 7022 | branch [7078,7078,7078] median 7078 | moved 56, allowed ±2
+    moved: '    at apiFetch (http://localhost:8766/:7022:15)\n' +
+      slot 2: base [7022,7022,7022] median 7022 | branch [7078,7078,7078] median 7078 | moved 56, allowed ±2
+    moved: '    at async vlFetchDayOnce (http://localhost:8766/:15555:14)\n' +
+      slot 2: base [15555,15555,15555] median 15555 | branch [15815,15815,15815] median 15815 | moved 260, allowed ±2
+    moved: '    at async vlFetchDay (http://localhost:8766/:15542:16)',
+      slot 2: base [15542,15542,15542] median 15542 | branch [15802,15802,15802] median 15802 | moved 260, allowed ±2
+    moved: '    at apiFetch (http://localhost:8766/:7022:15)\n' +
+      slot 2: base [7022,7022,7022] median 7022 | branch [7078,7078,7078] median 7078 | moved 56, allowed ±2
+    moved: '    at apiFetch (http://localhost:8766/:7022:15)\n' +
+      slot 2: base [7022,7022,7022] median 7022 | branch [7078,7078,7078] median 7078 | moved 56, allowed ±2
+    moved: '    at apiFetch (http://localhost:8766/:7022:15)\n' +
+      slot 2: base [7022,7022,7022] median 7022 | branch [7078,7078,7078] median 7078 | moved 56, allowed ±2
+    moved: '    at async vlFetchDayOnce (http://localhost:8766/:15555:14)\n' +
+      slot 2: base [15555,15555,15555] median 15555 | branch [15815,15815,15815] median 15815 | moved 260, allowed ±2
+    moved: '    at async vlFetchDay (http://localhost:8766/:15542:16)',
+      slot 2: base [15542,15542,15542] median 15542 | branch [15802,15802,15802] median 15802 | moved 260, allowed ±2
+    moved: '    at apiFetch (http://localhost:8766/:7022:15)\n' +
+      slot 2: base [7022,7022,7022] median 7022 | branch [7078,7078,7078] median 7078 | moved 56, allowed ±2
+    only on base:   live sha 4b770596d425ec01 local sha 27469e38cd1921c4 DIFFERENT
+    only on branch: live sha 27469e38cd1921c4 local sha 27469e38cd1921c4 IDENTICAL
+FAIL  live6: runs passed base 3/3, branch 3/3 | 192 numbers compared, 17 moved | 4 variable lines (not compared) | lines only on base 1, only on branch 1
+    moved: '    at async loadProfile (http://localhost:8766/:14370:17)\n' +
+      slot 2: base [14370,14370,14370] median 14370 | branch [14630,14630,14630] median 14630 | moved 260, allowed ±2
+    moved: '    at async onSignedIn (http://localhost:8766/:14984:3)\n' +
+      slot 2: base [14984,14984,14984] median 14984 | branch [15244,15244,15244] median 15244 | moved 260, allowed ±2
+    moved: '    at async HTMLButtonElement.<anonymous> (http://localhost:8766/:15036:5)',
+      slot 2: base [15036,15036,15036] median 15036 | branch [15296,15296,15296] median 15296 | moved 260, allowed ±2
+    moved: '    at async loadProgress (http://localhost:8766/:14413:19)\n' +
+      slot 2: base [14413,14413,14413] median 14413 | branch [14673,14673,14673] median 14673 | moved 260, allowed ±2
+    moved: '    at async onSignedIn (http://localhost:8766/:14984:3)\n' +
+      slot 2: base [14984,14984,14984] median 14984 | branch [15244,15244,15244] median 15244 | moved 260, allowed ±2
+    moved: '    at async HTMLButtonElement.<anonymous> (http://localhost:8766/:15036:5)',
+      slot 2: base [15036,15036,15036] median 15036 | branch [15296,15296,15296] median 15296 | moved 260, allowed ±2
+    moved: '    at async vlFetchDayOnce (http://localhost:8766/:15555:14)\n' +
+      slot 2: base [15555,15555,15555] median 15555 | branch [15815,15815,15815] median 15815 | moved 260, allowed ±2
+    moved: '    at async vlFetchDay (http://localhost:8766/:15542:16)\n' +
+      slot 2: base [15542,15542,15542] median 15542 | branch [15802,15802,15802] median 15802 | moved 260, allowed ±2
+    moved: '    at async loadVocalLoadToday (http://localhost:8766/:15587:16)',
+      slot 2: base [15587,15587,15587] median 15587 | branch [15847,15847,15847] median 15847 | moved 260, allowed ±2
+    moved: '    at async http://localhost:8766/:14475:21',
+      slot 2: base [14475,14475,14475] median 14475 | branch [14735,14735,14735] median 14735 | moved 260, allowed ±2
+    moved: '    at async vlFetchDayOnce (http://localhost:8766/:15555:14)\n' +
+      slot 2: base [15555,15555,15555] median 15555 | branch [15815,15815,15815] median 15815 | moved 260, allowed ±2
+    moved: '    at async vlFetchDay (http://localhost:8766/:15542:16)',
+      slot 2: base [15542,15542,15542] median 15542 | branch [15802,15802,15802] median 15802 | moved 260, allowed ±2
+    moved: '    at async http://localhost:8766/:14475:21',
+      slot 2: base [14475,14475,14475] median 14475 | branch [14735,14735,14735] median 14735 | moved 260, allowed ±2
+    moved: '    at async http://localhost:8766/:14475:21',
+      slot 2: base [14475,14475,14475] median 14475 | branch [14735,14735,14735] median 14735 | moved 260, allowed ±2
+    moved: '    at async vlFetchDayOnce (http://localhost:8766/:15555:14)\n' +
+      slot 2: base [15555,15555,15555] median 15555 | branch [15815,15815,15815] median 15815 | moved 260, allowed ±2
+    moved: '    at async vlFetchDay (http://localhost:8766/:15542:16)',
+      slot 2: base [15542,15542,15542] median 15542 | branch [15802,15802,15802] median 15802 | moved 260, allowed ±2
+    moved: '    at async http://localhost:8766/:14475:21',
+      slot 2: base [14475,14475,14475] median 14475 | branch [14735,14735,14735] median 14735 | moved 260, allowed ±2
+    only on base:   live sha 4b770596d425ec01 local sha 27469e38cd1921c4 DIFFERENT
+    only on branch: live sha 27469e38cd1921c4 local sha 27469e38cd1921c4 IDENTICAL
+FAIL  live7: runs passed base 3/3, branch 3/3 | 103 numbers compared, 8 moved | 18 variable lines (not compared) | lines only on base 1, only on branch 2
+    moved: '    at async loadProfile (http://localhost:8766/:14370:17)\n' +
+      slot 2: base [14370,14370,14370] median 14370 | branch [14630,14630,14630] median 14630 | moved 260, allowed ±2
+    moved: '    at async HTMLButtonElement.<anonymous> (http://localhost:8766/:15036:5)',
+      slot 2: base [15036,15036,15036] median 15036 | branch [15296,15296,15296] median 15296 | moved 260, allowed ±2
+    moved: '    at async HTMLButtonElement.<anonymous> (http://localhost:8766/:15036:5)',
+      slot 2: base [15036,15036,15036] median 15036 | branch [15296,15296,15296] median 15296 | moved 260, allowed ±2
+    moved: '    at async vlFetchDayOnce (http://localhost:8766/:15555:14)\n' +
+      slot 2: base [15555,15555,15555] median 15555 | branch [15815,15815,15815] median 15815 | moved 260, allowed ±2
+    moved: '    at async vlFetchDay (http://localhost:8766/:15542:16)\n' +
+      slot 2: base [15542,15542,15542] median 15542 | branch [15802,15802,15802] median 15802 | moved 260, allowed ±2
+    moved: '    at async loadVocalLoadToday (http://localhost:8766/:15587:16)',
+      slot 2: base [15587,15587,15587] median 15587 | branch [15847,15847,15847] median 15847 | moved 260, allowed ±2
+    moved: '    at async vlFetchDayOnce (http://localhost:8766/:15555:14)\n' +
+      slot 2: base [15555,15555,15555] median 15555 | branch [15815,15815,15815] median 15815 | moved 260, allowed ±2
+    moved: '    at async vlFetchDay (http://localhost:8766/:15542:16)',
+      slot 2: base [15542,15542,15542] median 15542 | branch [15802,15802,15802] median 15802 | moved 260, allowed ±2
+    only on base:   live HTML DIFFERENT (live 1932519 B, local 1992521 B)
+    only on branch: live HTML IDENTICAL to deploy/index.html
+    only on branch: │ 1       │ 2     │ 'B4'   │ 182    │ 21          │ 5       │ 3133   │ 'held'      │ 'held'      │
+pass  live9: runs passed base 3/3, branch 3/3 | 9 numbers compared, 0 moved | 0 variable lines (not compared) | lines only on base 1, only on branch 1
+    only on base:   live HTML identical to deploy/index.html: false (1932519 bytes)
+    only on branch: live HTML identical to deploy/index.html: true (1992521 bytes)
+pass  modalz: runs passed base 3/3, branch 3/3 | 18 numbers compared, 0 moved | 0 variable lines (not compared) | lines only on base 0, only on branch 0
+pass  p10: runs passed base 0/3, branch 0/3 | 0 numbers compared, 0 moved | 0 variable lines (not compared) | lines only on base 0, only on branch 0
+FAIL  p5: runs passed base 3/3, branch 3/3 | 966 numbers compared, 38 moved | 40 variable lines (not compared) | lines only on base 0, only on branch 1
+    moved: '    Notes held1/8 notes held within ±50 cents13PitchTypically 2 cents from the target across the 1 notes heard99Timing1/1 notes heard: your voice arr
+      slot 9: base [5,5,5] median 5 | branch [11,16,11] median 11 | moved 6, allowed ±2
+    moved: '    25%\n' +
+      slot 1: base [25,25,25] median 25 | branch [38,50,50] median 50 | moved 25, allowed ±2
+    moved: '    Notes held2/8 notes held within ±50 cents25PitchTypically 69 cents from the target across the 8 notes heard59Timing8/8 notes heard: your voice ar
+      slot 3: base [25,25,25] median 25 | branch [38,50,50] median 50 | moved 25, allowed ±2
+    moved: '    Notes held2/8 notes held within ±50 cents25PitchTypically 69 cents from the target across the 8 notes heard59Timing8/8 notes heard: your voice ar
+      slot 4: base [69,69,69] median 69 | branch [58,47,47] median 47 | moved -22, allowed ±2
+    moved: '    Notes held2/8 notes held within ±50 cents25PitchTypically 69 cents from the target across the 8 notes heard59Timing8/8 notes heard: your voice ar
+      slot 6: base [59,59,59] median 59 | branch [65,72,72] median 72 | moved 13, allowed ±2
+    moved: "    Work on notes held next: it's your lowest (25).\n" +
+      slot 1: base [25,25,25] median 25 | branch [38,50,50] median 50 | moved 25, allowed ±2
+    moved: '    25%\n' +
+      slot 1: base [25,25,25] median 25 | branch [38,50,50] median 50 | moved 25, allowed ±2
+    moved: '    25%\n' +
+      slot 1: base [25,25,25] median 25 | branch [38,50,50] median 50 | moved 25, allowed ±2
+    moved: '    25%\n' +
+      slot 1: base [25,25,25] median 25 | branch [38,50,50] median 50 | moved 25, allowed ±2
+    moved: '    25%\n' +
+      slot 1: base [25,25,25] median 25 | branch [38,50,50] median 50 | moved 25, allowed ±2
+    moved: '    at async loadProgress (http://localhost:8766/:14413:19)\n' +
+      slot 2: base [14413,14413,14413] median 14413 | branch [14673,14673,14673] median 14673 | moved 260, allowed ±2
+    moved: '    at async onSignedIn (http://localhost:8766/:14984:3)\n' +
+      slot 2: base [14984,14984,14984] median 14984 | branch [15244,15244,15244] median 15244 | moved 260, allowed ±2
+    moved: '    at async HTMLButtonElement.<anonymous> (http://localhost:8766/:15036:5)',
+      slot 2: base [15036,15036,15036] median 15036 | branch [15296,15296,15296] median 15296 | moved 260, allowed ±2
+    moved: '    at async loadProfile (http://localhost:8766/:14370:17)\n' +
+      slot 2: base [14370,14370,14370] median 14370 | branch [14630,14630,14630] median 14630 | moved 260, allowed ±2
+    moved: '    at async onSignedIn (http://localhost:8766/:14984:3)\n' +
+      slot 2: base [14984,14984,14984] median 14984 | branch [15244,15244,15244] median 15244 | moved 260, allowed ±2
+    moved: '    at async HTMLButtonElement.<anonymous> (http://localhost:8766/:15036:5)',
+      slot 2: base [15036,15036,15036] median 15036 | branch [15296,15296,15296] median 15296 | moved 260, allowed ±2
+    moved: '    at async vlFetchDayOnce (http://localhost:8766/:15555:14)\n' +
+      slot 2: base [15555,15555,15555] median 15555 | branch [15815,15815,15815] median 15815 | moved 260, allowed ±2
+    moved: '    at async vlFetchDay (http://localhost:8766/:15542:16)\n' +
+      slot 2: base [15542,15542,15542] median 15542 | branch [15802,15802,15802] median 15802 | moved 260, allowed ±2
+    moved: '    at async loadVocalLoadToday (http://localhost:8766/:15587:16)',
+      slot 2: base [15587,15587,15587] median 15587 | branch [15847,15847,15847] median 15847 | moved 260, allowed ±2
+    moved: '    at async vlFetchDayOnce (http://localhost:8766/:15555:14)\n' +
+      slot 2: base [15555,15555,15555] median 15555 | branch [15815,15815,15815] median 15815 | moved 260, allowed ±2
+    moved: '    at async vlFetchDay (http://localhost:8766/:15542:16)',
+      slot 2: base [15542,15542,15542] median 15542 | branch [15802,15802,15802] median 15802 | moved 260, allowed ±2
+    moved: '    at async http://localhost:8766/:14475:21',
+      slot 2: base [14475,14475,14475] median 14475 | branch [14735,14735,14735] median 14735 | moved 260, allowed ±2
+    moved: '    at async http://localhost:8766/:14475:21',
+      slot 2: base [14475,14475,14475] median 14475 | branch [14735,14735,14735] median 14735 | moved 260, allowed ±2
+    moved: '    at async vlFetchDayOnce (http://localhost:8766/:15555:14)\n' +
+      slot 2: base [15555,15555,15555] median 15555 | branch [15815,15815,15815] median 15815 | moved 260, allowed ±2
+    moved: '    at async vlFetchDay (http://localhost:8766/:15542:16)',
+      slot 2: base [15542,15542,15542] median 15542 | branch [15802,15802,15802] median 15802 | moved 260, allowed ±2
+    moved: '    at async http://localhost:8766/:14475:21',
+      slot 2: base [14475,14475,14475] median 14475 | branch [14735,14735,14735] median 14735 | moved 260, allowed ±2
+    moved: '    at async vlFetchDayOnce (http://localhost:8766/:15555:14)\n' +
+      slot 2: base [15555,15555,15555] median 15555 | branch [15815,15815,15815] median 15815 | moved 260, allowed ±2
+    moved: '    at async vlFetchDay (http://localhost:8766/:15542:16)',
+      slot 2: base [15542,15542,15542] median 15542 | branch [15802,15802,15802] median 15802 | moved 260, allowed ±2
+    moved: '    at async http://localhost:8766/:14475:21',
+      slot 2: base [14475,14475,14475] median 14475 | branch [14735,14735,14735] median 14735 | moved 260, allowed ±2
+    moved: '    at async vlFetchDayOnce (http://localhost:8766/:15555:14)\n' +
+      slot 2: base [15555,15555,15555] median 15555 | branch [15815,15815,15815] median 15815 | moved 260, allowed ±2
+    moved: '    at async vlFetchDay (http://localhost:8766/:15542:16)',
+      slot 2: base [15542,15542,15542] median 15542 | branch [15802,15802,15802] median 15802 | moved 260, allowed ±2
+    moved: '    at async vlFetchDayOnce (http://localhost:8766/:15555:14)\n' +
+      slot 2: base [15555,15555,15555] median 15555 | branch [15815,15815,15815] median 15815 | moved 260, allowed ±2
+    moved: '    at async vlFetchDay (http://localhost:8766/:15542:16)',
+      slot 2: base [15542,15542,15542] median 15542 | branch [15802,15802,15802] median 15802 | moved 260, allowed ±2
+    moved: '    at async vlFetchDayOnce (http://localhost:8766/:15555:14)\n' +
+      slot 2: base [15555,15555,15555] median 15555 | branch [15815,15815,15815] median 15815 | moved 260, allowed ±2
+    moved: '    at async vlFetchDay (http://localhost:8766/:15542:16)',
+      slot 2: base [15542,15542,15542] median 15542 | branch [15802,15802,15802] median 15802 | moved 260, allowed ±2
+    moved: '    at async http://localhost:8766/:14475:21',
+      slot 2: base [14475,14475,14475] median 14475 | branch [14735,14735,14735] median 14735 | moved 260, allowed ±2
+    moved: '    at async vlFetchDayOnce (http://localhost:8766/:15555:14)\n' +
+      slot 2: base [15555,15555,15555] median 15555 | branch [15815,15815,15815] median 15815 | moved 260, allowed ±2
+    moved: '    at async vlFetchDay (http://localhost:8766/:15542:16)',
+      slot 2: base [15542,15542,15542] median 15542 | branch [15802,15802,15802] median 15802 | moved 260, allowed ±2
+    only on branch: t=5.019 chord 2 tempo 72 | Soprano mix 0.65 fx 1 rms 0.4134 Δ-35¢ | Lead mix 0.85 fx 1 rms 0.5415 Δ-35¢ | Alto mix 0.7 fx 1 rms 0.4448 Δ0¢ | Tenor mix 0.7 fx 1 
+FAIL  p7: runs passed base 3/3, branch 3/3 | 544 numbers compared, 25 moved | 23 variable lines (not compared) | lines only on base 4, only on branch 4
+    moved: '    at apiFetch (http://localhost:8766/:7022:15)\n' +
+      slot 2: base [7022,7022,7022] median 7022 | branch [7078,7078,7078] median 7078 | moved 56, allowed ±2
+    moved: '    at async loadProfile (http://localhost:8766/:14370:17)\n' +
+      slot 2: base [14370,14370,14370] median 14370 | branch [14630,14630,14630] median 14630 | moved 260, allowed ±2
+    moved: '    at async onSignedIn (http://localhost:8766/:14984:3)\n' +
+      slot 2: base [14984,14984,14984] median 14984 | branch [15244,15244,15244] median 15244 | moved 260, allowed ±2
+    moved: '    at async HTMLButtonElement.<anonymous> (http://localhost:8766/:15036:5)',
+      slot 2: base [15036,15036,15036] median 15036 | branch [15296,15296,15296] median 15296 | moved 260, allowed ±2
+    moved: '    at apiFetch (http://localhost:8766/:7022:15)\n' +
+      slot 2: base [7022,7022,7022] median 7022 | branch [7078,7078,7078] median 7078 | moved 56, allowed ±2
+    moved: '    at async vlFetchDayOnce (http://localhost:8766/:15555:14)\n' +
+      slot 2: base [15555,15555,15555] median 15555 | branch [15815,15815,15815] median 15815 | moved 260, allowed ±2
+    moved: '    at async vlFetchDay (http://localhost:8766/:15542:16)\n' +
+      slot 2: base [15542,15542,15542] median 15542 | branch [15802,15802,15802] median 15802 | moved 260, allowed ±2
+    moved: '    at async loadVocalLoadToday (http://localhost:8766/:15587:16)',
+      slot 2: base [15587,15587,15587] median 15587 | branch [15847,15847,15847] median 15847 | moved 260, allowed ±2
+    moved: '    at apiFetch (http://localhost:8766/:7022:15)\n' +
+      slot 2: base [7022,7022,7022] median 7022 | branch [7078,7078,7078] median 7078 | moved 56, allowed ±2
+    moved: '    at async vlFetchDayOnce (http://localhost:8766/:15555:14)\n' +
+      slot 2: base [15555,15555,15555] median 15555 | branch [15815,15815,15815] median 15815 | moved 260, allowed ±2
+    moved: '    at async vlFetchDay (http://localhost:8766/:15542:16)',
+      slot 2: base [15542,15542,15542] median 15542 | branch [15802,15802,15802] median 15802 | moved 260, allowed ±2
+    moved: '    at apiFetch (http://localhost:8766/:7022:15)\n' +
+      slot 2: base [7022,7022,7022] median 7022 | branch [7078,7078,7078] median 7078 | moved 56, allowed ±2
+    moved: '    at apiFetch (http://localhost:8766/:7022:15)\n' +
+      slot 2: base [7022,7022,7022] median 7022 | branch [7078,7078,7078] median 7078 | moved 56, allowed ±2
+    moved: '    at apiFetch (http://localhost:8766/:7022:15)\n' +
+      slot 2: base [7022,7022,7022] median 7022 | branch [7078,7078,7078] median 7078 | moved 56, allowed ±2
+    moved: '    at apiFetch (http://localhost:8766/:7022:15)\n' +
+      slot 2: base [7022,7022,7022] median 7022 | branch [7078,7078,7078] median 7078 | moved 56, allowed ±2
+    moved: '    at async vlFetchDayOnce (http://localhost:8766/:15555:14)\n' +
+      slot 2: base [15555,15555,15555] median 15555 | branch [15815,15815,15815] median 15815 | moved 260, allowed ±2
+    moved: '    at async vlFetchDay (http://localhost:8766/:15542:16)',
+      slot 2: base [15542,15542,15542] median 15542 | branch [15802,15802,15802] median 15802 | moved 260, allowed ±2
+    moved: '    at apiFetch (http://localhost:8766/:7022:15)\n' +
+      slot 2: base [7022,7022,7022] median 7022 | branch [7078,7078,7078] median 7078 | moved 56, allowed ±2
+    moved: '    at apiFetch (http://localhost:8766/:7022:15)\n' +
+      slot 2: base [7022,7022,7022] median 7022 | branch [7078,7078,7078] median 7078 | moved 56, allowed ±2
+    moved: '    at async vlFetchDayOnce (http://localhost:8766/:15555:14)\n' +
+      slot 2: base [15555,15555,15555] median 15555 | branch [15815,15815,15815] median 15815 | moved 260, allowed ±2
+    moved: '    at async vlFetchDay (http://localhost:8766/:15542:16)',
+      slot 2: base [15542,15542,15542] median 15542 | branch [15802,15802,15802] median 15802 | moved 260, allowed ±2
+    moved: '    at apiFetch (http://localhost:8766/:7022:15)\n' +
+      slot 2: base [7022,7022,7022] median 7022 | branch [7078,7078,7078] median 7078 | moved 56, allowed ±2
+    moved: '    at async vlFetchDayOnce (http://localhost:8766/:15555:14)\n' +
+      slot 2: base [15555,15555,15555] median 15555 | branch [15815,15815,15815] median 15815 | moved 260, allowed ±2
+    moved: '    at async vlFetchDay (http://localhost:8766/:15542:16)',
+      slot 2: base [15542,15542,15542] median 15542 | branch [15802,15802,15802] median 15802 | moved 260, allowed ±2
+    moved: '    at apiFetch (http://localhost:8766/:7022:15)\n' +
+      slot 2: base [7022,7022,7022] median 7022 | branch [7078,7078,7078] median 7078 | moved 56, allowed ±2
+    only on base:   [passport] Monde Chorale Hymne de démo Répéter Labo du chant Entraîneurs Votre chœur Passeport Passeport Chorale Comment c'est mesuré Bilan d'ensemble VOIX PRÊT
+    only on base:   [passport] Mundo Coral Himno de demostración Ensayar Laboratorio Entrenadores Tu coro Pasaporte Pasaporte Coral Cómo se mide Récord de conjunto VOCES LISTAS 1 d
+    only on base:   [passport] Koro Dünyası Demo İlahi Çalış Şarkı Lab Antrenörler Korunuz Pasaport Koro Pasaportu Nasıl ölçülüyor Topluluk sicili HAZIR PARTİLER 10 partiden 1 hazı
+    only on base:   [passport] Choir World Demo Hymn Rehearse Song Lab Trainers Your Choir Passport Choir Passport How this is measured Ensemble record PARTS READY 1 of 10 (2 devel
+    only on branch: [passport] Monde Chorale Hymne de démo Répéter Labo du chant Entraîneurs Votre chœur Passeport Passeport Chorale Comment c'est mesuré Bilan d'ensemble VOIX PRÊT
+    only on branch: [passport] Mundo Coral Himno de demostración Ensayar Laboratorio Entrenadores Tu coro Pasaporte Pasaporte Coral Cómo se mide Récord de conjunto VOCES LISTAS 1 d
+    only on branch: [passport] Koro Dünyası Demo İlahi Çalış Şarkı Lab Antrenörler Korunuz Pasaport Koro Pasaportu Nasıl ölçülüyor Topluluk sicili HAZIR PARTİLER 15 partiden 1 hazı
+    only on branch: [passport] Choir World Demo Hymn Rehearse Song Lab Trainers Your Choir Passport Choir Passport How this is measured Ensemble record PARTS READY 1 of 15 (2 devel
+FAIL  p7signed: runs passed base 3/3, branch 3/3 | 183 numbers compared, 39 moved | 2 variable lines (not compared) | lines only on base 0, only on branch 1
+    moved: '    at apiFetch (http://localhost:8766/:7022:15)\n' +
+      slot 2: base [7022,7022,7022] median 7022 | branch [7078,7078,7078] median 7078 | moved 56, allowed ±2
+    moved: '    at async loadProfile (http://localhost:8766/:14370:17)\n' +
+      slot 2: base [14370,14370,14370] median 14370 | branch [14630,14630,14630] median 14630 | moved 260, allowed ±2
+    moved: '    at async onSignedIn (http://localhost:8766/:14984:3)\n' +
+      slot 2: base [14984,14984,14984] median 14984 | branch [15244,15244,15244] median 15244 | moved 260, allowed ±2
+    moved: '    at async HTMLButtonElement.<anonymous> (http://localhost:8766/:15036:5)',
+      slot 2: base [15036,15036,15036] median 15036 | branch [15296,15296,15296] median 15296 | moved 260, allowed ±2
+    moved: '    at apiFetch (http://localhost:8766/:7022:15)\n' +
+      slot 2: base [7022,7022,7022] median 7022 | branch [7078,7078,7078] median 7078 | moved 56, allowed ±2
+    moved: '    at async loadProgress (http://localhost:8766/:14413:19)\n' +
+      slot 2: base [14413,14413,14413] median 14413 | branch [14673,14673,14673] median 14673 | moved 260, allowed ±2
+    moved: '    at async onSignedIn (http://localhost:8766/:14984:3)\n' +
+      slot 2: base [14984,14984,14984] median 14984 | branch [15244,15244,15244] median 15244 | moved 260, allowed ±2
+    moved: '    at async HTMLButtonElement.<anonymous> (http://localhost:8766/:15036:5)',
+      slot 2: base [15036,15036,15036] median 15036 | branch [15296,15296,15296] median 15296 | moved 260, allowed ±2
+    moved: '    at apiFetch (http://localhost:8766/:7022:15)\n' +
+      slot 2: base [7022,7022,7022] median 7022 | branch [7078,7078,7078] median 7078 | moved 56, allowed ±2
+    moved: '    at async vlFetchDayOnce (http://localhost:8766/:15555:14)\n' +
+      slot 2: base [15555,15555,15555] median 15555 | branch [15815,15815,15815] median 15815 | moved 260, allowed ±2
+    moved: '    at async vlFetchDay (http://localhost:8766/:15542:16)',
+      slot 2: base [15542,15542,15542] median 15542 | branch [15802,15802,15802] median 15802 | moved 260, allowed ±2
+    moved: '    at apiFetch (http://localhost:8766/:7022:15)\n' +
+      slot 2: base [7022,7022,7022] median 7022 | branch [7078,7078,7078] median 7078 | moved 56, allowed ±2
+    moved: '    at async vlFetchDayOnce (http://localhost:8766/:15555:14)\n' +
+      slot 2: base [15555,15555,15555] median 15555 | branch [15815,15815,15815] median 15815 | moved 260, allowed ±2
+    moved: '    at async vlFetchDay (http://localhost:8766/:15542:16)\n' +
+      slot 2: base [15542,15542,15542] median 15542 | branch [15802,15802,15802] median 15802 | moved 260, allowed ±2
+    moved: '    at async loadVocalLoadToday (http://localhost:8766/:15587:16)',
+      slot 2: base [15587,15587,15587] median 15587 | branch [15847,15847,15847] median 15847 | moved 260, allowed ±2
+    moved: '    at apiFetch (http://localhost:8766/:7022:15)\n' +
+      slot 2: base [7022,7022,7022] median 7022 | branch [7078,7078,7078] median 7078 | moved 56, allowed ±2
+    moved: '    at async http://localhost:8766/:14475:21',
+      slot 2: base [14475,14475,14475] median 14475 | branch [14735,14735,14735] median 14735 | moved 260, allowed ±2
+    moved: '    at apiFetch (http://localhost:8766/:7022:15)\n' +
+      slot 2: base [7022,7022,7022] median 7022 | branch [7078,7078,7078] median 7078 | moved 56, allowed ±2
+    moved: '    at async http://localhost:8766/:14475:21',
+      slot 2: base [14475,14475,14475] median 14475 | branch [14735,14735,14735] median 14735 | moved 260, allowed ±2
+    moved: '    at apiFetch (http://localhost:8766/:7022:15)\n' +
+      slot 2: base [7022,7022,7022] median 7022 | branch [7078,7078,7078] median 7078 | moved 56, allowed ±2
+    moved: '    at async http://localhost:8766/:14475:21',
+      slot 2: base [14475,14475,14475] median 14475 | branch [14735,14735,14735] median 14735 | moved 260, allowed ±2
+    moved: '    at apiFetch (http://localhost:8766/:7022:15)\n' +
+      slot 2: base [7022,7022,7022] median 7022 | branch [7078,7078,7078] median 7078 | moved 56, allowed ±2
+    moved: '    at async vlFetchDayOnce (http://localhost:8766/:15555:14)\n' +
+      slot 2: base [15555,15555,15555] median 15555 | branch [15815,15815,15815] median 15815 | moved 260, allowed ±2
+    moved: '    at async vlFetchDay (http://localhost:8766/:15542:16)',
+      slot 2: base [15542,15542,15542] median 15542 | branch [15802,15802,15802] median 15802 | moved 260, allowed ±2
+    moved: '    at apiFetch (http://localhost:8766/:7022:15)\n' +
+      slot 2: base [7022,7022,7022] median 7022 | branch [7078,7078,7078] median 7078 | moved 56, allowed ±2
+    moved: '    at async http://localhost:8766/:14475:21',
+      slot 2: base [14475,14475,14475] median 14475 | branch [14735,14735,14735] median 14735 | moved 260, allowed ±2
+    moved: '    at apiFetch (http://localhost:8766/:7022:15)\n' +
+      slot 2: base [7022,7022,7022] median 7022 | branch [7078,7078,7078] median 7078 | moved 56, allowed ±2
+    moved: '    at async vlFetchDayOnce (http://localhost:8766/:15555:14)\n' +
+      slot 2: base [15555,15555,15555] median 15555 | branch [15815,15815,15815] median 15815 | moved 260, allowed ±2
+    moved: '    at async vlFetchDay (http://localhost:8766/:15542:16)',
+      slot 2: base [15542,15542,15542] median 15542 | branch [15802,15802,15802] median 15802 | moved 260, allowed ±2
+    moved: 'progress load error Error: Request failed: 503\n' +
+      slot 1: base [503,503,503] median 503 | branch [500,503,500] median 500 | moved -3, allowed ±2
+    moved: '    at apiFetch (http://localhost:8766/:7022:15)\n' +
+      slot 2: base [7022,7022,7022] median 7022 | branch [7078,7078,7078] median 7078 | moved 56, allowed ±2
+    moved: '    at async loadProgress (http://localhost:8766/:14413:19)\n' +
+      slot 2: base [14413,14413,14413] median 14413 | branch [14673,14673,14673] median 14673 | moved 260, allowed ±2
+    moved: '    at async onSignedIn (http://localhost:8766/:14984:3)\n' +
+      slot 2: base [14984,14984,14984] median 14984 | branch [15244,15244,15244] median 15244 | moved 260, allowed ±2
+    moved: '    at async HTMLButtonElement.<anonymous> (http://localhost:8766/:15036:5)',
+      slot 2: base [15036,15036,15036] median 15036 | branch [15296,15296,15296] median 15296 | moved 260, allowed ±2
+    moved: 'profile load error Error: Request failed: 503\n' +
+      slot 1: base [503,503,503] median 503 | branch [500,503,500] median 500 | moved -3, allowed ±2
+    moved: '    at apiFetch (http://localhost:8766/:7022:15)\n' +
+      slot 2: base [7022,7022,7022] median 7022 | branch [7078,7078,7078] median 7078 | moved 56, allowed ±2
+    moved: '    at async loadProfile (http://localhost:8766/:14370:17)\n' +
+      slot 2: base [14370,14370,14370] median 14370 | branch [14630,14630,14630] median 14630 | moved 260, allowed ±2
+    moved: '    at async onSignedIn (http://localhost:8766/:14984:3)\n' +
+      slot 2: base [14984,14984,14984] median 14984 | branch [15244,15244,15244] median 15244 | moved 260, allowed ±2
+    moved: '    at async HTMLButtonElement.<anonymous> (http://localhost:8766/:15036:5)'
+      slot 2: base [15036,15036,15036] median 15036 | branch [15296,15296,15296] median 15296 | moved 260, allowed ±2
+    only on branch: 'Failed to load resource: the server responded with a status of 500 (Internal Server Error)',
+FAIL  p8: runs passed base 3/3, branch 3/3 | 194 numbers compared, 42 moved | 9 variable lines (not compared) | lines only on base 0, only on branch 0
+    moved: '    at async loadProfile (http://localhost:8766/:14370:17)\n' +
+      slot 2: base [14370,14370,14370] median 14370 | branch [14630,14630,14630] median 14630 | moved 260, allowed ±2
+    moved: '    at async onSignedIn (http://localhost:8766/:14984:3)\n' +
+      slot 2: base [14984,14984,14984] median 14984 | branch [15244,15244,15244] median 15244 | moved 260, allowed ±2
+    moved: '    at async HTMLButtonElement.<anonymous> (http://localhost:8766/:15036:5)',
+      slot 2: base [15036,15036,15036] median 15036 | branch [15296,15296,15296] median 15296 | moved 260, allowed ±2
+    moved: '    at async vlFetchDay (http://localhost:8766/:15542:16)\n' +
+      slot 2: base [15542,15542,15542] median 15542 | branch [15802,15802,15802] median 15802 | moved 260, allowed ±2
+    moved: '    at async loadVocalLoadToday (http://localhost:8766/:15587:16)',
+      slot 2: base [15587,15587,15587] median 15587 | branch [15847,15847,15847] median 15847 | moved 260, allowed ±2
+    moved: '    at async http://localhost:8766/:14475:21',
+      slot 2: base [14475,14475,14475] median 14475 | branch [14735,14735,14735] median 14735 | moved 260, allowed ±2
+    moved: '    at async http://localhost:8766/:14475:21',
+      slot 2: base [14475,14475,14475] median 14475 | branch [14735,14735,14735] median 14735 | moved 260, allowed ±2
+    moved: '    at async loadProfile (http://localhost:8766/:14370:17)\n' +
+      slot 2: base [14370,14370,14370] median 14370 | branch [14630,14630,14630] median 14630 | moved 260, allowed ±2
+    moved: '    at async onSignedIn (http://localhost:8766/:14984:3)\n' +
+      slot 2: base [14984,14984,14984] median 14984 | branch [15244,15244,15244] median 15244 | moved 260, allowed ±2
+    moved: '    at async HTMLButtonElement.<anonymous> (http://localhost:8766/:15036:5)',
+      slot 2: base [15036,15036,15036] median 15036 | branch [15296,15296,15296] median 15296 | moved 260, allowed ±2
+    moved: '    at async vlFetchDay (http://localhost:8766/:15542:16)\n' +
+      slot 2: base [15542,15542,15542] median 15542 | branch [15802,15802,15802] median 15802 | moved 260, allowed ±2
+    moved: '    at async loadVocalLoadToday (http://localhost:8766/:15587:16)',
+      slot 2: base [15587,15587,15587] median 15587 | branch [15847,15847,15847] median 15847 | moved 260, allowed ±2
+    moved: '    at async http://localhost:8766/:14475:21',
+      slot 2: base [14475,14475,14475] median 14475 | branch [14735,14735,14735] median 14735 | moved 260, allowed ±2
+    moved: '    at async http://localhost:8766/:14475:21',
+      slot 2: base [14475,14475,14475] median 14475 | branch [14735,14735,14735] median 14735 | moved 260, allowed ±2
+    moved: '    at async loadProfile (http://localhost:8766/:14370:17)\n' +
+      slot 2: base [14370,14370,14370] median 14370 | branch [14630,14630,14630] median 14630 | moved 260, allowed ±2
+    moved: '    at async onSignedIn (http://localhost:8766/:14984:3)\n' +
+      slot 2: base [14984,14984,14984] median 14984 | branch [15244,15244,15244] median 15244 | moved 260, allowed ±2
+    moved: '    at async HTMLButtonElement.<anonymous> (http://localhost:8766/:15036:5)',
+      slot 2: base [15036,15036,15036] median 15036 | branch [15296,15296,15296] median 15296 | moved 260, allowed ±2
+    moved: '    at async vlFetchDay (http://localhost:8766/:15542:16)\n' +
+      slot 2: base [15542,15542,15542] median 15542 | branch [15802,15802,15802] median 15802 | moved 260, allowed ±2
+    moved: '    at async loadVocalLoadToday (http://localhost:8766/:15587:16)',
+      slot 2: base [15587,15587,15587] median 15587 | branch [15847,15847,15847] median 15847 | moved 260, allowed ±2
+    moved: '    at async http://localhost:8766/:14475:21',
+      slot 2: base [14475,14475,14475] median 14475 | branch [14735,14735,14735] median 14735 | moved 260, allowed ±2
+    moved: '    at async http://localhost:8766/:14475:21',
+      slot 2: base [14475,14475,14475] median 14475 | branch [14735,14735,14735] median 14735 | moved 260, allowed ±2
+    moved: '    at async loadProfile (http://localhost:8766/:14370:17)\n' +
+      slot 2: base [14370,14370,14370] median 14370 | branch [14630,14630,14630] median 14630 | moved 260, allowed ±2
+    moved: '    at async onSignedIn (http://localhost:8766/:14984:3)\n' +
+      slot 2: base [14984,14984,14984] median 14984 | branch [15244,15244,15244] median 15244 | moved 260, allowed ±2
+    moved: '    at async HTMLButtonElement.<anonymous> (http://localhost:8766/:15036:5)',
+      slot 2: base [15036,15036,15036] median 15036 | branch [15296,15296,15296] median 15296 | moved 260, allowed ±2
+    moved: '    at async vlFetchDay (http://localhost:8766/:15542:16)\n' +
+      slot 2: base [15542,15542,15542] median 15542 | branch [15802,15802,15802] median 15802 | moved 260, allowed ±2
+    moved: '    at async loadVocalLoadToday (http://localhost:8766/:15587:16)',
+      slot 2: base [15587,15587,15587] median 15587 | branch [15847,15847,15847] median 15847 | moved 260, allowed ±2
+    moved: '    at async http://localhost:8766/:14475:21',
+      slot 2: base [14475,14475,14475] median 14475 | branch [14735,14735,14735] median 14735 | moved 260, allowed ±2
+    moved: '    at async http://localhost:8766/:14475:21',
+      slot 2: base [14475,14475,14475] median 14475 | branch [14735,14735,14735] median 14735 | moved 260, allowed ±2
+    moved: '    at async loadProfile (http://localhost:8766/:14370:17)\n' +
+      slot 2: base [14370,14370,14370] median 14370 | branch [14630,14630,14630] median 14630 | moved 260, allowed ±2
+    moved: '    at async onSignedIn (http://localhost:8766/:14984:3)\n' +
+      slot 2: base [14984,14984,14984] median 14984 | branch [15244,15244,15244] median 15244 | moved 260, allowed ±2
+    moved: '    at async HTMLButtonElement.<anonymous> (http://localhost:8766/:15036:5)',
+      slot 2: base [15036,15036,15036] median 15036 | branch [15296,15296,15296] median 15296 | moved 260, allowed ±2
+    moved: '    at async vlFetchDay (http://localhost:8766/:15542:16)\n' +
+      slot 2: base [15542,15542,15542] median 15542 | branch [15802,15802,15802] median 15802 | moved 260, allowed ±2
+    moved: '    at async loadVocalLoadToday (http://localhost:8766/:15587:16)',
+      slot 2: base [15587,15587,15587] median 15587 | branch [15847,15847,15847] median 15847 | moved 260, allowed ±2
+    moved: '    at async http://localhost:8766/:14475:21',
+      slot 2: base [14475,14475,14475] median 14475 | branch [14735,14735,14735] median 14735 | moved 260, allowed ±2
+    moved: '    at async http://localhost:8766/:14475:21',
+      slot 2: base [14475,14475,14475] median 14475 | branch [14735,14735,14735] median 14735 | moved 260, allowed ±2
+    moved: '    at async loadProfile (http://localhost:8766/:14370:17)\n' +
+      slot 2: base [14370,14370,14370] median 14370 | branch [14630,14630,14630] median 14630 | moved 260, allowed ±2
+    moved: '    at async onSignedIn (http://localhost:8766/:14984:3)\n' +
+      slot 2: base [14984,14984,14984] median 14984 | branch [15244,15244,15244] median 15244 | moved 260, allowed ±2
+    moved: '    at async HTMLButtonElement.<anonymous> (http://localhost:8766/:15036:5)',
+      slot 2: base [15036,15036,15036] median 15036 | branch [15296,15296,15296] median 15296 | moved 260, allowed ±2
+    moved: '    at async vlFetchDay (http://localhost:8766/:15542:16)\n' +
+      slot 2: base [15542,15542,15542] median 15542 | branch [15802,15802,15802] median 15802 | moved 260, allowed ±2
+    moved: '    at async loadVocalLoadToday (http://localhost:8766/:15587:16)',
+      slot 2: base [15587,15587,15587] median 15587 | branch [15847,15847,15847] median 15847 | moved 260, allowed ±2
+    moved: '    at async http://localhost:8766/:14475:21',
+      slot 2: base [14475,14475,14475] median 14475 | branch [14735,14735,14735] median 14735 | moved 260, allowed ±2
+    moved: '    at async http://localhost:8766/:14475:21',
+      slot 2: base [14475,14475,14475] median 14475 | branch [14735,14735,14735] median 14735 | moved 260, allowed ±2
+pass  p9: runs passed base 0/3, branch 0/3 | 0 numbers compared, 0 moved | 0 variable lines (not compared) | lines only on base 0, only on branch 0
+pass  paywall: runs passed base 3/3, branch 3/3 | 31 numbers compared, 0 moved | 0 variable lines (not compared) | lines only on base 0, only on branch 0
+pass  peaks: runs passed base 3/3, branch 3/3 | 110 numbers compared, 0 moved | 6 variable lines (not compared) | lines only on base 0, only on branch 0
+pass  s6fr: runs passed base 3/3, branch 3/3 | 66 numbers compared, 0 moved | 0 variable lines (not compared) | lines only on base 0, only on branch 0
+pass  shot: runs passed base 3/3, branch 3/3 | 8 numbers compared, 0 moved | 0 variable lines (not compared) | lines only on base 0, only on branch 0
+pass  timing: runs passed base 3/3, branch 3/3 | 56 numbers compared, 0 moved | 0 variable lines (not compared) | lines only on base 0, only on branch 0
+FAIL  verify: runs passed base 3/3, branch 3/3 | 542 numbers compared, 39 moved | 9 variable lines (not compared) | lines only on base 1, only on branch 0
+    moved: '    at apiFetch (http://localhost:8766/:7022:15)\n' +
+      slot 2: base [7022,7022,7022] median 7022 | branch [7078,7078,7078] median 7078 | moved 56, allowed ±2
+    moved: '    at async loadProgress (http://localhost:8766/:14413:19)\n' +
+      slot 2: base [14413,14413,14413] median 14413 | branch [14673,14673,14673] median 14673 | moved 260, allowed ±2
+    moved: '    at async onSignedIn (http://localhost:8766/:14984:3)\n' +
+      slot 2: base [14984,14984,14984] median 14984 | branch [15244,15244,15244] median 15244 | moved 260, allowed ±2
+    moved: '    at async HTMLButtonElement.<anonymous> (http://localhost:8766/:15036:5)',
+      slot 2: base [15036,15036,15036] median 15036 | branch [15296,15296,15296] median 15296 | moved 260, allowed ±2
+    moved: '    at apiFetch (http://localhost:8766/:7022:15)\n' +
+      slot 2: base [7022,7022,7022] median 7022 | branch [7078,7078,7078] median 7078 | moved 56, allowed ±2
+    moved: '    at async loadProfile (http://localhost:8766/:14370:17)\n' +
+      slot 2: base [14370,14370,14370] median 14370 | branch [14630,14630,14630] median 14630 | moved 260, allowed ±2
+    moved: '    at async onSignedIn (http://localhost:8766/:14984:3)\n' +
+      slot 2: base [14984,14984,14984] median 14984 | branch [15244,15244,15244] median 15244 | moved 260, allowed ±2
+    moved: '    at async HTMLButtonElement.<anonymous> (http://localhost:8766/:15036:5)',
+      slot 2: base [15036,15036,15036] median 15036 | branch [15296,15296,15296] median 15296 | moved 260, allowed ±2
+    moved: '    at apiFetch (http://localhost:8766/:7022:15)\n' +
+      slot 2: base [7022,7022,7022] median 7022 | branch [7078,7078,7078] median 7078 | moved 56, allowed ±2
+    moved: '    at async vlFetchDayOnce (http://localhost:8766/:15555:14)\n' +
+      slot 2: base [15555,15555,15555] median 15555 | branch [15815,15815,15815] median 15815 | moved 260, allowed ±2
+    moved: '    at async vlFetchDay (http://localhost:8766/:15542:16)\n' +
+      slot 2: base [15542,15542,15542] median 15542 | branch [15802,15802,15802] median 15802 | moved 260, allowed ±2
+    moved: '    at async loadVocalLoadToday (http://localhost:8766/:15587:16)',
+      slot 2: base [15587,15587,15587] median 15587 | branch [15847,15847,15847] median 15847 | moved 260, allowed ±2
+    moved: '    at apiFetch (http://localhost:8766/:7022:15)\n' +
+      slot 2: base [7022,7022,7022] median 7022 | branch [7078,7078,7078] median 7078 | moved 56, allowed ±2
+    moved: '    at async vlFetchDayOnce (http://localhost:8766/:15555:14)\n' +
+      slot 2: base [15555,15555,15555] median 15555 | branch [15815,15815,15815] median 15815 | moved 260, allowed ±2
+    moved: '    at async vlFetchDay (http://localhost:8766/:15542:16)',
+      slot 2: base [15542,15542,15542] median 15542 | branch [15802,15802,15802] median 15802 | moved 260, allowed ±2
+    moved: '    at apiFetch (http://localhost:8766/:7022:15)\n' +
+      slot 2: base [7022,7022,7022] median 7022 | branch [7078,7078,7078] median 7078 | moved 56, allowed ±2
+    moved: '    at async http://localhost:8766/:14475:21',
+      slot 2: base [14475,14475,14475] median 14475 | branch [14735,14735,14735] median 14735 | moved 260, allowed ±2
+    moved: '    at apiFetch (http://localhost:8766/:7022:15)\n' +
+      slot 2: base [7022,7022,7022] median 7022 | branch [7078,7078,7078] median 7078 | moved 56, allowed ±2
+    moved: '    at async vlFetchDayOnce (http://localhost:8766/:15555:14)\n' +
+      slot 2: base [15555,15555,15555] median 15555 | branch [15815,15815,15815] median 15815 | moved 260, allowed ±2
+    moved: '    at async vlFetchDay (http://localhost:8766/:15542:16)',
+      slot 2: base [15542,15542,15542] median 15542 | branch [15802,15802,15802] median 15802 | moved 260, allowed ±2
+    moved: '    at apiFetch (http://localhost:8766/:7022:15)\n' +
+      slot 2: base [7022,7022,7022] median 7022 | branch [7078,7078,7078] median 7078 | moved 56, allowed ±2
+    moved: '    at async http://localhost:8766/:14475:21',
+      slot 2: base [14475,14475,14475] median 14475 | branch [14735,14735,14735] median 14735 | moved 260, allowed ±2
+    moved: '    at apiFetch (http://localhost:8766/:7022:15)\n' +
+      slot 2: base [7022,7022,7022] median 7022 | branch [7078,7078,7078] median 7078 | moved 56, allowed ±2
+    moved: '    at async vlFetchDayOnce (http://localhost:8766/:15555:14)\n' +
+      slot 2: base [15555,15555,15555] median 15555 | branch [15815,15815,15815] median 15815 | moved 260, allowed ±2
+    moved: '    at async vlFetchDay (http://localhost:8766/:15542:16)',
+      slot 2: base [15542,15542,15542] median 15542 | branch [15802,15802,15802] median 15802 | moved 260, allowed ±2
+    moved: '    at apiFetch (http://localhost:8766/:7022:15)\n' +
+      slot 2: base [7022,7022,7022] median 7022 | branch [7078,7078,7078] median 7078 | moved 56, allowed ±2
+    moved: '    at async vlFetchDayOnce (http://localhost:8766/:15555:14)\n' +
+      slot 2: base [15555,15555,15555] median 15555 | branch [15815,15815,15815] median 15815 | moved 260, allowed ±2
+    moved: '    at async vlFetchDay (http://localhost:8766/:15542:16)',
+      slot 2: base [15542,15542,15542] median 15542 | branch [15802,15802,15802] median 15802 | moved 260, allowed ±2
+    moved: '    at apiFetch (http://localhost:8766/:7022:15)\n' +
+      slot 2: base [7022,7022,7022] median 7022 | branch [7078,7078,7078] median 7078 | moved 56, allowed ±2
+    moved: '    at async vlFetchDayOnce (http://localhost:8766/:15555:14)\n' +
+      slot 2: base [15555,15555,15555] median 15555 | branch [15815,15815,15815] median 15815 | moved 260, allowed ±2
+    moved: '    at async vlFetchDay (http://localhost:8766/:15542:16)',
+      slot 2: base [15542,15542,15542] median 15542 | branch [15802,15802,15802] median 15802 | moved 260, allowed ±2
+    moved: '    at apiFetch (http://localhost:8766/:7022:15)\n' +
+      slot 2: base [7022,7022,7022] median 7022 | branch [7078,7078,7078] median 7078 | moved 56, allowed ±2
+    moved: '    at async http://localhost:8766/:14475:21',
+      slot 2: base [14475,14475,14475] median 14475 | branch [14735,14735,14735] median 14735 | moved 260, allowed ±2
+    moved: '    at apiFetch (http://localhost:8766/:7022:15)\n' +
+      slot 2: base [7022,7022,7022] median 7022 | branch [7078,7078,7078] median 7078 | moved 56, allowed ±2
+    moved: '    at async vlFetchDayOnce (http://localhost:8766/:15555:14)\n' +
+      slot 2: base [15555,15555,15555] median 15555 | branch [15815,15815,15815] median 15815 | moved 260, allowed ±2
+    moved: '    at async vlFetchDay (http://localhost:8766/:15542:16)',
+      slot 2: base [15542,15542,15542] median 15542 | branch [15802,15802,15802] median 15802 | moved 260, allowed ±2
+    moved: '    at apiFetch (http://localhost:8766/:7022:15)\n' +
+      slot 2: base [7022,7022,7022] median 7022 | branch [7078,7078,7078] median 7078 | moved 56, allowed ±2
+    moved: '    at async vlFetchDayOnce (http://localhost:8766/:15555:14)\n' +
+      slot 2: base [15555,15555,15555] median 15555 | branch [15815,15815,15815] median 15815 | moved 260, allowed ±2
+    moved: '    at async vlFetchDay (http://localhost:8766/:15542:16)',
+      slot 2: base [15542,15542,15542] median 15542 | branch [15802,15802,15802] median 15802 | moved 260, allowed ±2
+    only on base:   stage 6 {"Soprano":0,"Lead":0,"Alto":0,"Tenor":0,"Bass":0} {"status":"Stage 6 — chord 1/8","acOn":true,"notesVisible":false,"level":0,"readout":"0.000"} | count
+FAIL  yc: runs passed base 3/3, branch 3/3 | 609 numbers compared, 44 moved | 3 variable lines (not compared) | lines only on base 0, only on branch 0
+    moved: '    at apiFetch (http://localhost:8766/:7022:15)\n' +
+      slot 2: base [7022,7022,7022] median 7022 | branch [7078,7078,7078] median 7078 | moved 56, allowed ±2
+    moved: '    at async loadProfile (http://localhost:8766/:14370:17)\n' +
+      slot 2: base [14370,14370,14370] median 14370 | branch [14630,14630,14630] median 14630 | moved 260, allowed ±2
+    moved: '    at async onSignedIn (http://localhost:8766/:14984:3)\n' +
+      slot 2: base [14984,14984,14984] median 14984 | branch [15244,15244,15244] median 15244 | moved 260, allowed ±2
+    moved: '    at async HTMLButtonElement.<anonymous> (http://localhost:8766/:15036:5)',
+      slot 2: base [15036,15036,15036] median 15036 | branch [15296,15296,15296] median 15296 | moved 260, allowed ±2
+    moved: '    at apiFetch (http://localhost:8766/:7022:15)\n' +
+      slot 2: base [7022,7022,7022] median 7022 | branch [7078,7078,7078] median 7078 | moved 56, allowed ±2
+    moved: '    at async loadProgress (http://localhost:8766/:14413:19)\n' +
+      slot 2: base [14413,14413,14413] median 14413 | branch [14673,14673,14673] median 14673 | moved 260, allowed ±2
+    moved: '    at async onSignedIn (http://localhost:8766/:14984:3)\n' +
+      slot 2: base [14984,14984,14984] median 14984 | branch [15244,15244,15244] median 15244 | moved 260, allowed ±2
+    moved: '    at async HTMLButtonElement.<anonymous> (http://localhost:8766/:15036:5)',
+      slot 2: base [15036,15036,15036] median 15036 | branch [15296,15296,15296] median 15296 | moved 260, allowed ±2
+    moved: '    at apiFetch (http://localhost:8766/:7022:15)\n' +
+      slot 2: base [7022,7022,7022] median 7022 | branch [7078,7078,7078] median 7078 | moved 56, allowed ±2
+    moved: '    at async vlFetchDayOnce (http://localhost:8766/:15555:14)\n' +
+      slot 2: base [15555,15555,15555] median 15555 | branch [15815,15815,15815] median 15815 | moved 260, allowed ±2
+    moved: '    at async vlFetchDay (http://localhost:8766/:15542:16)\n' +
+      slot 2: base [15542,15542,15542] median 15542 | branch [15802,15802,15802] median 15802 | moved 260, allowed ±2
+    moved: '    at async loadVocalLoadToday (http://localhost:8766/:15587:16)',
+      slot 2: base [15587,15587,15587] median 15587 | branch [15847,15847,15847] median 15847 | moved 260, allowed ±2
+    moved: '    at apiFetch (http://localhost:8766/:7022:15)\n' +
+      slot 2: base [7022,7022,7022] median 7022 | branch [7078,7078,7078] median 7078 | moved 56, allowed ±2
+    moved: '    at async vlFetchDayOnce (http://localhost:8766/:15555:14)\n' +
+      slot 2: base [15555,15555,15555] median 15555 | branch [15815,15815,15815] median 15815 | moved 260, allowed ±2
+    moved: '    at async vlFetchDay (http://localhost:8766/:15542:16)',
+      slot 2: base [15542,15542,15542] median 15542 | branch [15802,15802,15802] median 15802 | moved 260, allowed ±2
+    moved: '    at apiFetch (http://localhost:8766/:7022:15)\n' +
+      slot 2: base [7022,7022,7022] median 7022 | branch [7078,7078,7078] median 7078 | moved 56, allowed ±2
+    moved: '    at async http://localhost:8766/:14475:21',
+      slot 2: base [14475,14475,14475] median 14475 | branch [14735,14735,14735] median 14735 | moved 260, allowed ±2
+    moved: '    at apiFetch (http://localhost:8766/:7022:15)\n' +
+      slot 2: base [7022,7022,7022] median 7022 | branch [7078,7078,7078] median 7078 | moved 56, allowed ±2
+    moved: '    at async http://localhost:8766/:14475:21',
+      slot 2: base [14475,14475,14475] median 14475 | branch [14735,14735,14735] median 14735 | moved 260, allowed ±2
+    moved: '    at apiFetch (http://localhost:8766/:7022:15)\n' +
+      slot 2: base [7022,7022,7022] median 7022 | branch [7078,7078,7078] median 7078 | moved 56, allowed ±2
+    moved: '    at async http://localhost:8766/:14475:21',
+      slot 2: base [14475,14475,14475] median 14475 | branch [14735,14735,14735] median 14735 | moved 260, allowed ±2
+    moved: '    at apiFetch (http://localhost:8766/:7022:15)\n' +
+      slot 2: base [7022,7022,7022] median 7022 | branch [7078,7078,7078] median 7078 | moved 56, allowed ±2
+    moved: '    at async http://localhost:8766/:14475:21',
+      slot 2: base [14475,14475,14475] median 14475 | branch [14735,14735,14735] median 14735 | moved 260, allowed ±2
+    moved: '    at apiFetch (http://localhost:8766/:7022:15)\n' +
+      slot 2: base [7022,7022,7022] median 7022 | branch [7078,7078,7078] median 7078 | moved 56, allowed ±2
+    moved: '    at async vlFetchDayOnce (http://localhost:8766/:15555:14)\n' +
+      slot 2: base [15555,15555,15555] median 15555 | branch [15815,15815,15815] median 15815 | moved 260, allowed ±2
+    moved: '    at async vlFetchDay (http://localhost:8766/:15542:16)',
+      slot 2: base [15542,15542,15542] median 15542 | branch [15802,15802,15802] median 15802 | moved 260, allowed ±2
+    moved: '    at apiFetch (http://localhost:8766/:7022:15)\n' +
+      slot 2: base [7022,7022,7022] median 7022 | branch [7078,7078,7078] median 7078 | moved 56, allowed ±2
+    moved: '    at async http://localhost:8766/:14475:21',
+      slot 2: base [14475,14475,14475] median 14475 | branch [14735,14735,14735] median 14735 | moved 260, allowed ±2
+    moved: '    at apiFetch (http://localhost:8766/:7022:15)\n' +
+      slot 2: base [7022,7022,7022] median 7022 | branch [7078,7078,7078] median 7078 | moved 56, allowed ±2
+    moved: '    at async vlFetchDayOnce (http://localhost:8766/:15555:14)\n' +
+      slot 2: base [15555,15555,15555] median 15555 | branch [15815,15815,15815] median 15815 | moved 260, allowed ±2
+    moved: '    at async vlFetchDay (http://localhost:8766/:15542:16)',
+      slot 2: base [15542,15542,15542] median 15542 | branch [15802,15802,15802] median 15802 | moved 260, allowed ±2
+    moved: '    at apiFetch (http://localhost:8766/:7022:15)\n' +
+      slot 2: base [7022,7022,7022] median 7022 | branch [7078,7078,7078] median 7078 | moved 56, allowed ±2
+    moved: '    at async vlFetchDayOnce (http://localhost:8766/:15555:14)\n' +
+      slot 2: base [15555,15555,15555] median 15555 | branch [15815,15815,15815] median 15815 | moved 260, allowed ±2
+    moved: '    at async vlFetchDay (http://localhost:8766/:15542:16)',
+      slot 2: base [15542,15542,15542] median 15542 | branch [15802,15802,15802] median 15802 | moved 260, allowed ±2
+    moved: '    at apiFetch (http://localhost:8766/:7022:15)\n' +
+      slot 2: base [7022,7022,7022] median 7022 | branch [7078,7078,7078] median 7078 | moved 56, allowed ±2
+    moved: '    at async vlFetchDayOnce (http://localhost:8766/:15555:14)\n' +
+      slot 2: base [15555,15555,15555] median 15555 | branch [15815,15815,15815] median 15815 | moved 260, allowed ±2
+    moved: '    at async vlFetchDay (http://localhost:8766/:15542:16)',
+      slot 2: base [15542,15542,15542] median 15542 | branch [15802,15802,15802] median 15802 | moved 260, allowed ±2
+    moved: '    at apiFetch (http://localhost:8766/:7022:15)\n' +
+      slot 2: base [7022,7022,7022] median 7022 | branch [7078,7078,7078] median 7078 | moved 56, allowed ±2
+    moved: '    at async http://localhost:8766/:14475:21',
+      slot 2: base [14475,14475,14475] median 14475 | branch [14735,14735,14735] median 14735 | moved 260, allowed ±2
+    moved: '    at apiFetch (http://localhost:8766/:7022:15)\n' +
+      slot 2: base [7022,7022,7022] median 7022 | branch [7078,7078,7078] median 7078 | moved 56, allowed ±2
+    moved: '    at async http://localhost:8766/:14475:21',
+      slot 2: base [14475,14475,14475] median 14475 | branch [14735,14735,14735] median 14735 | moved 260, allowed ±2
+    moved: '    at apiFetch (http://localhost:8766/:7022:15)\n' +
+      slot 2: base [7022,7022,7022] median 7022 | branch [7078,7078,7078] median 7078 | moved 56, allowed ±2
+    moved: '    at async vlFetchDayOnce (http://localhost:8766/:15555:14)\n' +
+      slot 2: base [15555,15555,15555] median 15555 | branch [15815,15815,15815] median 15815 | moved 260, allowed ±2
+    moved: '    at async vlFetchDay (http://localhost:8766/:15542:16)',
+      slot 2: base [15542,15542,15542] median 15542 | branch [15802,15802,15802] median 15802 | moved 260, allowed ±2
+
+GATE: FAIL (9 of 21 scripts)

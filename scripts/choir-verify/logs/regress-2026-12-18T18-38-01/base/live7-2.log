@@ -1,0 +1,75 @@
+live HTML DIFFERENT (live 1932519 B, local 1992521 B)
+1280x720 modal: z 100 over nav 50 | on top at toggle: the toggle itself | toggle clicks → signin → signup
+[localBackend] slow, shuffled answers: 200–1500 ms, swaps; VOX_SLOW_SEED=183817093 (VOX_SLOW=0: off)
+signed up voxcoach-live7-1797627625939@example.com | user_id e71b87ad-e58d-4df3-bbe1-1d1519c174cf | choir_readiness loaded: {"parts":{},"log":[],"runs":[],"ycTakes":0}
+
+== Harmony Memory stage 1, plan [{"c":0},{"c":20},{"c":80},{"c":0,"d":0.55},null,{"c":-120},{"c":0},{"c":0}]
+┌─────────┬───────┬────────┬────────┬─────────────┬─────────┬────────┬─────────────┬─────────────┐
+│ (index) │ chord │ target │ frames │ medianCents │ entryMs │ noteMs │ verdict     │ app         │
+├─────────┼───────┼────────┼────────┼─────────────┼─────────┼────────┼─────────────┼─────────────┤
+│ 0       │ 1     │ 'G4'   │ 183    │ 2           │ 21      │ 3133   │ 'held'      │ 'held'      │
+│ 1       │ 2     │ 'B4'   │ 182    │ 21          │ 16      │ 3133   │ 'held'      │ 'held'      │
+│ 2       │ 3     │ 'A4'   │ 182    │ 81          │ 11      │ 3133   │ 'off'       │ 'off'       │
+│ 3       │ 4     │ 'A4'   │ 85     │ 1           │ 1728    │ 3133   │ 'held'      │ 'held'      │
+│ 4       │ 5     │ 'G4'   │ 0      │ null        │ null    │ 3133   │ 'not heard' │ 'not heard' │
+│ 5       │ 6     │ 'A4'   │ 182    │ -118        │ 11      │ 3133   │ 'off'       │ 'off'       │
+│ 6       │ 7     │ 'B4'   │ 183    │ 2           │ 11      │ 3133   │ 'held'      │ 'held'      │
+│ 7       │ 8     │ 'G4'   │ 182    │ 2           │ 16      │ 3133   │ 'held'      │ 'held'      │
+└─────────┴───────┴────────┴────────┴─────────────┴─────────┴────────┴─────────────┴─────────────┘
+independent: {"held":5,"n":8,"score":63,"heard":7,"pitch":80,"timing":93}
+app run: {"held":5,"score":63,"passed":false,"heard":7,"pitch":80,"timing":93,"onTime":6}
+Performance Report shown:
+  Notes held 5/8 notes held within ±50 cents 63
+  Pitch Typically 32 cents from the target across the 7 notes heard 80
+  Timing 6/7 notes heard: your voice arrived in the first 40% of the note · median 16 ms after it started 93
+insight: Work on notes held next: it's your lowest (63).
+
+PATCH /me/progress: []
+client choir_readiness: {"parts":{"hymn":{"Alto":{"levels":[],"hm":[63,null,null,null,null,null],"bosses":[null,null,null,null,null,null],"hmPassed":0,"bossesBeaten":0,"wins":0,"losses":0,"status":"learning","updated":"2026-12-18T21:01:03.608Z"}}},"log":[],"runs":[{"ts":1797627663608,"kind":"hm","song":"hymn","part":"Alto","slot":0,"score":63,"passed":false,"held":5,"n":8,"pitch":80,"timing":93}],"ycTakes":0,"firsts":{}}
+readiness card (Alto):  Alto (you)Learning Levels played 0/5 · Harmony Memory 0/6 · Bosses beaten 0/6 · Boss record 0–0
+DB row choir_readiness: {"choir_readiness":{}}
+
+USER_ID e71b87ad-e58d-4df3-bbe1-1d1519c174cf | screenshot /var/folders/gn/v4bmhrkx4rj608jy9jv_rv780000gn/T\live7-report.png | page errors: [
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'progress load error Error: Request failed: 503\n' +
+    '    at apiFetch (http://localhost:8766/:7022:15)\n' +
+    '    at async loadProgress (http://localhost:8766/:14413:19)\n' +
+    '    at async Promise.all (index 1)\n' +
+    '    at async onSignedIn (http://localhost:8766/:14984:3)\n' +
+    '    at async HTMLButtonElement.<anonymous> (http://localhost:8766/:15036:5)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'profile load error Error: Request failed: 503\n' +
+    '    at apiFetch (http://localhost:8766/:7022:15)\n' +
+    '    at async loadProfile (http://localhost:8766/:14370:17)\n' +
+    '    at async Promise.all (index 0)\n' +
+    '    at async onSignedIn (http://localhost:8766/:14984:3)\n' +
+    '    at async HTMLButtonElement.<anonymous> (http://localhost:8766/:15036:5)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'vocal load state error Error: Request failed: 503\n' +
+    '    at apiFetch (http://localhost:8766/:7022:15)\n' +
+    '    at async vlFetchDayOnce (http://localhost:8766/:15555:14)\n' +
+    '    at async vlFetchDay (http://localhost:8766/:15542:16)\n' +
+    '    at async loadVocalLoadToday (http://localhost:8766/:15587:16)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'account load retry error Error: Request failed: 503\n' +
+    '    at apiFetch (http://localhost:8766/:7022:15)\n' +
+    '    at async http://localhost:8766/:14475:21',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'vocal load state error Error: Request failed: 503\n' +
+    '    at apiFetch (http://localhost:8766/:7022:15)\n' +
+    '    at async vlFetchDayOnce (http://localhost:8766/:15555:14)\n' +
+    '    at async vlFetchDay (http://localhost:8766/:15542:16)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'account load retry error Error: Request failed: 503\n' +
+    '    at apiFetch (http://localhost:8766/:7022:15)\n' +
+    '    at async http://localhost:8766/:14475:21',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'account load retry error Error: Request failed: 503\n' +
+    '    at apiFetch (http://localhost:8766/:7022:15)\n' +
+    '    at async http://localhost:8766/:14475:21',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)'
+]
+
+[cleanup] deleted 1 test account(s) this run created; 0 left of voxcoach-live7-1797627625939@example.com

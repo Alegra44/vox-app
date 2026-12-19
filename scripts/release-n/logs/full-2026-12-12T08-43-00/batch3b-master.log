@@ -1,0 +1,219 @@
+== local deploy/ + production backend
+   mic: 261.63 Hz (MIDI 60)
+[localBackend] slow, shuffled answers: 200–1500 ms, swaps; VOX_SLOW_SEED=1776421474 (VOX_SLOW=0: off)
+   signed up voxcoach-vlh-1797072745887@example.com
+  ✓ sidecar allowed in this browser (desktop Chromium; on the single stream there is no block at all) 
+
+-- Entrance & Cutoff Trainer, entrances, Lead (runs to the end of the song)
+  ✓ reached through its hub, start button visible                      
+  ✓ gauge visible in the panel, today's total so far                   "Vocal load today" "0% of daily budget"
+  ✓ load feed stubbed out: no session stored, no register input opened opened [], rows 0
+  ✓ feature result identical with the load feed live                   off {"ticks":true,"laterEdges":0,"claimed":"00000000"} | on {"ticks":true,"laterEdges":0,"claimed":"00000000"}
+  ✓ one stream: the feature's analyser and the register input both on it, nothing opened for the load opened this run []
+  ✓ feature's own track still live, unmuted, NS/AGC/EC unchanged       on: ns false agc false ec true muted false | off: ns false agc false ec true
+  ✓ feature's own analyser hears the same tone                         on 261.7 Hz rms 0.2643 | off 261.7 Hz rms 0.2645
+  ✓ stored: exactly 1 new session, ended                               [{"active_seconds":30.685,"ended":true,"load":59.1029120561843,"median_rms":0.266072920001834,"p5_midi":60.0025993270343,"p95_midi":60.0031444554704}]
+  ✓ active seconds ≈ time the feature listened (30.71 s, −1.8/+0.3)    30.685 s
+  ✓ stored load = active × 1.925926 (hand), within 0.5%                stored 59.1029 vs hand 59.0970
+  ✓ pitch stored ≈ 60                                                  p5 60.003, p95 60.003
+  ✓ gauge moved while the feature ran                                  mid-run 0.8687% vs before 0.0000% (at 3 s 0.0855%; last reading once ready 30651 ms in; session from 51 ms, ready 1012 ms)
+  ✓ gauge = today's stored total / 6800                                "0.9% of daily budget" pct 0.869160 vs 0.869160
+
+-- Choir Bosses, the first boss, Lead (runs to the end or the boss wins)
+  ✓ reached through its hub, start button visible                      
+  ✓ gauge visible in the panel, today's total so far                   "Vocal load today" "0.9% of daily budget"
+  ✓ load feed stubbed out: no session stored, no register input opened opened [], rows 1
+  ✓ feature result identical with the load feed live                   off {"held":"10111101","score":75,"passed":true,"stoppedAt":null} | on {"held":"10111101","score":75,"passed":true,"stoppedAt":null}
+  ✓ one stream: the feature's analyser and the register input both on it, nothing opened for the load opened this run []
+  ✓ feature's own track still live, unmuted, NS/AGC/EC unchanged       on: ns false agc false ec true muted false | off: ns false agc false ec true
+  ✓ feature's own analyser hears the same tone                         on 261.7 Hz rms 0.266 | off 261.7 Hz rms 0.2649
+  ✓ stored: exactly 1 new session, ended                               [{"active_seconds":30.371,"ended":true,"load":58.4976782163478,"median_rms":0.266029267520181,"p5_midi":60.0026164934396,"p95_midi":60.003056131148}]
+  ✓ active seconds ≈ time the feature listened (30.45 s, −1.8/+0.3)    30.371 s
+  ✓ stored load = active × 1.925926 (hand), within 0.5%                stored 58.4977 vs hand 58.4923
+  ✓ pitch stored ≈ 60                                                  p5 60.003, p95 60.003
+  ✓ gauge moved while the feature ran                                  mid-run 1.7294% vs before 0.8692% (at 3 s 0.9543%; last reading once ready 30358 ms in; session from 61 ms, ready 1460 ms)
+  ✓ gauge = today's stored total / 6800                                "1.7% of daily budget" pct 1.729420 vs 1.729420
+
+-- Chaos Mode, Lead (seeded plan, runs to the end)
+  ✓ reached through its hub, start button visible                      
+  ✓ gauge visible in the panel, today's total so far                   "Vocal load today" "1.7% of daily budget"
+  ✓ load feed stubbed out: no session stored, no register input opened opened [], rows 2
+  ✓ feature result identical with the load feed live                   off {"held":"10111101","score":75,"passed":true,"stoppedAt":null} | on {"held":"10111101","score":75,"passed":true,"stoppedAt":null}
+  ✓ one stream: the feature's analyser and the register input both on it, nothing opened for the load opened this run []
+  ✓ feature's own track still live, unmuted, NS/AGC/EC unchanged       on: ns false agc false ec true muted false | off: ns false agc false ec true
+  ✓ feature's own analyser hears the same tone                         on 261.7 Hz rms 0.2651 | off 261.7 Hz rms 0.2652
+  ✓ stored: exactly 1 new session, ended                               [{"active_seconds":30.385,"ended":true,"load":58.5239750737855,"median_rms":0.265989885059323,"p5_midi":60.002584663623,"p95_midi":60.0030099766836}]
+  ✓ active seconds ≈ time the feature listened (30.46 s, −1.8/+0.3)    30.385 s
+  ✓ stored load = active × 1.925926 (hand), within 0.5%                stored 58.5240 vs hand 58.5193
+  ✓ pitch stored ≈ 60                                                  p5 60.003, p95 60.003
+  ✓ gauge moved while the feature ran                                  mid-run 2.5892% vs before 1.7294% (at 3 s 1.8145%; last reading once ready 30353 ms in; session from 52 ms, ready 653 ms)
+  ✓ gauge = today's stored total / 6800                                "2.6% of daily budget" pct 2.590067 vs 2.590067
+
+-- Tempo/Key Ladder, rung 1 up, Lead (runs to the end)
+  ✓ reached through its hub, start button visible                      
+  ✓ gauge visible in the panel, today's total so far                   "Vocal load today" "2.6% of daily budget"
+  ✓ load feed stubbed out: no session stored, no register input opened opened [], rows 3
+  ✓ feature result identical with the load feed live                   off {"held":"10111101","score":75,"passed":true,"stoppedAt":null} | on {"held":"10111101","score":75,"passed":true,"stoppedAt":null}
+  ✓ one stream: the feature's analyser and the register input both on it, nothing opened for the load opened this run []
+  ✓ feature's own track still live, unmuted, NS/AGC/EC unchanged       on: ns false agc false ec true muted false | off: ns false agc false ec true
+  ✓ feature's own analyser hears the same tone                         on 261.7 Hz rms 0.2709 | off 261.6 Hz rms 0.2656
+  ✓ stored: exactly 1 new session, ended                               [{"active_seconds":30.382,"ended":true,"load":58.5195229570576,"median_rms":0.265989110291224,"p5_midi":60.0025891987994,"p95_midi":60.0030165090709}]
+  ✓ active seconds ≈ time the feature listened (30.43 s, −1.8/+0.3)    30.382 s
+  ✓ stored load = active × 1.925926 (hand), within 0.5%                stored 58.5195 vs hand 58.5135
+  ✓ pitch stored ≈ 60                                                  p5 60.003, p95 60.003
+  ✓ gauge moved while the feature ran                                  mid-run 3.4502% vs before 2.5901% (at 3 s 2.6750%; last reading once ready 30361 ms in; session from 61 ms, ready 962 ms)
+  ✓ gauge = today's stored total / 6800                                "3.5% of daily budget" pct 3.450648 vs 3.450648
+
+-- The Vocal Rift (seeded rounds, runs the full 60 s)
+  ✓ reached through its hub, start button visible                      
+  ✓ gauge visible in the panel, today's total so far                   "Vocal load today" "3.5% of daily budget"
+  ✓ load feed stubbed out: no session stored, no register input opened opened [], rows 4
+  ✓ feature result identical with the load feed live                   off [{"type":"Pitch","target":48,"acc":100},{"type":"Quick catch","target":65,"acc":null},{"type":"Hold","target":58,"acc":0},{"type":"Pitch","target":50,"acc":0},{"type":"Interval jump","target":52,"acc":null},{"type":"Pitch","target":56,"acc":null},{"type":"Hold","target":55,"acc":null},{"type":"Quick catch","target":65,"acc":null},{"type":"Quick catch","target":57,"acc":null},{"type":"Interval jump","target":59,"acc":40},{"type":"Quick catch","target":66,"acc":null},{"type":"Pitch","target":59,"acc":40},{"type":"Interval jump","target":52,"acc":null},{"type":"Interval jump","target":56,"acc":null},{"type":"Quick catch","target":68,"acc":null},{"type":"Pitch","target":71,"acc":40},{"type":"Quick catch","target":62,"acc":0},{"type":"Hold","target":57,"acc":null},{"type":"Hold","target":64,"acc":null},{"type":"Hold","target":55,"acc":null},{"type":"Hold","target":57,"acc":null},{"type":"Quick catch","target":47,"acc":40},{"type":"Pitch","target":50,"acc":0},{"type":"Hold","target":58,"acc":0},{"type":"Hold","target":57,"acc":null},{"type":"Quick catch","target":48,"acc":100}] | on [{"type":"Pitch","target":48,"acc":100},{"type":"Quick catch","target":65,"acc":null},{"type":"Hold","target":58,"acc":0},{"type":"Pitch","target":50,"acc":0},{"type":"Interval jump","target":52,"acc":null},{"type":"Pitch","target":56,"acc":null},{"type":"Hold","target":55,"acc":null},{"type":"Quick catch","target":65,"acc":null},{"type":"Quick catch","target":57,"acc":null},{"type":"Interval jump","target":59,"acc":40},{"type":"Quick catch","target":66,"acc":null},{"type":"Pitch","target":59,"acc":40},{"type":"Interval jump","target":52,"acc":null},{"type":"Interval jump","target":56,"acc":null},{"type":"Quick catch","target":68,"acc":null},{"type":"Pitch","target":71,"acc":40},{"type":"Quick catch","target":62,"acc":0},{"type":"Hold","target":57,"acc":null},{"type":"Hold","target":64,"acc":null},{"type":"Hold","target":55,"acc":null},{"type":"Hold","target":57,"acc":null},{"type":"Quick catch","target":47,"acc":40},{"type":"Pitch","target":50,"acc":0},{"type":"Hold","target":58,"acc":0},{"type":"Hold","target":57,"acc":null},{"type":"Quick catch","target":48,"acc":100}]
+  ✓ one stream: the feature's analyser and the register input both on it, nothing opened for the load opened this run []
+  ✓ feature's own track still live, unmuted, NS/AGC/EC unchanged       on: ns false agc false ec true muted false | off: ns false agc false ec true
+  ✓ feature's own analyser hears the same tone                         on 261.7 Hz rms 0.2654 | off 261.7 Hz rms 0.2653
+  ✓ stored: exactly 1 new session, ended                               [{"active_seconds":60.001,"ended":true,"load":115.582245458095,"median_rms":0.266066678087877,"p5_midi":60.002617352657,"p95_midi":60.002928702819}]
+  ✓ active seconds ≈ time the feature listened (60.11 s, −1.8/+0.3)    60.001 s
+  ✓ stored load = active × 1.925926 (hand), within 0.5%                stored 115.5822 vs hand 115.5575
+  ✓ pitch stored ≈ 60                                                  p5 60.003, p95 60.003
+  ✓ gauge moved while the feature ran                                  mid-run 5.1504% vs before 3.4506% (at 3 s 3.5357%; last reading once ready 60004 ms in; session from 55 ms, ready 1105 ms)
+  ✓ gauge = today's stored total / 6800                                "5.2% of daily budget" pct 5.150387 vs 5.150387
+
+-- Pitch Dragon weakest-note training: Listen & score (C4, 1.6 s)
+  ✓ reached through its hub, start button visible                      
+  ✓ gauge visible in the panel, today's total so far                   "Vocal load today" "5.2% of daily budget"
+  ✓ load feed stubbed out: no session stored, no register input opened opened [], rows 5
+  ✓ feature result identical with the load feed live                   off {"acc":"100%"} | on {"acc":"100%"}
+  ✓ one stream: the feature's analyser and the register input both on it, nothing opened for the load opened this run []
+  ✓ feature's own track still live, unmuted, NS/AGC/EC unchanged       on: ns false agc false ec true muted false | off: ns false agc false ec true
+  ✓ feature's own analyser hears the same tone                         on 261.7 Hz rms 0.2652 | off 261.6 Hz rms 0.2645
+  ✓ stored: exactly 1 new session, ended                               [{"active_seconds":1.592,"ended":true,"load":3.06586872132371,"median_rms":0.265035259505556,"p5_midi":60.0029382324187,"p95_midi":60.0042834395339}]
+  ✓ active seconds ≈ time the feature listened (1.64 s, −1.8/+0.3)     1.592 s
+  ✓ stored load = active × 1.925926 (hand), within 0.5%                stored 3.0659 vs hand 3.0661
+  ✓ pitch stored ≈ 60                                                  p5 60.003, p95 60.004
+  ✓ gauge = today's stored total / 6800                                "5.2% of daily budget" pct 5.195474 vs 5.195474
+
+-- Ear → Voice → Ear (seeded notes, runs to the end)
+  ✓ reached through its hub, start button visible                      
+  ✓ gauge visible in the panel, today's total so far                   "Vocal load today" "5.2% of daily budget"
+  ✓ load feed stubbed out: no session stored, no register input opened opened [], rows 6
+  ✓ feature result identical with the load feed live                   off {"first":"100%","second":"100%","note":"Without help you scored the same as with the note just played. Your pitch memory held."} | on {"first":"100%","second":"100%","note":"Without help you scored the same as with the note just played. Your pitch memory held."}
+  ✓ one stream: the feature's analyser and the register input both on it, nothing opened for the load opened this run []
+  ✓ feature's own track still live, unmuted, NS/AGC/EC unchanged       on: ns false agc false ec true muted false | off: ns false agc false ec true
+  ✓ feature's own analyser hears the same tone                         on 261.7 Hz rms 0.265 | off 261.7 Hz rms 0.265
+  ✓ stored: exactly 1 new session, ended                               [{"active_seconds":7.019,"ended":true,"load":13.5233272863425,"median_rms":0.26590835808901,"p5_midi":60.0026321703757,"p95_midi":60.0029300634337}]
+  ✓ active seconds ≈ time the feature listened (7.07 s, −1.8/+0.3)     7.019 s
+  ✓ stored load = active × 1.925926 (hand), within 0.5%                stored 13.5233 vs hand 13.5181
+  ✓ pitch stored ≈ 60                                                  p5 60.003, p95 60.003
+  ✓ gauge moved while the feature ran                                  mid-run 5.3939% vs before 5.1955% (at 3 s 5.2805%; last reading once ready 7004 ms in; session from 51 ms, ready 1251 ms)
+  ✓ gauge = today's stored total / 6800                                "5.4% of daily budget" pct 5.394346 vs 5.394346
+
+-- Sing It 5 Ways (runs to the end)
+  ✓ reached through its hub, start button visible                      
+  ✓ gauge visible in the panel, today's total so far                   "Vocal load today" "5.4% of daily budget"
+  ✓ load feed stubbed out: no session stored, no register input opened opened [], rows 7
+  ✓ feature result identical with the load feed live                   off [{"midi":59,"heard":true,"acc":40},{"midi":60,"heard":true,"acc":100},{"midi":58,"heard":true,"acc":0},{"midi":59,"heard":true,"acc":40},{"midi":59,"heard":true,"acc":40}] | on [{"midi":59,"heard":true,"acc":40},{"midi":60,"heard":true,"acc":100},{"midi":58,"heard":true,"acc":0},{"midi":59,"heard":true,"acc":40},{"midi":59,"heard":true,"acc":40}]
+  ✓ one stream: the feature's analyser and the register input both on it, nothing opened for the load opened this run []
+  ✓ feature's own track still live, unmuted, NS/AGC/EC unchanged       on: ns false agc false ec true muted false | off: ns false agc false ec true
+  ✓ feature's own analyser hears the same tone                         on 261.7 Hz rms 0.2648 | off 261.7 Hz rms 0.269
+  ✓ stored: exactly 1 new session, ended                               [{"active_seconds":15.087,"ended":true,"load":29.066319512673,"median_rms":0.266034985468867,"p5_midi":60.0024933261879,"p95_midi":60.0040130261324}]
+  ✓ active seconds ≈ time the feature listened (15.09 s, −1.8/+0.3)    15.087 s
+  ✓ stored load = active × 1.925926 (hand), within 0.5%                stored 29.0663 vs hand 29.0564
+  ✓ pitch stored ≈ 60                                                  p5 60.002, p95 60.004
+  ✓ gauge moved while the feature ran                                  mid-run 5.8209% vs before 5.3943% (at 3 s 5.4794%; last reading once ready 15052 ms in; session from 51 ms, ready 1256 ms)
+  ✓ gauge = today's stored total / 6800                                "5.8% of daily budget" pct 5.821792 vs 5.821792
+
+-- One Take (today's take cleared before each run)
+  ✓ reached through its hub, start button visible                      
+  ✓ gauge visible in the panel, today's total so far                   "Vocal load today" "5.8% of daily budget"
+  ✓ load feed stubbed out: no session stored, no register input opened opened [], rows 8
+  ✓ feature result identical with the load feed live                   off {"pitch":40,"stability":100,"timing":100,"heard":true} | on {"pitch":40,"stability":100,"timing":100,"heard":true}
+  ✓ one stream: the feature's analyser and the register input both on it, nothing opened for the load opened this run []
+  ✓ feature's own track still live, unmuted, NS/AGC/EC unchanged       on: ns false agc false ec true muted false | off: ns false agc false ec true
+  ✓ feature's own analyser hears the same tone                         on 261.7 Hz rms 0.2646 | off 261.6 Hz rms 0.2681
+  ✓ stored: exactly 1 new session, ended                               [{"active_seconds":7.301,"ended":true,"load":14.0641708645239,"median_rms":0.265941105230641,"p5_midi":60.002647040749,"p95_midi":60.002928045808}]
+  ✓ active seconds ≈ time the feature listened (7.32 s, −1.8/+0.3)     7.301 s
+  ✓ stored load = active × 1.925926 (hand), within 0.5%                stored 14.0642 vs hand 14.0612
+  ✓ pitch stored ≈ 60                                                  p5 60.003, p95 60.003
+  ✓ gauge moved while the feature ran                                  mid-run 6.0286% vs before 5.8218% (at 3 s 5.9068%; last reading once ready 7301 ms in; session from 61 ms, ready 1200 ms)
+  ✓ gauge = today's stored total / 6800                                "6% of daily budget" pct 6.028618 vs 6.028618
+
+-- Can You Hear Your Mistake: the right pick, then the sing-back (1.6 s)
+  ✓ reached through its hub, start button visible                      
+  ✓ gauge visible in the panel, today's total so far                   "Vocal load today" "6% of daily budget"
+  ✓ load feed stubbed out: no session stored, no register input opened opened [], rows 9
+  ✓ feature result identical with the load feed live                   off {"acc":"100%","title":"Correct pick!"} | on {"acc":"100%","title":"Correct pick!"}
+  ✓ one stream: the feature's analyser and the register input both on it, nothing opened for the load opened this run []
+  ✓ feature's own track still live, unmuted, NS/AGC/EC unchanged       on: ns false agc false ec true muted false | off: ns false agc false ec true
+  ✓ feature's own analyser hears the same tone                         on 261.7 Hz rms 0.2645 | off 261.6 Hz rms 0.2669
+  ✓ stored: exactly 1 new session, ended                               [{"active_seconds":1.602,"ended":true,"load":3.08485017224033,"median_rms":0.264985441054014,"p5_midi":60.0026879385361,"p95_midi":60.0030351317779}]
+  ✓ active seconds ≈ time the feature listened (1.66 s, −1.8/+0.3)     1.602 s
+  ✓ stored load = active × 1.925926 (hand), within 0.5%                stored 3.0849 vs hand 3.0853
+  ✓ pitch stored ≈ 60                                                  p5 60.003, p95 60.003
+  ✓ gauge = today's stored total / 6800                                "6.1% of daily budget" pct 6.073983 vs 6.073983
+
+-- Emotion Mode: Tender, then a seeded second intention (runs to the end)
+  ✓ reached through its hub, start button visible                      
+  ✓ gauge visible in the panel, today's total so far                   "Vocal load today" "6.1% of daily budget"
+  ✓ load feed stubbed out: no session stored, no register input opened opened [], rows 10
+  ✓ feature result identical with the load feed live                   off [{"intent":"tender","heard":true,"stability":100},{"intent":"powerful","heard":true,"stability":100}] | on [{"intent":"tender","heard":true,"stability":100},{"intent":"powerful","heard":true,"stability":100}]
+  ✓ one stream: the feature's analyser and the register input both on it, nothing opened for the load opened this run []
+  ✓ feature's own track still live, unmuted, NS/AGC/EC unchanged       on: ns false agc false ec true muted false | off: ns false agc false ec true
+  ✓ feature's own analyser hears the same tone                         on 261.7 Hz rms 0.2652 | off 261.7 Hz rms 0.2654
+  ✓ stored: exactly 1 new session, ended                               [{"active_seconds":7.819,"ended":true,"load":15.0664605505849,"median_rms":0.26599544151342,"p5_midi":60.002606342995,"p95_midi":60.0029792308979}]
+  ✓ active seconds ≈ time the feature listened (7.89 s, −1.8/+0.3)     7.819 s
+  ✓ stored load = active × 1.925926 (hand), within 0.5%                stored 15.0665 vs hand 15.0588
+  ✓ pitch stored ≈ 60                                                  p5 60.003, p95 60.003
+  ✓ gauge moved while the feature ran                                  mid-run 6.2951% vs before 6.0740% (at 3 s 6.1591%; last reading once ready 7804 ms in; session from 50 ms, ready 907 ms)
+  ✓ gauge = today's stored total / 6800                                "6.3% of daily budget" pct 6.295549 vs 6.295549
+
+-- Performance Director (runs to the end of the song)
+  ✓ reached through its hub, start button visible                      
+  ✓ gauge visible in the panel, today's total so far                   "Vocal load today" "6.3% of daily budget"
+  ✓ load feed stubbed out: no session stored, no register input opened opened [], rows 11
+  ✗ feature result identical with the load feed live                   off {"notes":"100/88 0/0 100/0 100/0 100/0 100/0 0/0 100/0"} | on {"notes":"100/82 0/0 100/0 100/0 100/0 100/0 0/0 100/0"}
+  ✓ one stream: the feature's analyser and the register input both on it, nothing opened for the load opened this run []
+  ✓ feature's own track still live, unmuted, NS/AGC/EC unchanged       on: ns false agc false ec true muted false | off: ns false agc false ec true
+  ✓ feature's own analyser hears the same tone                         on 261.7 Hz rms 0.2643 | off 261.7 Hz rms 0.2654
+  ✓ stored: exactly 1 new session, ended                               [{"active_seconds":26.647,"ended":true,"load":51.3396248906335,"median_rms":0.266051968999703,"p5_midi":60.0026334648984,"p95_midi":60.0029705014489}]
+  ✓ active seconds ≈ time the feature listened (26.68 s, −1.8/+0.3)    26.647 s
+  ✓ stored load = active × 1.925926 (hand), within 0.5%                stored 51.3396 vs hand 51.3201
+  ✓ pitch stored ≈ 60                                                  p5 60.003, p95 60.003
+  ✓ gauge moved while the feature ran                                  mid-run 7.0496% vs before 6.2955% (at 3 s 6.3804%; last reading once ready 26614 ms in; session from 51 ms, ready 1502 ms)
+  ✓ gauge = today's stored total / 6800                                "7.1% of daily budget" pct 7.050543 vs 7.050543
+  ✓ page errors                                                        none
+
+-- reload: every gauge resumes today's total from the server
+  ✓ tt: same total after reload, not 0                                 "7.1% of daily budget"
+  ✓ cb: same total after reload, not 0                                 "7.1% of daily budget"
+  ✓ cx: same total after reload, not 0                                 "7.1% of daily budget"
+  ✓ tk: same total after reload, not 0                                 "7.1% of daily budget"
+  ✓ rift: same total after reload, not 0                               "7.1% of daily budget"
+  ✓ bosstrain: same total after reload, not 0                          "7.1% of daily budget"
+  ✓ eve: same total after reload, not 0                                "7.1% of daily budget"
+  ✓ five: same total after reload, not 0                               "7.1% of daily budget"
+  ✓ onetake: same total after reload, not 0                            "7.1% of daily budget"
+  ✓ hm: same total after reload, not 0                                 "7.1% of daily budget"
+  ✓ emo: same total after reload, not 0                                "7.1% of daily budget"
+  ✓ pd: same total after reload, not 0                                 "7.1% of daily budget"
+  ✓ coach: same total after reload, not 0                              "7.1% of daily budget"
+  ✓ daily table = sum of every session                                 [{"day":"2026-12-12","total_load":479.436955759792}] vs 479.4370
+
+-- all four languages (switched with the Profile language buttons)
+  ✓ fr: all 13 gauges' label and value in fr                           "Charge vocale du jour" "7,1 % du budget quotidien"
+  ✓ es: all 13 gauges' label and value in es                           "Carga vocal de hoy" "7,1 % del presupuesto diario"
+  ✓ tr: all 13 gauges' label and value in tr                           "Bugünkü ses yükü" "Günlük bütçe: %7,1"
+  ✓ en: all 13 gauges' label and value in en                           "Vocal load today" "7.1% of daily budget"
+  ✓ page errors                                                        none
+
+-- Safari user agent: one stream, so sidecar features feed the load here too and show their gauge
+  ✓ no sidecar block left (VL_SIDECAR_BLOCKED gone)                    
+  ✓ eve fed the load on the one stream: one session stored             opened [], rows 12→13
+  ✓ every feature's gauge shown                                        all shown
+
+-- signed out
+  ✓ every gauge hidden when signed out                                 all hidden
+
+[cleanup] deleted 1 test account(s) this run created; 0 left of voxcoach-vlh-1797072745887@example.com
+
+178 passed, 1 failed

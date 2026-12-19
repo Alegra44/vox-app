@@ -890,6 +890,9 @@ try{var t=localStorage.getItem('theme');if(t==='cyberpunk'||t==='aurora'||t==='v
     font-family:var(--hl-font);font-weight:600;font-size:13px;
     padding:9px 16px;border-radius:999px;cursor:pointer;
   }
+  #exPanelScale[data-scale-mode="echo"] .runs-only{display:none !important;}
+  #panel-rhythm[data-rhythm-mode="clicks"] .flow-only, #panel-rhythm[data-rhythm-mode="flow"] .clicks-only{display:none !important;}
+  #exPanelScale[data-scale-mode="runs"] #scaleTypeRow, #exPanelScale[data-scale-mode="runs"] #scaleModeSub{display:none !important;}
   .ex-type-btn.active{background:var(--hl-sunk);color:var(--hl-ink);border-color:var(--hl-rule-strong);}
 
   /* theme: System / Light / Dark, an hl-seg */
@@ -3887,10 +3890,32 @@ try{var t=localStorage.getItem('theme');if(t==='cyberpunk'||t==='aurora'||t==='v
       </div>
 
       <!-- SCALE RUN -->
-      <div class="ex-panel" id="exPanelScale" style="display:none;">
+      <div class="ex-panel" id="exPanelScale" data-scale-mode="echo" style="display:none;">
         <div class="ex-target-card mode-scale">
           <div class="vc-stage" id="scaleStage">
+          <div class="ex-type-row vc-paper-only" id="scaleModeRow" style="justify-content:center;margin-bottom:12px;">
+            <button class="ex-type-btn active" data-scale-mode="echo" data-i18n="scale_mode_echo" aria-pressed="true">Echo</button>
+            <button class="ex-type-btn" data-scale-mode="runs" data-i18n="scale_mode_runs" aria-pressed="false">Runs</button>
+          </div>
           <div class="ex-target-sub vc-paper-only" id="scaleModeSub" data-i18n="scalemode_beginner">Echo each scale degree as it's your turn</div>
+          <div class="ex-target-sub vc-paper-only runs-only" data-i18n="runs_sub">Hear the whole run once, then sing it straight back in one go</div>
+          <div class="field-row vc-paper-only runs-only" id="runsRow" style="justify-content:center;margin-bottom:14px;flex-wrap:wrap;gap:10px;">
+            <div class="field">
+              <label for="runPatternSel" data-i18n="runs_pattern_label">Run</label>
+              <select id="runPatternSel">
+                <option value="fall" data-i18n="run_fall">Falling run, 7th to root</option>
+                <option value="turn" data-i18n="run_turn">Turn around the root</option>
+                <option value="blues" data-i18n="run_blues">Blues riff through the ♭5</option>
+                <option value="octave" data-i18n="run_octave">Climb and fall over an octave</option>
+                <option value="grace" data-i18n="run_grace">Grace notes into held notes</option>
+                <option value="bluesturn" data-i18n="run_bluesturn">Blues turn around the 5th</option>
+              </select>
+            </div>
+            <div class="ex-type-row" id="runSpeedRow" role="group" data-i18n-aria-label="runs_speed_label" aria-label="Speed">
+              <button class="ex-type-btn active" data-run-speed="4" data-i18n="runs_speed_4" aria-pressed="true">4 a second</button>
+              <button class="ex-type-btn" data-run-speed="6" data-i18n="runs_speed_6" aria-pressed="false">6 a second</button>
+            </div>
+          </div>
 
           <div class="field-row vc-paper-only" id="scaleTypeRow" style="display:none;justify-content:center;margin-bottom:14px;">
             <div class="field">
@@ -4483,7 +4508,7 @@ try{var t=localStorage.getItem('theme');if(t==='cyberpunk'||t==='aurora'||t==='v
   </section>
 
   <!-- RHYTHM TRAINER PANEL -->
-  <section class="panel" id="panel-rhythm">
+  <section class="panel" id="panel-rhythm" data-rhythm-mode="clicks">
     <div class="journey-hero">
       <div class="j-title" data-i18n="rhythm_title">Rhythm Trainer</div>
       <div class="j-sub" data-i18n="rhythm_sub">This one measures when you sing, not pitch: your onsets against a metronome.</div>
@@ -4491,15 +4516,40 @@ try{var t=localStorage.getItem('theme');if(t==='cyberpunk'||t==='aurora'||t==='v
 
     <div class="key-card" id="rhythmBuilderCard">
       <div class="vc-stage rhythm-stage" id="rhythmStage">
-      <div class="step-label vc-paper-only" data-i18n="rhythm_tempo_label">Tempo</div>
-      <div class="ex-type-row vc-paper-only" id="rhythmTempoRow" style="margin:10px 0 20px;">
+      <div class="ex-type-row vc-paper-only" id="rhythmModeRow" style="margin:0 0 16px;">
+        <button class="ex-type-btn active" data-rhythm-mode="clicks" data-i18n="rhythm_mode_clicks" aria-pressed="true">Clicks</button>
+        <button class="ex-type-btn" data-rhythm-mode="flow" data-i18n="rhythm_mode_flow" aria-pressed="false">Flow</button>
+      </div>
+      <div class="flow-only vc-paper-only">
+        <div class="field-row" style="justify-content:center;margin-bottom:12px;">
+          <div class="field">
+            <label for="flowPatternSel" data-i18n="flow_pattern_label">Pattern</label>
+            <select id="flowPatternSel">
+              <option value="eighths" data-i18n="flow_p_eighths">Straight eighths</option>
+              <option value="burst" data-i18n="flow_p_burst">Sixteenth burst</option>
+              <option value="triplets" data-i18n="flow_p_triplets">Triplets</option>
+              <option value="pocket" data-i18n="flow_p_pocket">Off-beat pocket, with rests</option>
+              <option value="and" data-i18n="flow_p_and">Enter on the "and"</option>
+            </select>
+          </div>
+        </div>
+        <div class="step-label" data-i18n="flow_feel_label">Beat</div>
+        <div class="ex-type-row" id="flowFeelRow" style="margin:10px 0 16px;">
+          <button class="ex-type-btn active" data-flow-feel="boombap" data-i18n="flow_feel_boombap" aria-pressed="true">Boom-bap, 90 BPM</button>
+          <button class="ex-type-btn" data-flow-feel="halftime" data-i18n="flow_feel_halftime" aria-pressed="false">Half-time, 140 BPM</button>
+        </div>
+        <p class="desc" style="margin-bottom:12px;" data-i18n="flow_desc">A bar of the beat counts you in, then the pattern: rap or say a syllable on each dot. Only voiced syllables count, so the beat itself never does.</p>
+        <button class="ghost-btn" id="flowHearBtn" data-i18n="flow_hear_btn" style="margin-bottom:8px;">Hear the pattern</button>
+      </div>
+      <div class="step-label vc-paper-only clicks-only" data-i18n="rhythm_tempo_label">Tempo</div>
+      <div class="ex-type-row vc-paper-only clicks-only" id="rhythmTempoRow" style="margin:10px 0 20px;">
         <button class="ex-type-btn" data-rhythm-tempo="slow" data-i18n="rhythm_slow_btn" aria-pressed="false">Slow — 70 BPM</button>
         <button class="ex-type-btn active" data-rhythm-tempo="medium" data-i18n="rhythm_medium_btn" aria-pressed="true">Medium — 100 BPM</button>
         <button class="ex-type-btn" data-rhythm-tempo="fast" data-i18n="rhythm_fast_btn" aria-pressed="false">Fast — 130 BPM</button>
       </div>
-      <p class="desc vc-paper-only" style="margin-bottom:16px;" data-i18n="rhythm_desc">A 2-beat count-in, then 8 scored beats. Sing, tap or say "ta" right on each click: any sound works, this measures timing only, not pitch.</p>
+      <p class="desc vc-paper-only clicks-only" style="margin-bottom:16px;" data-i18n="rhythm_desc">A 2-beat count-in, then 8 scored beats. Sing, tap or say "ta" right on each click: any sound works, this measures timing only, not pitch.</p>
       <div class="rhythm-tempo vc-live-only" id="rhythmTempoNow"></div>
-      <div class="rhythm-countin vc-live-only" id="rhythmCountIn"><span data-i18n="rhythm_countin">Count-in</span><span class="rhythm-cdots" aria-hidden="true"><i></i><i></i></span></div>
+      <div class="rhythm-countin vc-live-only clicks-only" id="rhythmCountIn"><span data-i18n="rhythm_countin">Count-in</span><span class="rhythm-cdots" aria-hidden="true"><i></i><i></i></span></div>
       <div class="rhythm-beat-dots" id="rhythmBeatDots"></div>
       <button class="mic-btn vc-take-pill" id="rhythmStartBtn" style="margin-top:20px;"><span class="dot-icon"></span><span id="rhythmStartLabel" data-i18n="action_start">Start</span></button>
       <p class="fine-print" id="rhythmLiveStatus" role="status" style="margin-top:12px;"></p>
@@ -4514,9 +4564,10 @@ try{var t=localStorage.getItem('theme');if(t==='cyberpunk'||t==='aurora'||t==='v
       <h3 class="hl-h3" data-i18n="rhythm_result_desc">Average timing accuracy</h3>
       <p class="ex-feedback-text hl-coach" id="rhythmCoach"></p>
       <div class="rhythm-chart" id="rhythmChart" role="img"></div>
-      <div class="vc-result-dims"><div class="vc-dim"><span data-i18n="rhythm_caught_label">Beats caught</span><span id="rhythmCaught">—</span></div></div>
+      <div class="vc-result-dims clicks-only"><div class="vc-dim"><span data-i18n="rhythm_caught_label">Beats caught</span><span id="rhythmCaught">—</span></div></div>
+      <div class="vc-result-dims flow-only"><div class="vc-dim"><span data-i18n="flow_hit_label">Targets hit</span><span id="flowHit">—</span></div></div>
       <div class="vc-result-dims" id="rhythmResultRows"></div>
-      <details class="hl-measure"><summary><svg class="hl-icon hl-icon--s" aria-hidden="true"><use href="#hl-info"/></svg><span data-i18n="measure_summary">How this is measured</span><svg class="hl-icon hl-icon--s vc-measure-chev" aria-hidden="true"><use href="#hl-chev"/></svg></summary><p data-i18n="rhythm_measure"></p></details>
+      <details class="hl-measure"><summary><svg class="hl-icon hl-icon--s" aria-hidden="true"><use href="#hl-info"/></svg><span data-i18n="measure_summary">How this is measured</span><svg class="hl-icon hl-icon--s vc-measure-chev" aria-hidden="true"><use href="#hl-chev"/></svg></summary><p class="clicks-only" data-i18n="rhythm_measure"></p><p class="flow-only" data-i18n="rhythm_flow_measure"></p></details>
       <button class="ghost-btn" id="rhythmRetryBtn" data-i18n="rhythm_retry_btn">Try again</button>
       </div>
     </div>
@@ -5027,6 +5078,11 @@ try{var t=localStorage.getItem('theme');if(t==='cyberpunk'||t==='aurora'||t==='v
           <div class="mode-card-icon"></div>
           <div class="mode-card-name" data-i18n="choir_song_ballad_name">Autumn Requiem</div>
           <div class="mode-card-tag" data-i18n="choir_song_ballad_tag">A Minor · Professional · 12 chords, wide leaps</div>
+        </button>
+        <button class="ex-type-btn mode-card" data-song-id="velvet" aria-pressed="false">
+          <div class="mode-card-icon"></div>
+          <div class="mode-card-name" data-i18n="choir_song_velvet_name">Velvet Hour</div>
+          <div class="mode-card-tag" data-i18n="choir_song_velvet_tag">E♭ Major · Intermediate · 12 chords, extended harmony</div>
         </button>
       </div>
     </div>
@@ -7041,6 +7097,44 @@ const TRANSLATIONS = {
     pitch_avg_sharp_tpl:"Averaged +{n} cents sharp",
     pitch_avg_flat_tpl:"Averaged {n} cents flat",
     scale_start_btn:"Start scale run",
+    scale_mode_echo:"Echo",
+    scale_mode_runs:"Runs",
+    runs_sub:"Hear the whole run once, then sing it straight back in one go",
+    runs_pattern_label:"Run",
+    run_fall:"Falling run, 7th to root",
+    run_turn:"Turn around the root",
+    run_blues:"Blues riff through the ♭5",
+    run_octave:"Climb and fall over an octave",
+    run_grace:"Grace notes into held notes",
+    run_bluesturn:"Blues turn around the 5th",
+    runs_speed_label:"Speed",
+    runs_speed_4:"4 a second",
+    runs_speed_6:"6 a second",
+    runs_hear_btn:"Listen to the run…",
+    runs_sing_btn:"Your turn: sing it",
+    runs_none:"No run heard: start singing within 2.5 seconds of the run ending.",
+    runs_pitch_label:"Pitch",
+    runs_timing_label:"Timing",
+    scale_runs_measure:"The whole run plays once, and listening opens once it has ended. The grid of notes starts where you start (nobody starts exactly on time), so starting late costs nothing. Each note is scored on its own: its pitch over the middle of the note as you sang it, 100 minus your average distance from it in cents times 0.45, 0.6 or 0.9 at {beg}, {int} or {pro} (any octave counts); and its timing, where it started against its place in the grid, 100 minus 0.6 times how far off it was in milliseconds (a note not found scores 0 for timing). A note's score is the average of the two, and the big number is the average of every note. The dots show each note: 85 and up, 60 to 84, under 60. With no singing within 2.5 seconds of the run ending, nothing is scored.",
+    rhythm_mode_clicks:"Clicks",
+    rhythm_mode_flow:"Flow",
+    flow_pattern_label:"Pattern",
+    flow_p_eighths:"Straight eighths",
+    flow_p_burst:"Sixteenth burst",
+    flow_p_triplets:"Triplets",
+    flow_p_pocket:"Off-beat pocket, with rests",
+    flow_p_and:"Enter on the “and”",
+    flow_feel_label:"Beat",
+    flow_feel_boombap:"Boom-bap, 90 BPM",
+    flow_feel_halftime:"Half-time, 140 BPM",
+    flow_desc:"A bar of the beat counts you in, then the pattern: rap or say a syllable on each dot. Only voiced syllables count, so the beat itself never does.",
+    flow_hear_btn:"Hear the pattern",
+    flow_listen_instructions:"Count in with the beat, then a syllable on each dot",
+    flow_hit_label:"Targets hit",
+    flow_target_label:"Target",
+    flow_none:"No syllable heard on the pattern: rap or say each syllable out loud, with a voice, not a whisper.",
+    flow_chart_label:"Each target's timing: above the line late, below it early",
+    rhythm_flow_measure:"A bar of the beat counts you in, then the pattern's targets, over 1 or 2 bars. An onset is a rise in your loudness (placed to about a millisecond), and it counts only if your voice has a pitch within 80 ms after it: a consonant can come first, and the beat, which has no pitch, never counts. Each onset goes to the nearest target not yet hit, if it's within half the pattern's smallest gap. A target scores 100 minus 0.6 times how far off it was, in milliseconds (above the line late, below it early); the result is the average of the targets hit. A target with no onset is missed and left out of the average. The delay of your speaker and microphone is subtracted (You, Profile & settings, Speaker delay).",
     eve_start_label:"Begin the loop",
     five_start_label:"Begin",
     puzzle_status:"Which note sounds wrong?",
@@ -7834,6 +7928,8 @@ const TRANSLATIONS = {
     choir_song_ballad_tag:'A Minor · Professional · 12 chords, wide leaps',
     choir_song_hymn_name:'Demo Hymn',
     choir_song_hymn_tag:'C Major · Beginner–Intermediate · 8 chords',
+    choir_song_velvet_name:"Velvet Hour",
+    choir_song_velvet_tag:"E♭ Major · Intermediate · 12 chords, extended harmony",
     choir_songdna_desc:"Four dimensions computed from this song's notes.",
     choir_songdna_label:"Song DNA",
     choir_synthdemo_tag:'SYNTHESIZED DEMO',
@@ -8427,6 +8523,16 @@ const TRANSLATIONS = {
     genre_bluegrass_tip2:'Tight, precise harmony stacking is central — Harmony Arena practice pairs directly with this.',
     genre_bluegrass_tip3:'Fast, driving tempos need efficient, quick breaths rather than long sustained holds.',
     genre_bluegrass_vibrato:'Often minimal and straight-toned — the "lonesome" quality comes from tone placement, not vibrato.',
+    genre_rnb_name:"R&B / Soul", genre_rnb_sub:"runs, riffs, groove",
+    genre_rnb_tip1:"Runs and riffs (fast, ornamented turns between notes) are the signature: build them slowly before adding speed. The R&B runs in Scale Run's Runs mode, on the pentatonic and blues scales, start at 4 notes a second.",
+    genre_rnb_tip2:"Phrasing sits in the groove, often a little behind the beat, with syncopated entries: that timing is part of the feel, not a mistake.",
+    genre_rnb_tip3:"Moving between chest, mix and a light head voice or falsetto is common for colour; Register Coach practice around the break helps the switches sound intentional.",
+    genre_rnb_vibrato:"Vibrato is often held back at the start of a note and let in at the end of a phrase: delayed vibrato is stylistic here.",
+    genre_hiphop_name:"Hip-hop", genre_hiphop_sub:"flow, breath, rhythm",
+    genre_hiphop_tip1:"A limit to know: rap verses are spoken rhythm, not sung pitch, and most tools here score pitch. For verses use the flow patterns in Rhythm's Flow mode, and Breath; for sung hooks the pitch tools work as usual.",
+    genre_hiphop_tip2:"Flow is timing: landing syllables on the beat, or deliberately around it. Practise straight, double-time and triplet patterns slowly before speeding up.",
+    genre_hiphop_tip3:"Long bars need planned breaths: decide where you breathe, and support from the ribs so the last words stay clear.",
+    genre_hiphop_vibrato:"Rarely used in verses; on sung hooks it's usually light and short.",
     feature_key_recommendation:'Key recommendation', feature_perpart_mixing:'Per-part mixing',
     paywall_trialended_p1:'Your 21-day free access has ended.', paywall_trialended_p2:'continues on a paid plan — your progress is still saved.',
     paywall_ispartof_tpl:'{feature} is part of the {plan} plan.',
@@ -8742,6 +8848,7 @@ const TRANSLATIONS = {
     glider_adapt_range:"Adapted to {skill}, your lowest score ({v}%): the gaps swing wider across your range.",
     song_key_c_major:"C Major",
     song_key_a_minor:"A Minor",
+    'song_key_e♭_major':"E♭ Major",
     boss_res_your_health:"Your health",
     boss_res_boss_health:"Boss health",
     // phase 9 (PHASE9.md)
@@ -8833,6 +8940,44 @@ const TRANSLATIONS = {
     pitch_avg_sharp_tpl:"Moyenne : +{n} cents, trop haut",
     pitch_avg_flat_tpl:"Moyenne : {n} cents, trop bas",
     scale_start_btn:"Lancer la gamme",
+    scale_mode_echo:"Écho",
+    scale_mode_runs:"Runs",
+    runs_sub:"Écoutez le run en entier une fois, puis chantez-le d'un seul trait",
+    runs_pattern_label:"Run",
+    run_fall:"Run descendant, de la 7e à la tonique",
+    run_turn:"Tour autour de la tonique",
+    run_blues:"Riff blues par la ♭5",
+    run_octave:"Montée et descente sur une octave",
+    run_grace:"Appoggiatures vers des notes tenues",
+    run_bluesturn:"Tour blues autour de la quinte",
+    runs_speed_label:"Vitesse",
+    runs_speed_4:"4 par seconde",
+    runs_speed_6:"6 par seconde",
+    runs_hear_btn:"Écoutez le run…",
+    runs_sing_btn:"À vous : chantez-le",
+    runs_none:"Aucun run entendu : commencez à chanter dans les 2,5 secondes qui suivent la fin du run.",
+    runs_pitch_label:"Justesse",
+    runs_timing_label:"Placement",
+    scale_runs_measure:"Le run joue une fois en entier, et l'écoute s'ouvre une fois qu'il est terminé. La grille des notes part de votre départ (personne ne part pile à l'heure) : partir tard ne coûte rien. Chaque note est notée séparément : sa justesse sur le milieu de la note telle que vous l'avez chantée, 100 moins votre écart moyen à elle en cents multiplié par 0,45, 0,6 ou 0,9 en {beg}, {int} ou {pro} (toutes les octaves comptent) ; et son placement, son départ par rapport à sa place dans la grille, 100 moins 0,6 fois son écart en millisecondes (une note introuvable vaut 0 en placement). Une note vaut la moyenne des deux, et le grand chiffre est la moyenne de toutes les notes. Les points montrent chaque note : 85 et plus, de 60 à 84, moins de 60. Sans chant dans les 2,5 secondes qui suivent la fin du run, rien n'est noté.",
+    rhythm_mode_clicks:"Clics",
+    rhythm_mode_flow:"Flow",
+    flow_pattern_label:"Motif",
+    flow_p_eighths:"Croches droites",
+    flow_p_burst:"Rafale de doubles croches",
+    flow_p_triplets:"Triolets",
+    flow_p_pocket:"Poche à contretemps, avec silences",
+    flow_p_and:"Entrer sur le « et »",
+    flow_feel_label:"Beat",
+    flow_feel_boombap:"Boom-bap, 90 BPM",
+    flow_feel_halftime:"Half-time, 140 BPM",
+    flow_desc:"Une mesure de beat pour vous lancer, puis le motif : rappez ou dites une syllabe sur chaque point. Seules les syllabes voisées comptent, donc le beat lui-même ne compte jamais.",
+    flow_hear_btn:"Écouter le motif",
+    flow_listen_instructions:"Comptez avec le beat, puis une syllabe sur chaque point",
+    flow_hit_label:"Cibles atteintes",
+    flow_target_label:"Cible",
+    flow_none:"Aucune syllabe entendue sur le motif : rappez ou dites chaque syllabe à voix haute, avec la voix, pas en chuchotant.",
+    flow_chart_label:"Le placement de chaque cible : au-dessus de la ligne en retard, en dessous en avance",
+    rhythm_flow_measure:"Une mesure de beat pour vous lancer, puis les cibles du motif, sur 1 ou 2 mesures. Une attaque est une montée de votre volume (placée à environ une milliseconde près), et elle ne compte que si votre voix a une hauteur dans les 80 ms qui suivent : une consonne peut venir d'abord, et le beat, qui n'a pas de hauteur, ne compte jamais. Chaque attaque va à la cible la plus proche pas encore atteinte, si elle est à moins de la moitié du plus petit écart du motif. Une cible vaut 100 moins 0,6 fois son écart, en millisecondes (au-dessus de la ligne en retard, en dessous en avance) ; le résultat est la moyenne des cibles atteintes. Une cible sans attaque est manquée et ne compte pas dans la moyenne. Le délai de votre haut-parleur et de votre micro est soustrait (Vous, Profil et réglages, Délai du haut-parleur).",
     eve_start_label:"Lancer la boucle",
     five_start_label:"Commencer",
     puzzle_status:"Quelle note est incorrecte ?",
@@ -9626,6 +9771,8 @@ const TRANSLATIONS = {
     choir_song_ballad_tag:'La mineur · Professionnel · 12 accords, larges sauts',
     choir_song_hymn_name:'Hymne de démo',
     choir_song_hymn_tag:'Do majeur · Débutant–Intermédiaire · 8 accords',
+    choir_song_velvet_name:"L'Heure de velours",
+    choir_song_velvet_tag:"Mi bémol majeur · Intermédiaire · 12 accords, harmonies enrichies",
     choir_songdna_desc:"Quatre dimensions calculées à partir des notes de ce morceau.",
     choir_songdna_label:"ADN du chant",
     choir_synthdemo_tag:'DÉMO SYNTHÉTISÉE',
@@ -10219,6 +10366,16 @@ const TRANSLATIONS = {
     genre_bluegrass_tip2:'L\'empilement d\'harmonies serré et précis est central — la pratique de l\'Arène d\'harmonie se marie directement avec cela.',
     genre_bluegrass_tip3:'Les tempos rapides et entraînants nécessitent des respirations rapides et efficaces plutôt que de longues tenues soutenues.',
     genre_bluegrass_vibrato:'Souvent minimal et au timbre droit — la qualité « lonesome » vient du placement du timbre, pas du vibrato.',
+    genre_rnb_name:"R&B / Soul", genre_rnb_sub:"runs, riffs, groove",
+    genre_rnb_tip1:"Les runs et les riffs (des enchaînements rapides et ornés entre les notes) sont la signature du style : construisez-les lentement avant d'ajouter de la vitesse. Les runs R&B du mode Runs de Gamme, sur les gammes pentatonique et blues, commencent à 4 notes par seconde.",
+    genre_rnb_tip2:"Le phrasé se place dans le groove, souvent un peu derrière le temps, avec des entrées syncopées : ce placement fait partie du feeling, ce n'est pas une erreur.",
+    genre_rnb_tip3:"Passer de la voix de poitrine à la voix mixte puis à une voix de tête légère ou au falsetto est courant pour la couleur ; le travail avec le Coach de registre autour du passage rend ces changements intentionnels.",
+    genre_rnb_vibrato:"Le vibrato est souvent retenu au début de la note et libéré en fin de phrase : le vibrato retardé est un trait de style ici.",
+    genre_hiphop_name:"Hip-hop", genre_hiphop_sub:"flow, souffle, rythme",
+    genre_hiphop_tip1:"Une limite à connaître : les couplets rap sont du rythme parlé, pas une hauteur chantée, et la plupart des outils ici évaluent la hauteur. Pour les couplets, utilisez les motifs du mode Flow de l'Entraîneur de rythme et l'Entraîneur de souffle ; pour les refrains chantés, les outils de justesse fonctionnent comme d'habitude.",
+    genre_hiphop_tip2:"Le flow, c'est le placement : poser les syllabes sur le temps, ou volontairement autour. Travaillez lentement les motifs droits, en double temps et en triolets avant d'accélérer.",
+    genre_hiphop_tip3:"Les longues mesures demandent des respirations prévues : décidez où vous respirez, et soutenez depuis les côtes pour que les derniers mots restent clairs.",
+    genre_hiphop_vibrato:"Rarement utilisé dans les couplets ; sur les refrains chantés, il est généralement léger et court.",
     feature_key_recommendation:'Recommandation de tonalité', feature_perpart_mixing:'Mixage par partie',
     paywall_trialended_p1:'Votre accès gratuit de 21 jours a pris fin.', paywall_trialended_p2:'continue sur un forfait payant — votre progression reste enregistrée.',
     paywall_ispartof_tpl:'{feature} fait partie du forfait {plan}.',
@@ -10534,6 +10691,7 @@ const TRANSLATIONS = {
     glider_adapt_range:"Adapté à {skill}, votre score le plus bas ({v} %) : les trouées balaient plus largement votre tessiture.",
     song_key_c_major:"Do majeur",
     song_key_a_minor:"La mineur",
+    'song_key_e♭_major':"Mi bémol majeur",
     boss_res_your_health:"Votre santé",
     boss_res_boss_health:"Santé du boss",
     // phase 9 (PHASE9.md)
@@ -10625,6 +10783,44 @@ const TRANSLATIONS = {
     pitch_avg_sharp_tpl:"Media: +{n} cents, alto",
     pitch_avg_flat_tpl:"Media: {n} cents, bajo",
     scale_start_btn:"Empezar la escala",
+    scale_mode_echo:"Eco",
+    scale_mode_runs:"Runs",
+    runs_sub:"Escucha el run entero una vez y luego cántalo de un tirón",
+    runs_pattern_label:"Run",
+    run_fall:"Run descendente, de la 7.ª a la tónica",
+    run_turn:"Giro alrededor de la tónica",
+    run_blues:"Riff de blues por la ♭5",
+    run_octave:"Subida y bajada de una octava",
+    run_grace:"Notas de adorno hacia notas largas",
+    run_bluesturn:"Giro de blues alrededor de la quinta",
+    runs_speed_label:"Velocidad",
+    runs_speed_4:"4 por segundo",
+    runs_speed_6:"6 por segundo",
+    runs_hear_btn:"Escucha el run…",
+    runs_sing_btn:"Tu turno: cántalo",
+    runs_none:"No se oyó ningún run: empieza a cantar en los 2,5 segundos siguientes al final del run.",
+    runs_pitch_label:"Afinación",
+    runs_timing_label:"Tiempo",
+    scale_runs_measure:"El run suena una vez entero y la escucha se abre cuando termina. La cuadrícula de notas empieza donde empiezas tú (nadie entra exactamente a tiempo), así que empezar tarde no cuesta nada. Cada nota se puntúa por separado: su afinación en la parte central de la nota tal como la cantaste, 100 menos tu distancia media a ella en cents multiplicada por 0,45, 0,6 o 0,9 en {beg}, {int} o {pro} (cualquier octava cuenta); y su tiempo, dónde empezó frente a su lugar en la cuadrícula, 100 menos 0,6 veces su desvío en milisegundos (una nota no encontrada vale 0 en tiempo). Una nota vale la media de las dos, y el número grande es la media de todas las notas. Los puntos muestran cada nota: 85 o más, de 60 a 84, menos de 60. Si no cantas en los 2,5 segundos siguientes al final del run, no se puntúa nada.",
+    rhythm_mode_clicks:"Clics",
+    rhythm_mode_flow:"Flow",
+    flow_pattern_label:"Patrón",
+    flow_p_eighths:"Corcheas rectas",
+    flow_p_burst:"Ráfaga de semicorcheas",
+    flow_p_triplets:"Tresillos",
+    flow_p_pocket:"Bolsillo a contratiempo, con silencios",
+    flow_p_and:"Entrar en el «y»",
+    flow_feel_label:"Beat",
+    flow_feel_boombap:"Boom-bap, 90 BPM",
+    flow_feel_halftime:"Half-time, 140 BPM",
+    flow_desc:"Un compás del beat para entrar y luego el patrón: rapea o di una sílaba en cada punto. Solo cuentan las sílabas con voz, así que el beat nunca cuenta.",
+    flow_hear_btn:"Escuchar el patrón",
+    flow_listen_instructions:"Cuenta con el beat y luego una sílaba en cada punto",
+    flow_hit_label:"Objetivos alcanzados",
+    flow_target_label:"Objetivo",
+    flow_none:"No se oyó ninguna sílaba en el patrón: rapea o di cada sílaba en voz alta, con voz, no susurrando.",
+    flow_chart_label:"El tiempo de cada objetivo: por encima de la línea tarde, por debajo antes",
+    rhythm_flow_measure:"Un compás del beat para entrar y luego los objetivos del patrón, en 1 o 2 compases. Un ataque es una subida de tu volumen (situada con un milisegundo de precisión) y solo cuenta si tu voz tiene una altura en los 80 ms siguientes: una consonante puede ir primero, y el beat, que no tiene altura, nunca cuenta. Cada ataque va al objetivo más cercano aún no alcanzado, si está a menos de la mitad del menor espacio del patrón. Un objetivo puntúa 100 menos 0,6 veces su desvío, en milisegundos (por encima de la línea tarde, por debajo antes); el resultado es la media de los objetivos alcanzados. Un objetivo sin ataque es perdido y no cuenta en la media. Se resta el retardo de tu altavoz y tu micrófono (Tú, Perfil y ajustes, Retardo del altavoz).",
     eve_start_label:"Empezar el ciclo",
     five_start_label:"Empezar",
     puzzle_status:"¿Qué nota suena mal?",
@@ -11418,6 +11614,8 @@ const TRANSLATIONS = {
     choir_song_ballad_tag:'La menor · Profesional · 12 acordes, saltos amplios',
     choir_song_hymn_name:'Himno de demostración',
     choir_song_hymn_tag:'Do mayor · Principiante–Intermedio · 8 acordes',
+    choir_song_velvet_name:"La hora de terciopelo",
+    choir_song_velvet_tag:"Mi bemol mayor · Intermedio · 12 acordes, armonías extendidas",
     choir_songdna_desc:"Cuatro dimensiones calculadas a partir de las notas de esta canción.",
     choir_songdna_label:"ADN de la canción",
     choir_synthdemo_tag:'DEMO SINTETIZADA',
@@ -12011,6 +12209,16 @@ const TRANSLATIONS = {
     genre_bluegrass_tip2:'El apilamiento de armonía cerrado y preciso es central — la práctica de la Arena de Armonía combina directamente con esto.',
     genre_bluegrass_tip3:'Los tempos rápidos y enérgicos necesitan respiraciones rápidas y eficientes en lugar de sostenidos largos.',
     genre_bluegrass_vibrato:'A menudo mínimo y de tono recto — la cualidad "lonesome" viene de la colocación del tono, no del vibrato.',
+    genre_rnb_name:"R&B / Soul", genre_rnb_sub:"runs, riffs, groove",
+    genre_rnb_tip1:"Los runs y riffs (giros rápidos y ornamentados entre notas) son el sello del estilo: constrúyelos despacio antes de añadir velocidad. Los runs de R&B del modo Runs de Escala, sobre las escalas pentatónica y blues, empiezan a 4 notas por segundo.",
+    genre_rnb_tip2:"El fraseo se asienta en el groove, a menudo un poco detrás del pulso, con entradas sincopadas: ese tiempo es parte del feeling, no un error.",
+    genre_rnb_tip3:"Pasar entre voz de pecho, voz mixta y una voz de cabeza ligera o falsete es habitual para dar color; practicar con el Coach de registro alrededor del cambio de registro ayuda a que los cambios suenen intencionales.",
+    genre_rnb_vibrato:"El vibrato suele contenerse al inicio de la nota y soltarse al final de la frase: el vibrato retardado es estilístico aquí.",
+    genre_hiphop_name:"Hip-hop", genre_hiphop_sub:"flow, respiración, ritmo",
+    genre_hiphop_tip1:"Un límite a tener en cuenta: los versos de rap son ritmo hablado, no altura cantada, y la mayoría de las herramientas aquí puntúan la altura. Para los versos usa los patrones del modo Flow del Entrenador de ritmo y el Entrenador de respiración; para los estribillos cantados las herramientas de afinación funcionan como siempre.",
+    genre_hiphop_tip2:"El flow es tiempo: colocar las sílabas sobre el pulso, o deliberadamente alrededor. Practica patrones rectos, a doble tiempo y en tresillos despacio antes de acelerar.",
+    genre_hiphop_tip3:"Los compases largos necesitan respiraciones planificadas: decide dónde respiras y apóyate desde las costillas para que las últimas palabras sigan claras.",
+    genre_hiphop_vibrato:"Rara vez se usa en los versos; en los estribillos cantados suele ser ligero y breve.",
     feature_key_recommendation:'Recomendación de tonalidad', feature_perpart_mixing:'Mezcla por parte',
     paywall_trialended_p1:'Tu acceso gratuito de 21 días ha terminado.', paywall_trialended_p2:'continúa en un plan de pago — tu progreso sigue guardado.',
     paywall_ispartof_tpl:'{feature} es parte del plan {plan}.',
@@ -12326,6 +12534,7 @@ const TRANSLATIONS = {
     glider_adapt_range:"Adaptado a {skill}, tu puntuación más baja ({v} %): los huecos recorren más tu rango.",
     song_key_c_major:"Do mayor",
     song_key_a_minor:"La menor",
+    'song_key_e♭_major':"Mi bemol mayor",
     boss_res_your_health:"Tu salud",
     boss_res_boss_health:"Salud del jefe",
     // phase 9 (PHASE9.md)
@@ -12417,6 +12626,44 @@ const TRANSLATIONS = {
     pitch_avg_sharp_tpl:"Ortalama +{n} sent, tiz",
     pitch_avg_flat_tpl:"Ortalama {n} sent, pes",
     scale_start_btn:"Gamı başlat",
+    scale_mode_echo:"Yankı",
+    scale_mode_runs:"Run'lar",
+    runs_sub:"Run'ı bir kez baştan sona dinleyin, sonra tek seferde geri söyleyin",
+    runs_pattern_label:"Run",
+    run_fall:"İnen run, 7'liden köke",
+    run_turn:"Kök çevresinde dönüş",
+    run_blues:"♭5'ten geçen blues riff'i",
+    run_octave:"Bir oktav çıkış ve iniş",
+    run_grace:"Uzun notalara süs notaları",
+    run_bluesturn:"5'li çevresinde blues dönüşü",
+    runs_speed_label:"Hız",
+    runs_speed_4:"Saniyede 4",
+    runs_speed_6:"Saniyede 6",
+    runs_hear_btn:"Run'ı dinleyin…",
+    runs_sing_btn:"Sıra sizde: söyleyin",
+    runs_none:"Run duyulmadı: run bittikten sonraki 2,5 saniye içinde söylemeye başlayın.",
+    runs_pitch_label:"Perde",
+    runs_timing_label:"Zamanlama",
+    scale_runs_measure:"Run bir kez baştan sona çalar, bittikten sonra dinleme açılır. Nota ızgarası sizin başladığınız yerden başlar (kimse tam zamanında başlamaz), yani geç başlamak bir şey kaybettirmez. Her nota ayrı puanlanır: perdesi, notanın sizin söylediğiniz hâlinin orta kısmı üzerinden, {beg} seviyesinde 0,45, {int} seviyesinde 0,6, {pro} seviyesinde 0,9 ile çarpılan sent cinsinden ortalama uzaklığınızın 100'den çıkarılmasıyla (oktav fark etmez); zamanlaması ise başladığı yerin ızgaradaki yerine göre, milisaniye cinsinden sapmasının 0,6 katının 100'den çıkarılmasıyla (bulunamayan nota zamanlamadan 0 alır). Bir notanın puanı bu ikisinin ortalamasıdır, büyük sayı da tüm notaların ortalamasıdır. Noktalar her notayı gösterir: 85 ve üstü, 60–84 arası, 60'ın altı. Run bittikten sonraki 2,5 saniye içinde söylenmezse hiçbir şey puanlanmaz.",
+    rhythm_mode_clicks:"Tıklamalar",
+    rhythm_mode_flow:"Flow",
+    flow_pattern_label:"Kalıp",
+    flow_p_eighths:"Düz sekizlikler",
+    flow_p_burst:"On altılık patlaması",
+    flow_p_triplets:"Triyoleler",
+    flow_p_pocket:"Vuruş dışı cep, susmalarla",
+    flow_p_and:"“Ve”de girin",
+    flow_feel_label:"Beat",
+    flow_feel_boombap:"Boom-bap, 90 BPM",
+    flow_feel_halftime:"Half-time, 140 BPM",
+    flow_desc:"Beat'in bir ölçüsü sizi içeri alır, sonra kalıp gelir: her noktada bir hece rap yapın ya da söyleyin. Yalnızca sesli heceler sayılır, bu yüzden beat'in kendisi hiç sayılmaz.",
+    flow_hear_btn:"Kalıbı dinle",
+    flow_listen_instructions:"Beat'le sayın, sonra her noktada bir hece",
+    flow_hit_label:"Yakalanan hedefler",
+    flow_target_label:"Hedef",
+    flow_none:"Kalıpta hece duyulmadı: her heceyi fısıltıyla değil, sesle, yüksek sesle rap yapın ya da söyleyin.",
+    flow_chart_label:"Her hedefin zamanlaması: çizginin üstü geç, altı erken",
+    rhythm_flow_measure:"Beat'in bir ölçüsü sizi içeri alır, ardından 1 ya da 2 ölçü boyunca kalıbın hedefleri gelir. Giriş, ses düzeyinizdeki bir yükseliştir (yaklaşık bir milisaniye hassasiyetle yerleştirilir) ve yalnızca ardından 80 ms içinde sesinizde bir perde varsa sayılır: önce bir ünsüz gelebilir, perdesi olmayan beat ise hiç sayılmaz. Her giriş, henüz yakalanmamış en yakın hedefe gider; kalıbın en küçük aralığının yarısından yakınsa. Bir hedef, sapmasının (milisaniye cinsinden) 0,6 katının 100'den çıkarılmasıyla puanlanır (çizginin üstü geç, altı erken); sonuç yakalanan hedeflerin ortalamasıdır. Girişi olmayan hedef kaçırılmış sayılır ve ortalamaya girmez. Hoparlörünüzün ve mikrofonunuzun gecikmesi çıkarılır (Sen, Profil ve ayarlar, Hoparlör gecikmesi).",
     eve_start_label:"Döngüyü başlat",
     five_start_label:"Başla",
     puzzle_status:"Hangi nota yanlış duyuluyor?",
@@ -13210,6 +13457,8 @@ const TRANSLATIONS = {
     choir_song_ballad_tag:'La minör · Profesyonel · 12 akor, geniş sıçramalar',
     choir_song_hymn_name:'Demo İlahi',
     choir_song_hymn_tag:'Do Majör · Başlangıç–Orta · 8 akor',
+    choir_song_velvet_name:"Kadife Saat",
+    choir_song_velvet_tag:"Mi bemol Majör · Orta · 12 akor, genişletilmiş armoni",
     choir_songdna_desc:"Bu şarkının notalarından hesaplanan dört boyut.",
     choir_songdna_label:"Şarkı DNA'sı",
     choir_synthdemo_tag:'SENTEZLENMİŞ DEMO',
@@ -13803,6 +14052,16 @@ const TRANSLATIONS = {
     genre_bluegrass_tip2:'Sıkı, hassas armoni istifleme merkezdedir — Armoni Arenası pratiği bununla doğrudan eşleşir.',
     genre_bluegrass_tip3:'Hızlı, itici tempolar uzun sürdürülen tutuşlar yerine hızlı, verimli nefesler gerektirir.',
     genre_bluegrass_vibrato:'Genellikle minimal ve düz tonlu — "lonesome" niteliği vibratodan değil ton yerleşiminden gelir.',
+    genre_rnb_name:"R&B / Soul", genre_rnb_sub:"run'lar, riff'ler, groove",
+    genre_rnb_tip1:"Run'lar ve riff'ler (notalar arasında hızlı, süslemeli dönüşler) stilin imzasıdır: hız eklemeden önce bunları yavaşça kurun. Gam Çalışması'nın Run'lar modundaki R&B run'ları pentatonik ve blues gamlarında, saniyede 4 notayla başlar.",
+    genre_rnb_tip2:"İfade groove'un içine oturur, çoğu zaman vuruşun biraz gerisinde ve senkoplu girişlerle: bu zamanlama bir hata değil, hissin parçasıdır.",
+    genre_rnb_tip3:"Renk için göğüs sesi, karma ses ve hafif bir kafa sesi ya da falsetto arasında geçiş yaygındır; geçiş bölgesi çevresinde Register Koçu pratiği bu geçişlerin bilinçli duyulmasına yardım eder.",
+    genre_rnb_vibrato:"Vibrato çoğu zaman notanın başında tutulur ve cümlenin sonunda serbest bırakılır: gecikmeli vibrato burada stilistiktir.",
+    genre_hiphop_name:"Hip-hop", genre_hiphop_sub:"flow, nefes, ritim",
+    genre_hiphop_tip1:"Bilinmesi gereken bir sınır: rap kıtaları şarkı söylenen perde değil, konuşulan ritimdir ve buradaki araçların çoğu perdeyi puanlar. Kıtalar için Ritim Antrenörü'nün Flow modundaki kalıpları ve Nefes Antrenörü'nü kullanın; şarkı söylenen nakaratlarda perde araçları her zamanki gibi çalışır.",
+    genre_hiphop_tip2:"Flow zamanlamadır: heceleri vuruşun üstüne ya da bilerek çevresine oturtmak. Hızlanmadan önce düz, çift tempo ve triole kalıplarını yavaşça çalışın.",
+    genre_hiphop_tip3:"Uzun ölçüler planlı nefes ister: nerede nefes alacağınıza karar verin ve son sözcükler net kalsın diye kaburgalardan destekleyin.",
+    genre_hiphop_vibrato:"Kıtalarda nadiren kullanılır; şarkı söylenen nakaratlarda genellikle hafif ve kısadır.",
     feature_key_recommendation:'Ton önerisi', feature_perpart_mixing:'Parça bazlı miksaj',
     paywall_trialended_p1:'21 günlük ücretsiz erişiminiz sona erdi.', paywall_trialended_p2:'ücretli bir planda devam ediyor — ilerlemeniz hâlâ kaydedildi.',
     paywall_ispartof_tpl:'{feature} özelliği {plan} planının bir parçasıdır.',
@@ -14118,6 +14377,7 @@ const TRANSLATIONS = {
     glider_adapt_range:"En düşük puanın {skill} (%{v}) için uyarlandı: boşluklar aralığında daha geniş salınır.",
     song_key_c_major:"Do majör",
     song_key_a_minor:"La minör",
+    'song_key_e♭_major':"Mi bemol majör",
     boss_res_your_health:"Sağlığın",
     boss_res_boss_health:"Boss'un sağlığı",
     // phase 9 (PHASE9.md)
@@ -16370,6 +16630,24 @@ const SONGS = {
     },
     chordLabels: ['i — A Minor','iv — D Minor','VII — G Major','III — C Major','VI — F Major','ii° — B Dim','V — E Major','i — A Minor','iv — D Minor','V — E Major','VI — F Major','i — A Minor'],
   },
+  velvet: {
+    // Release N: an original soul-choir arrangement in E♭ major (I–vi–IV–V13sus–iii–vi–ii9–V7–I–IV–ii–V7sus–I), extended
+    // harmony. Every note is a tone of its chord symbol (scripts/release-n/velvet-check.js checks each one): Bass on the
+    // roots; the 7ths and 9ths in Alto and Tenor (chord 2's 9th is in the descant: under the Lead's E♭ it was a
+    // semitone cluster); Soprano a descant above the Lead throughout (B♭4–G5); Lead B♭3–E♭5, falling to B♭3 over the
+    // 13sus and climbing through D5 to E♭5 at the return home, no leap over 6. Chord 11 is one slot for Fm7–B♭7sus:
+    // every part holds a tone of both (F, A♭, E♭).
+    name: 'Velvet Hour', key: 'E♭ Major', difficulty: 'Intermediate',
+    tempo: 68, beatsPerChord: 4,
+    parts: {
+      Soprano: { notes:[70,74,72,75,74,75,72,77,79,75,77,75] },
+      Lead:    { notes:[67,63,60,58,62,67,68,74,75,72,68,67] },
+      Alto:    { notes:[65,67,67,67,65,63,63,65,62,63,63,62] },
+      Tenor:   { notes:[62,58,56,56,58,58,55,56,55,55,56,53] },
+      Bass:    { notes:[51,48,44,46,43,48,41,46,51,44,41,39] },
+    },
+    chordLabels: ['I — E♭maj9','vi — Cm9','IV — A♭maj7','V — B♭13sus','iii — Gm7','vi — Cm7','ii — Fm9','V — B♭7','I — E♭maj7','IV — A♭maj7','ii–V — Fm7–B♭7sus','I — E♭maj9'],
+  },
 };
 let currentSongId = 'hymn';
 let SONG = SONGS[currentSongId];
@@ -16722,8 +17000,14 @@ const GENRES = {
   bluegrass: { get name(){return t('genre_bluegrass_name');}, get sub(){return t('genre_bluegrass_sub');},
     get tips(){return [t('genre_bluegrass_tip1'),t('genre_bluegrass_tip2'),t('genre_bluegrass_tip3')];},
     warmupScale:'major', get vibratoNote(){return t('genre_bluegrass_vibrato');} },
+  rnb: { get name(){return t('genre_rnb_name');}, get sub(){return t('genre_rnb_sub');},
+    get tips(){return [t('genre_rnb_tip1'),t('genre_rnb_tip2'),t('genre_rnb_tip3')];},
+    warmupScale:'blues', get vibratoNote(){return t('genre_rnb_vibrato');} },
+  hiphop: { get name(){return t('genre_hiphop_name');}, get sub(){return t('genre_hiphop_sub');},
+    get tips(){return [t('genre_hiphop_tip1'),t('genre_hiphop_tip2'),t('genre_hiphop_tip3')];},
+    warmupScale:'minor', get vibratoNote(){return t('genre_hiphop_vibrato');} },
 };
-const GENRE_ICONS = {pop:'🎤', rock:'🎸', gospel:'🎹', opera:'🎭', musicaltheatre:'🎟️', carnatic:'🪈', metal:'🤘', jazz:'🎷', arabic:'🌙', reggae:'🌴', celtic:'🍀', flamenco:'💃', bossanova:'🌊', salsa:'🎺', kpop:'✨', bluegrass:'🪕'};
+const GENRE_ICONS = {pop:'🎤', rock:'🎸', gospel:'🎹', opera:'🎭', musicaltheatre:'🎟️', carnatic:'🪈', metal:'🤘', jazz:'🎷', arabic:'🌙', reggae:'🌴', celtic:'🍀', flamenco:'💃', bossanova:'🌊', salsa:'🎺', kpop:'✨', bluegrass:'🪕', rnb:'🎙️', hiphop:'🎧'};
 function renderGenreGrid(){
   const grid = document.getElementById('genreGrid');
   grid.innerHTML = Object.keys(GENRES).map(key=>{
@@ -18546,15 +18830,25 @@ const tkUnlocked = ()=>chUnlockedUpTo('ladder', TK_RUNGS.length, i=>tkSlot(i));
 const tkSteps = (rung, dir)=>(dir==='down' ? -1 : 1)*TK_RUNGS[rung].steps;
 
 // "V — G Major" → "V — G# Major": only the root moves; the roman numerals are key-relative so they stay.
-function transposeChordLabel(label, semis){
-  return label.replace(/\b([A-G]#?) (Major|Minor|Dim)/, (m, root, q)=>NOTE_NAMES[(NOTE_NAMES.indexOf(root)+semis+120)%12]+' '+q);
+// A key ("C Major", "E♭ Major") or a chord label ("V — G Major", "I — E♭maj9", "ii–V — Fm7–B♭7sus") moved by semis. Every
+// root letter that names a chord is moved (a label can hold two chords). Spelling: the app's sharps (NOTE_NAMES), as
+// before, unless songKey is a flat key (written with ♭, Velvet Hour): then the moved key's own spelling (flats for F, B♭,
+// E♭, A♭, D♭, G♭ major, sharps for the others). Release N: flats and chord symbols; a label of the old kind
+// ("X Major/Minor/Dim", one root, no songKey) gives the same text as before.
+const FLAT_NAMES = ['C','D♭','D','E♭','E','F','G♭','G','A♭','A','B♭','B'];
+const pcOfName = (letter, acc)=>(NOTE_NAMES.indexOf(letter) + (acc==='#' ? 1 : acc==='♭' ? -1 : 0) + 12) % 12;
+function transposeChordLabel(label, semis, songKey){
+  const k = songKey && /♭/.test(songKey) ? songKey.match(/^([A-G])([#♭]?)/) : null;
+  const names = k && [1,3,5,6,8,10].includes((pcOfName(k[1], k[2]) + semis + 120) % 12) ? FLAT_NAMES : NOTE_NAMES;
+  return label.replace(/(^|[\s—–(])([A-G])([#♭]?)(?=$|\s(?:Major|Minor|Dim)\b|maj|m|\d|sus|[–)])/g, (m, pre, letter, acc)=>
+    pre + names[(pcOfName(letter, acc) + semis + 120) % 12]);
 }
 function makeSongVariant(base, {tempoMul=1, shift=0, shiftFrom=0}={}){
   const parts = {};
   Object.keys(base.parts).forEach(p=>{ parts[p] = {notes: base.parts[p].notes.map((m,i)=>i>=shiftFrom ? m+shift : m)}; });
   return {...base, tempo: base.tempo*tempoMul, parts,
-    key: shift && shiftFrom===0 ? transposeChordLabel(base.key, shift) : base.key,
-    chordLabels: base.chordLabels.map((l,i)=>i>=shiftFrom ? transposeChordLabel(l, shift) : l)};
+    key: shift && shiftFrom===0 ? transposeChordLabel(base.key, shift, base.key) : base.key,
+    chordLabels: base.chordLabels.map((l,i)=>i>=shiftFrom ? transposeChordLabel(l, shift, base.key) : l)};
 }
 function chShiftText(steps){
   if(!steps) return t('tk_written_key');
@@ -18812,7 +19106,7 @@ function renderLadder(){
   const base = SONGS[currentSongId], r = TK_RUNGS[chSel.rung], steps = tkSteps(chSel.rung, chSel.dir);
   document.getElementById('tkRungDesc').textContent = t(steps ? 'tk_rung_desc_tpl' : 'tk_rung_same_tpl')
     .replace('{bpm}', Math.round(base.tempo*r.tempo)).replace('{pct}', Math.round(r.tempo*100)).replace('{base}', base.tempo)
-    .replace('{key}', transposeChordLabel(base.key, steps)).replace('{shift}', chShiftText(steps)).replace('{orig}', base.key);
+    .replace('{key}', transposeChordLabel(base.key, steps, base.key)).replace('{shift}', chShiftText(steps)).replace('{orig}', base.key);
   document.getElementById('tkStartLabel').textContent = running ? t('tt_stop_btn') : t('tk_start_tpl').replace('{n}', chSel.rung+1);
   if(running) challenge.lastIdx = -2;
   renderChallengeResults('ladder');
@@ -19210,7 +19504,7 @@ const RD_PASS_KEY = 'rehearsalPasses';
 const RD_READY = {levels:REHEARSAL_LEVELS.length, hm:5, bosses:2};
 const RD_DEVELOPING = {levels:3, hm:1, bosses:1};
 const RD_RUNS_MAX = 100;
-const RD_SONGS = ['hymn','ballad'];
+const RD_SONGS = ['hymn','ballad','velvet'];
 
 // Shared by Harmony Memory and the challenges. Voice is looked for from the note's start (timing); the
 // pitch frames that judgeHeldNote() scores still skip the first HM_SKIP_ATTACK_SEC, exactly as before.
@@ -20765,6 +21059,7 @@ const SCALE_PATTERNS = {
   jazz:            [0,2,3,5,7,9,10,12],            // Dorian — the real, standard "jazz minor" practice scale
   proArpeggio:     [0,4,7,12,7,4,0,4,7,12],       // fast arpeggio run
 };
+let scaleMode = 'echo'; // Echo (this exercise) or Runs (release O, below)
 function currentScaleSteps(){
   const cfg = levelCfg();
   if(cfg.scaleType==='selectable') return SCALE_PATTERNS[document.getElementById('scaleTypeSel').value];
@@ -20772,6 +21067,7 @@ function currentScaleSteps(){
 }
 let scaleRootMidi = 60;
 function newScaleRoot(keepResult){
+  if(scaleMode==='runs') return newRunRoot(keepResult);
   const steps = currentScaleSteps();
   const {lo, hi} = practiceBounds(levelMargin(), Math.max(...steps)); // the whole pattern fits above the root
   scaleRootMidi = pickNote('scaleRoot', lo, hi);
@@ -20803,12 +21099,14 @@ function renderScaleMeasure(){
 document.getElementById('scaleNextBtn').addEventListener('click', ()=>newScaleRoot());
 let scaleAgainRoot = null;
 document.getElementById('scaleAgainBtn').addEventListener('click', ()=>{
+  if(scaleMode==='runs'){ runRootMidi = runsAgainRoot; document.getElementById('scaleTargetNote').textContent = noteNameFromMidi(runRootMidi)+' — '+runLabel(); runsStart(); return; }
   scaleRootMidi = scaleAgainRoot;
   const t0 = document.getElementById('scaleTargetNote').textContent;
   document.getElementById('scaleTargetNote').textContent = noteNameFromMidi(scaleRootMidi) + t0.slice(t0.indexOf(' — '));
   document.getElementById('scaleStartBtn').click();
 });
 document.getElementById('scaleStartBtn').addEventListener('click', async ()=>{
+  if(scaleMode==='runs'){ runsStart(); return; }
   if(blockExercise()) return;
   const cfg = levelCfg(), root = scaleRootMidi;
   const steps = currentScaleSteps();
@@ -20852,6 +21150,203 @@ document.getElementById('scaleStartBtn').addEventListener('click', async ()=>{
   newScaleRoot(true);
   showAgain('scaleAgainBtn', noteNameFromMidi(root));
 });
+
+/* ---- Scale Run: Runs (release O). A mode beside Echo: Echo's code above is unchanged and only runs in Echo. ----
+   The whole run plays once (one legato reference), then one listening window: the grid of note slots starts at your
+   first sung onset; each note scores its pitch (the middle half of its slot, the level's tolerance) and its timing (its
+   onset against its slot's start), and the run's score is the mean of the notes. */
+// notes a second (a unit is one note at that speed). Capped at 6: at 8 the detector's 43 ms window smears 125 ms notes,
+// and runs.js failed 1–4 cases at 8 in 5 runs of 7 (uneven timing costing pitch, a wrong note moving its neighbour);
+// 4 and 6 passed every case in all 7 (release O's step: cap at the fastest speed that passes)
+const RUN_SPEEDS = [4, 6];
+let runSpeed = 4;
+// Original patterns: [semitones from the root, length in units]. No two neighbours share a pitch, so every onset is a
+// change of note.
+const RUN_PATTERNS = {
+  fall:      {scale:'pentatonic', notes:[[10,1],[7,1],[5,1],[3,1],[0,2]]},
+  turn:      {scale:'pentatonic', notes:[[0,1],[3,1],[0,1],[-2,1],[0,2]]},
+  blues:     {scale:'blues',      notes:[[0,1],[3,1],[5,1],[6,1],[7,1],[6,1],[5,1],[3,2]]},
+  octave:    {scale:'pentatonic', notes:[[0,1],[3,1],[5,1],[7,1],[10,1],[12,1],[10,1],[7,1],[5,1],[3,1],[0,2]]},
+  grace:     {scale:'pentatonic', notes:[[5,0.5],[7,3],[10,0.5],[12,3]]},
+  bluesturn: {scale:'blues',      notes:[[7,1],[6,1],[5,1],[3,1],[5,1],[6,1],[7,2]]},
+};
+const RUNS_FIRST_VOICE_MS = 2500, RUNS_MARGIN_MS = 400, RUNS_ANCHOR_HOLD_MS = 60, RUNS_ANCHOR_QUIET_MS = 50, RUNS_ONSET_CENTS = 50;
+let runRootMidi = 60, runsActive = false, runsAgainRoot = null;
+function runPattern(){ return RUN_PATTERNS[document.getElementById('runPatternSel').value] || RUN_PATTERNS.fall; }
+// The run's slots for a root at the current speed: [{midi, startMs, lenMs}]
+function runSlots(root, pat, speed){
+  const unit = 1000/speed; let at = 0;
+  return pat.notes.map(([s, len])=>{ const slot = {midi:root+s, startMs:at, lenMs:len*unit}; at += len*unit; return slot; });
+}
+function runLabel(){ const sel = document.getElementById('runPatternSel'); return sel.selectedOptions[0] ? sel.selectedOptions[0].textContent : ''; }
+function newRunRoot(keepResult){
+  const steps = runPattern().notes.map(n=>n[0]), low = Math.min(0, ...steps), high = Math.max(...steps);
+  const {lo, hi} = practiceBounds(levelMargin(), high);
+  const lo2 = Math.min(hi, lo - low); // the lowest note of the run stays in the range too
+  runRootMidi = pickNote('runRoot', lo2, hi);
+  document.getElementById('scaleTargetNote').textContent = noteNameFromMidi(runRootMidi)+' — '+runLabel();
+  if(keepResult===true) return;
+  document.getElementById('scaleAgainBtn').style.display='none';
+  document.getElementById('scaleResult').style.display='none';
+  renderScaleDots(-1, [], runPattern().notes.length);
+}
+function setScaleMode(mode){
+  scaleMode = mode==='runs' ? 'runs' : 'echo';
+  document.getElementById('exPanelScale').dataset.scaleMode = scaleMode;
+  document.querySelectorAll('#scaleModeRow [data-scale-mode]').forEach(b=>{ const on = b.dataset.scaleMode===scaleMode; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on?'true':'false'); });
+  if(scaleMode==='runs') newRunRoot(); else newScaleRoot();
+}
+function setRunSpeed(n){
+  runSpeed = RUN_SPEEDS.includes(n) ? n : 4;
+  document.querySelectorAll('#runSpeedRow [data-run-speed]').forEach(b=>{ const on = +b.dataset.runSpeed===runSpeed; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on?'true':'false'); });
+}
+document.querySelectorAll('#scaleModeRow [data-scale-mode]').forEach(b=>b.addEventListener('click', ()=>{ if(!runsActive) setScaleMode(b.dataset.scaleMode); }));
+document.querySelectorAll('#runSpeedRow [data-run-speed]').forEach(b=>b.addEventListener('click', ()=>{ if(!runsActive) setRunSpeed(+b.dataset.runSpeed); }));
+document.getElementById('runPatternSel').addEventListener('change', ()=>newRunRoot());
+// The reference: one oscillator in the reference's timbre and level, its pitch stepped at each slot, one envelope over
+// the whole run (a run is legato). Returns the run's length in seconds.
+function scheduleRun(slots, delay){
+  const t0 = audioCtx.currentTime + delay, end = slots.length ? (slots[slots.length-1].startMs + slots[slots.length-1].lenMs)/1000 : 0;
+  const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+  osc.setPeriodicWave(toneWaveform());
+  slots.forEach(s=>osc.frequency.setValueAtTime(noteToFreq(s.midi), t0 + s.startMs/1000));
+  gain.gain.setValueAtTime(0, t0);
+  gain.gain.linearRampToValueAtTime(TONE_REF_GAIN, t0+0.02);
+  gain.gain.setValueAtTime(TONE_REF_GAIN, t0+Math.max(0.02, end-0.05));
+  gain.gain.linearRampToValueAtTime(0, t0+end);
+  osc.connect(gain).connect(playbackDest());
+  osc.start(t0); osc.stop(t0+end+0.02);
+  return end;
+}
+// One listening window. Frames {t (ms since the window opened, at the middle of the detector's window), freq}. The
+// anchor is a fresh onset: a voiced frame after at least RUNS_ANCHOR_QUIET_MS with no voice inside the window (a sound
+// already there when the window opens is the reference's tail, never the singer's start), that stays voiced for
+// RUNS_ANCHOR_HOLD_MS. The window ends the run's length plus the margin after it, or RUNS_FIRST_VOICE_MS after opening
+// with no anchor.
+function runsListen(runMs, onFrame){
+  const frames = [], start = performance.now(), half = analyser.fftSize/2/audioCtx.sampleRate*1000;
+  let cand = null, anchor = null, quietFrom = null; // quietFrom: the start of the current stretch with no voice
+  return new Promise(resolve=>{
+    function frame(){
+      if(!runsActive){ resolve(null); return; }
+      analyser.getFloatTimeDomainData(dataArray);
+      const freq = autoCorrelate(dataArray, audioCtx.sampleRate), now = performance.now()-start, t = now - half;
+      frames.push({t, freq});
+      if(anchor===null){
+        if(freq>0){
+          // placed where the voice's loudness rose inside the raw window (~1 ms, as the onset tools place theirs), not at
+          // the frame (~17 ms steps)
+          if(cand===null && quietFrom!==null && t - quietFrom >= RUNS_ANCHOR_QUIET_MS) cand = Math.max(quietFrom, now - edgeSecondsAgo(readRawMic(), audioCtx.sampleRate, true)*1000);
+          else if(cand!==null && t - cand >= RUNS_ANCHOR_HOLD_MS) anchor = cand;
+          if(cand===null) quietFrom = null;
+        } else { cand = null; if(quietFrom===null) quietFrom = t; }
+      }
+      if(anchor!==null && onFrame) try{ onFrame(t - anchor, freq); }catch(e){}
+      if(anchor===null ? now >= RUNS_FIRST_VOICE_MS : t >= anchor + runMs + RUNS_MARGIN_MS){ resolve({frames, anchor}); return; }
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  });
+}
+// Scores a take against the slots: per note {pitch, timing (null: no onset), offsetMs, score}; the run's {score, pitch, timing}.
+function scoreRun(take, slots, mult){
+  if(!take || take.anchor===null) return null;
+  const fr = take.frames.filter(f=>f.freq>0).map(f=>({t:f.t - take.anchor, freq:f.freq}));
+  // each note's onset: the first frame within RUNS_ONSET_CENTS of it from half a slot before its start to half after
+  const onsets = slots.map((s, i)=>{
+    if(i===0) return 0; // the first note is the anchor
+    const back = Math.min(s.lenMs, slots[i-1].lenMs)/2; // never further back than half the note before (a pitch two notes back may be this one's)
+    const on = fr.find(f=>f.t >= s.startMs - back && f.t <= s.startMs + s.lenMs/2 && Math.abs(centsFromTarget(f.freq, s.midi)) < RUNS_ONSET_CENTS);
+    return on ? on.t - RUNS_PITCH_LAG_MS : null;
+  });
+  const notes = slots.map((s, i)=>{
+    // the pitch: the middle half of the note as sung (its onset to the next one's; the slot's edges where there's none),
+    // so singing early or late costs timing, not pitch
+    const a = onsets[i]!==null ? onsets[i] : s.startMs, nx = slots[i+1];
+    const b = nx ? (onsets[i+1]!==null ? onsets[i+1] : nx.startMs) : s.startMs + s.lenMs;
+    const mid = b > a ? fr.filter(f=>f.t >= a + (b-a)*0.25 && f.t <= a + (b-a)*0.75) : [];
+    const errs = mid.map(f=>Math.min(300, Math.abs(centsFromTarget(f.freq, s.midi))));
+    const pitch = errs.length ? Math.max(0, Math.round(100 - errs.reduce((x,y)=>x+y,0)/errs.length*mult)) : 0;
+    const offsetMs = onsets[i]===null ? null : Math.round(onsets[i] - s.startMs);
+    const timing = offsetMs===null ? 0 : timingAccuracy(offsetMs);
+    return {midi:s.midi, pitch, offsetMs, timing, score:Math.round((pitch+timing)/2)};
+  });
+  const avg = k=>Math.round(notes.reduce((x,n)=>x+n[k],0)/notes.length);
+  return {notes, score:avg('score'), pitch:avg('pitch'), timing:avg('timing')};
+}
+// How much later than the change itself a change of note is found (the detector's window has to fill with the new
+// pitch; a frame every ~17 ms), against an anchor placed on the voice's loudness edge: 11–16 ms on average at 4, 6 and 8
+// notes a second (runs.js, the stand-in singer on the in-context device), so 13
+const RUNS_PITCH_LAG_MS = 13;
+function renderRunsMeasure(){
+  const el = document.getElementById('scaleMeasure'); if(!el) return;
+  el.textContent = t('scale_runs_measure').replace(/\{beg\}/g, t('skill_level_beginner')).replace(/\{int\}/g, t('skill_level_intermediate')).replace(/\{pro\}/g, t('skill_level_professional'));
+}
+function runsStop(){ runsActive = false; }
+async function runsStart(){
+  if(blockExercise() || runsActive) return;
+  const tok = startGen;
+  if(!await initAudio() || tok!==startGen) return;
+  const cfg = levelCfg(), root = runRootMidi, pat = runPattern(), slots = runSlots(root, pat, runSpeed);
+  const runMs = slots[slots.length-1].startMs + slots[slots.length-1].lenMs;
+  const btn = document.getElementById('scaleStartBtn'), stage = document.getElementById('scaleStage');
+  runsActive = true; btn.disabled = true;
+  document.getElementById('scaleAgainBtn').style.display='none';
+  document.getElementById('scaleResult').style.display='none';
+  singingSession(()=>runsActive, stage); // the run and the take are on stage
+  renderScaleDots(-1, [], slots.length);
+  document.getElementById('scaleLiveNote').textContent = noteNameFromMidi(root)+' — '+runLabel();
+  btn.textContent = t('runs_hear_btn');
+  const sec = scheduleRun(slots, 0.05);
+  // listen once the run has ended at the speaker (as Echo waits for each reference), and the room's delay on top when
+  // this device has one stored, so the reference's own bleed is over before the window opens
+  const stored = sdStored();
+  await new Promise(r=>setTimeout(r, 50 + referenceDoneMs(sec) + (stored && stored.how==='measured' ? stored.ms : 0)));
+  if(!runsActive || tok!==startGen){ runsEnd(); return; }
+  btn.textContent = t('runs_sing_btn');
+  const lane = vcTakeStart(stage, root, runMs);
+  let shown = -1;
+  const take = await runsListen(runMs, (ms, freq)=>{
+    const k = slots.findIndex(s=>ms < s.startMs + s.lenMs); const idx = k<0 ? slots.length-1 : k;
+    if(idx!==shown){ shown = idx; renderScaleDots(idx, [], slots.length); }
+    if(freq>0) vcTakeFrame(lane, ms, centsFromTarget(freq, slots[idx].midi));
+  });
+  vcTakeEnd(lane);
+  if(!runsActive || tok!==startGen || !take){ runsEnd(); return; }
+  const r = scoreRun(take, slots, cfg.accuracyMultiplier);
+  document.getElementById('scaleResult').style.display='block';
+  const accEl = document.getElementById('scaleAccuracyVal');
+  renderRunsMeasure();
+  if(!r){
+    accEl.className = 'ex-accuracy'; vcResultNum(accEl, null);
+    document.getElementById('scaleCoach').textContent = t('runs_none');
+    document.getElementById('scaleRows').innerHTML = '';
+    renderScaleDots(-1, [], slots.length);
+  } else {
+    accEl.className = 'ex-accuracy '+accuracyClass(r.score);
+    vcResultNum(accEl, r.score+'%');
+    document.getElementById('scaleCoach').textContent = accuracyFeedback(r.score, true);
+    const ms = n=>t(n>0 ? 'rhythm_ms_late' : n<0 ? 'rhythm_ms_early' : 'rhythm_ms_on').replace('{n}', Math.abs(n));
+    document.getElementById('scaleRows').innerHTML =
+      `<div class="vc-dim"><span>${t('runs_pitch_label')}</span><span>${r.pitch}%</span></div><div class="vc-dim"><span>${t('runs_timing_label')}</span><span>${r.timing}%</span></div>`
+      + r.notes.map((n, i)=>`<div class="vc-dim"><span>${i+1} · ${noteNameFromMidi(n.midi)}</span><span${n.offsetMs===null ? ' class="vc-not-heard"' : ''}>${n.pitch}% · ${n.offsetMs===null ? t('rhythm_missed') : ms(n.offsetMs)}</span></div>`).join('');
+    renderScaleDots(-1, r.notes.map(n=>n.score), slots.length);
+    recordSkillScore('agility', r.score);
+    recordWeeklyLog('agility', r.score);
+    await registerExerciseCompletion();
+  }
+  runsAgainRoot = root; // a new root for the next run; "Sing it again" keeps this one
+  newRunRoot(true);
+  renderScaleDots(-1, r ? r.notes.map(n=>n.score) : [], slots.length);
+  showAgain('scaleAgainBtn', noteNameFromMidi(root));
+  runsEnd(); // Start again only now, once the next root is picked
+  window.__lastRun = {slots, take:r, anchor:take.anchor, frames: window.__runsDebug ? take.frames.map(f=>[Math.round(f.t-(take.anchor||0)), f.freq>0 ? Math.round(69+12*Math.log2(f.freq/440)) : null]) : undefined}; // for the checks (scripts/release-o/runs.js)
+}
+function runsEnd(){
+  runsActive = false;
+  const btn = document.getElementById('scaleStartBtn');
+  btn.disabled = false; btn.textContent = t('scale_start_btn');
+}
 
 /* ---------------- Vocal Skill Profile ---------------- */
 function recordSkillScore(category, score){
@@ -23282,6 +23777,8 @@ function stopAllActiveSessions(){
   resonanceActive = false;
   rhythmActive = false;
   if(typeof rhythmStop==='function') rhythmStop();
+  if(typeof runsStop==='function') runsStop();
+  if(typeof flowStop==='function') flowStop();
   mirrorActive = false;
   if(typeof mirrorStop==='function') mirrorStop();
   stopRift(); // phase 8: its Start back at rest too
@@ -24920,6 +25417,7 @@ function rhythmStop(){
 }
 
 document.getElementById('rhythmStartBtn')?.addEventListener('click', async ()=>{
+  if(rhythmMode==='flow'){ flowStart(); return; }
   if(!requireProFeature('Rhythm Trainer')) return;
   const tok = startGen;
   await initAudio();
@@ -25034,6 +25532,270 @@ function finishRhythmTrainer(beatMs = 60000/RHYTHM_BPM[rhythmTempo]){
 document.getElementById('rhythmRetryBtn')?.addEventListener('click', ()=>{
   document.getElementById('rhythmResultCard').style.display='none';
 });
+
+/* ---------------- Rhythm: Flow (release O). A mode beside Clicks: the 8-click code above is unchanged and only runs in
+   Clicks. A beat the app synthesises (built so the voicing check can't read it as a voice: the kick's body under the
+   detector's lowest pitch, the snare and hats noise only), a pattern of targets over 1–2 bars, and onsets that count only
+   when voicing follows within FLOW_VOICE_WITHIN_MS (a rapper's consonant comes first). ---------------- */
+let rhythmMode = 'clicks';
+// Feels: beats per minute; swing: how late the off-beat eighths fall, in beats (1/12: 56 %); kick and snare in beats of a bar
+const FLOW_FEELS = {
+  boombap:  {bpm:90,  swing:1/12, kick:[0, 1.5], snare:[1, 3]},
+  halftime: {bpm:140, swing:0,    kick:[0, 1.5], snare:[2]},
+};
+// Patterns (original): targets in beats from the first scored downbeat; bars of 4 beats
+const FLOW_PATTERNS = {
+  eighths:  {bars:1, targets:[0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5]},
+  burst:    {bars:1, targets:[0, 1, 1.25, 1.5, 1.75, 2, 3]},
+  triplets: {bars:1, targets:[0, 1/3, 2/3, 1, 4/3, 5/3, 2, 3]},
+  pocket:   {bars:2, targets:[0.5, 1.5, 2.5, 3.5, 4.5, 5.5, 7]},
+  and:      {bars:2, targets:[0.5, 1, 1.5, 2, 3.5, 4, 4.5, 5, 6]},
+};
+const FLOW_VOICE_WITHIN_MS = 80, FLOW_VOICED_FRAMES = 2, FLOW_RISE_DB = 9, FLOW_LEVEL_N = 512, FLOW_KICK_HZ = [58, 42];
+let flowFeel = 'boombap', flowActive = false, flowStopTicker = null, flowRaf = null, flowL = null, flowNodes = [];
+let flowTargets = [], flowResults = [], flowWin = 0.1, flowEndAt = 0, flowDelayS = 0, flowCountIn = [], flowBeatS = 0.667;
+let flowDet = null; // the onset detector's state (flowTick)
+// Flow's own readers on the raw path (micGraph: a reader connects its analyser and disconnects it when done), both
+// after two 120 Hz high-passes, so the kick (all of it under 63 Hz) is out: flowAn, the level (a consonant is bright: no
+// low-pass), and flowVAn, the voicing, also through the pitch path's two VQ_PITCH_LP_HZ low-passes (without them the
+// hats' noise read as "voiced" at 7–12 kHz). On the pitch path itself a kick at the loop rig's 0.58 hid a syllable sung on it.
+let flowAn = null, flowVAn = null, flowFilters = null, flowRawBuf = null;
+function flowReaderOn(){
+  if(flowAn) return;
+  const bq = (type, hz)=>{ const f = audioCtx.createBiquadFilter(); f.type = type; f.frequency.value = hz; f.Q.value = Math.SQRT1_2; return f; };
+  const hp = [bq('highpass', 120), bq('highpass', 120)], lp = [bq('lowpass', VQ_PITCH_LP_HZ), bq('lowpass', VQ_PITCH_LP_HZ)];
+  flowAn = audioCtx.createAnalyser(); flowAn.fftSize = 2048;
+  flowVAn = audioCtx.createAnalyser(); flowVAn.fftSize = 2048;
+  micG.raw.connect(hp[0]); hp[0].connect(hp[1]); hp[1].connect(flowAn);
+  hp[1].connect(lp[0]); lp[0].connect(lp[1]); lp[1].connect(flowVAn);
+  flowFilters = [...hp, ...lp];
+  flowRawBuf = new Float32Array(flowAn.fftSize);
+}
+function flowReaderOff(){
+  if(!flowAn) return;
+  try{ micG.raw.disconnect(flowFilters[0]); }catch(e){}
+  flowFilters.forEach(f=>f.disconnect()); flowAn = null; flowVAn = null; flowFilters = null;
+}
+function flowPattern(){ return FLOW_PATTERNS[document.getElementById('flowPatternSel').value] || FLOW_PATTERNS.eighths; }
+// beats → seconds for a feel, the off-beat eighths swung
+function flowBeatTime(b, feel){
+  const f = FLOW_FEELS[feel], frac = b - Math.floor(b);
+  return (b + (Math.abs(frac - 0.5) < 1e-6 ? f.swing : 0)) * 60/f.bpm;
+}
+function flowSmallestSpacing(pat, feel){
+  const ts = pat.targets.map(b=>flowBeatTime(b, feel)).sort((a,b)=>a-b);
+  let m = Infinity; for(let i=1;i<ts.length;i++) m = Math.min(m, ts[i]-ts[i-1]);
+  return m===Infinity ? 60/FLOW_FEELS[feel].bpm : m;
+}
+let flowNoise = null;
+function flowNoiseBuf(){
+  if(flowNoise && flowNoise.sampleRate===audioCtx.sampleRate) return flowNoise;
+  const n = audioCtx.sampleRate, b = audioCtx.createBuffer(1, n, audioCtx.sampleRate), d = b.getChannelData(0);
+  for(let i=0;i<n;i++) d[i] = Math.random()*2 - 1;
+  return flowNoise = b;
+}
+function flowKeep(...nodes){ flowNodes.push(...nodes); }
+// the kick: a sine falling FLOW_KICK_HZ over 180 ms, no click layer: all of it under VOICE_MIN_HZ
+function flowKick(t){
+  const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+  o.type = 'sine'; o.frequency.setValueAtTime(FLOW_KICK_HZ[0], t); o.frequency.exponentialRampToValueAtTime(FLOW_KICK_HZ[1], t+0.18);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.45, t+0.004); g.gain.exponentialRampToValueAtTime(0.001, t+0.26);
+  o.connect(g).connect(playbackDest()); o.start(t); o.stop(t+0.28); flowKeep(o);
+}
+// noise through a band (wide, so nothing in it is periodic), an attack and a decay
+function flowNoiseHit(t, lo, hi, peak, decay){
+  const s = audioCtx.createBufferSource(), g = audioCtx.createGain();
+  s.buffer = flowNoiseBuf();
+  let node = s;
+  if(lo){ const f = audioCtx.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = lo; f.Q.value = Math.SQRT1_2; node.connect(f); node = f; }
+  if(hi){ const f = audioCtx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = hi; f.Q.value = Math.SQRT1_2; node.connect(f); node = f; }
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(peak, t+0.002); g.gain.exponentialRampToValueAtTime(0.001, t+decay);
+  node.connect(g).connect(playbackDest()); s.start(t, Math.random()*0.5); s.stop(t+decay+0.02); flowKeep(s);
+}
+// the snare's band is wide (200 Hz–6 kHz): what reaches the pitch path (its 1.5 kHz low-pass) stays broadband noise; a band
+// starting at 1 kHz left a narrow 1–1.5 kHz band there that read as voiced once at gain 0.58 (flow.js, 2026-12-13)
+const flowSnare = t=>flowNoiseHit(t, 200, 6000, 0.3, 0.14);
+const flowHat = t=>flowNoiseHit(t, 7000, 0, 0.12, 0.04);
+// The beat from t0 for `bars` bars (a bar is 4 beats), on the audio clock
+function scheduleFlowBeat(t0, bars, feel){
+  const f = FLOW_FEELS[feel];
+  for(let bar=0; bar<bars; bar++){
+    const b0 = bar*4;
+    f.kick.forEach(b=>flowKick(t0 + flowBeatTime(b0+b, feel)));
+    f.snare.forEach(b=>flowSnare(t0 + flowBeatTime(b0+b, feel)));
+    for(let e=0; e<8; e++) flowHat(t0 + flowBeatTime(b0 + e/2, feel));
+  }
+}
+function flowSilence(){ flowNodes.forEach(n=>{ try{ n.stop(); }catch(e){} }); flowNodes = []; }
+function setRhythmMode(mode){
+  rhythmMode = mode==='flow' ? 'flow' : 'clicks';
+  document.getElementById('panel-rhythm').dataset.rhythmMode = rhythmMode;
+  document.querySelectorAll('#rhythmModeRow [data-rhythm-mode]').forEach(b=>{ const on = b.dataset.rhythmMode===rhythmMode; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on?'true':'false'); });
+  document.getElementById('rhythmResultCard').style.display='none';
+  if(rhythmMode==='flow'){ flowResults = []; renderFlowDots(-1); } else renderRhythmDots(-1);
+}
+function setFlowFeel(feel){
+  flowFeel = FLOW_FEELS[feel] ? feel : 'boombap';
+  document.querySelectorAll('#flowFeelRow [data-flow-feel]').forEach(b=>{ const on = b.dataset.flowFeel===flowFeel; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on?'true':'false'); });
+}
+document.querySelectorAll('#rhythmModeRow [data-rhythm-mode]').forEach(b=>b.addEventListener('click', ()=>{ if(!flowActive && !rhythmActive) setRhythmMode(b.dataset.rhythmMode); }));
+document.querySelectorAll('#flowFeelRow [data-flow-feel]').forEach(b=>b.addEventListener('click', ()=>{ if(!flowActive) setFlowFeel(b.dataset.flowFeel); }));
+document.getElementById('flowPatternSel').addEventListener('change', ()=>{ if(!flowActive){ flowResults = []; renderFlowDots(-1); } });
+function renderFlowDots(activeIdx){
+  const wrap = document.getElementById('rhythmBeatDots'); if(!wrap) return;
+  const n = flowPattern().targets.length;
+  const html = Array.from({length:n}, (_,i)=>{
+    const r = flowResults[i]; let cls = 'scale-dot';
+    if(i===activeIdx) cls += ' current'; else if(r && r.claimed) cls += ' done-'+accuracyClass(r.accuracy);
+    return `<div class="${cls}">${i+1}</div>`;
+  }).join('');
+  if(wrap.innerHTML!==html) wrap.innerHTML = html;
+}
+// "Hear it": one pass of the beat with a soft tick on each target (no mic)
+let flowHearing = false;
+document.getElementById('flowHearBtn').addEventListener('click', async ()=>{
+  if(flowActive || flowHearing) return;
+  await initAudioOnly();
+  const pat = flowPattern(), feel = flowFeel, bar = 4*60/FLOW_FEELS[feel].bpm, t0 = audioCtx.currentTime + 0.1;
+  flowHearing = true;
+  scheduleFlowBeat(t0, 1 + pat.bars, feel);
+  pat.targets.forEach(b=>scheduleTone(1200, 0.05, t0 + bar + flowBeatTime(b, feel) - audioCtx.currentTime, 0.08, false));
+  setTimeout(()=>{ flowHearing = false; }, ((1 + pat.bars)*bar + 0.4)*1000);
+});
+function flowStop(){
+  if(!flowActive && !flowStopTicker) return;
+  flowActive = false;
+  cancelAnimationFrame(flowRaf);
+  if(flowStopTicker){ flowStopTicker(); flowStopTicker = null; }
+  flowSilence(); flowReaderOff();
+  document.getElementById('rhythmStartBtn').disabled = false;
+  document.getElementById('rhythmStartLabel').textContent = t('action_start');
+  document.getElementById('rhythmLiveStatus').textContent = '';
+  flowResults = []; renderFlowDots(-1);
+}
+async function flowStart(){
+  if(!requireProFeature('Rhythm Trainer')) return;
+  if(flowActive) return;
+  const tok = startGen;
+  await initAudio();
+  if(tok!==startGen) return;
+  if(!await sdGate() || tok!==startGen) return;
+  const pat = flowPattern(), feel = flowFeel, f = FLOW_FEELS[feel];
+  flowBeatS = 60/f.bpm;
+  const bar = 4*flowBeatS, t0 = audioCtx.currentTime + 0.3, s0 = t0 + bar; // a bar of count-in, then the pattern
+  flowTargets = pat.targets.map(b=>s0 + flowBeatTime(b, feel));
+  flowWin = flowSmallestSpacing(pat, feel)/2;
+  flowResults = flowTargets.map(()=>({claimed:false, offsetMs:null, accuracy:0}));
+  flowCountIn = [0,1,2,3].map(i=>t0 + i*flowBeatS);
+  flowDelayS = sdDelayMs()/1000;
+  flowEndAt = s0 + pat.bars*bar + bar/2; // the beat goes on half a bar past the pattern
+  flowActive = true;
+  flowDet = {armed:true, floor:Infinity, peak:0, cands:[], voiced:[]};
+  flowReaderOn();
+  document.getElementById('rhythmResultCard').style.display='none';
+  document.getElementById('rhythmStartBtn').disabled = true;
+  document.getElementById('rhythmStartLabel').textContent = t('action_listening');
+  document.getElementById('rhythmTempoNow').textContent = t('flow_feel_'+feel);
+  scheduleFlowBeat(t0, 1 + pat.bars + 1, feel); // the last bar is cut at flowEndAt
+  document.getElementById('rhythmLiveStatus').textContent = t('flow_listen_instructions');
+  renderFlowDots(-1);
+  flowL = {};
+  flowStopTicker = await startAudioTicker(flowTick);
+  if(!flowActive){ if(flowStopTicker){ flowStopTicker(); flowStopTicker = null; } return; }
+  flowDraw();
+  singingSession(()=>flowActive, document.getElementById('rhythmStage'));
+}
+// Onsets on the audio clock (~every 5 ms): the raw path's level (above 120 Hz: flowReaderOn) over its last FLOW_LEVEL_N samples (~11 ms). A rise over
+// ONSET_RMS_THRESHOLD and FLOW_RISE_DB over the lowest level since the last onset ended is a candidate (so syllables that
+// don't fall to silence still part), placed by the onsets' shared rule (edgeAgoAbove), less the speaker delay. It counts
+// only if FLOW_VOICED_FRAMES voiced frames (flowDraw) fall within FLOW_VOICE_WITHIN_MS after it; then it claims the nearest target not yet
+// claimed within half the pattern's smallest spacing.
+function flowTick(){
+  if(!flowActive) return;
+  const now = audioCtx.currentTime, D = flowDet;
+  if(now > flowEndAt + flowDelayS + 0.15){ finishFlow(); return; }
+  if(now > flowEndAt) flowSilence();
+  flowAn.getFloatTimeDomainData(flowRawBuf);
+  const raw = flowRawBuf;
+  let s = 0; for(let i=raw.length-FLOW_LEVEL_N;i<raw.length;i++) s += raw[i]*raw[i];
+  const lvl = Math.sqrt(s/FLOW_LEVEL_N), rise = Math.pow(10, FLOW_RISE_DB/20);
+  if(D.armed){
+    D.floor = Math.min(D.floor, lvl);
+    if(lvl > ONSET_RMS_THRESHOLD && lvl > D.floor*rise){
+      const edgeT = now - edgeAgoAbove(raw, audioCtx.sampleRate, onsetEdgeThr(minHopRms(raw))) - flowDelayS;
+      D.cands.push(edgeT); D.armed = false; D.peak = lvl;
+    }
+  } else {
+    D.peak = Math.max(D.peak, lvl);
+    if(lvl < Math.max(ONSET_RMS_THRESHOLD, D.peak/rise)){ D.armed = true; D.floor = lvl; }
+  }
+  // candidates: counted when voiced within FLOW_VOICE_WITHIN_MS after; dropped once that can no longer happen
+  const within = FLOW_VOICE_WITHIN_MS/1000, frameS = flowAn.fftSize/audioCtx.sampleRate;
+  D.cands = D.cands.filter(c=>{
+    // voicing after the edge (≥ FLOW_VOICED_FRAMES frames), not a syllable's tail before it
+    if(D.voiced.filter(v=>v >= c && v <= c + within).length >= FLOW_VOICED_FRAMES){
+      const i = claimNearestTarget(flowTargets, flowResults, c, flowWin);
+      if(i>=0){ const off = Math.round((c - flowTargets[i])*1000); flowResults[i] = {claimed:true, offsetMs:off, accuracy:timingAccuracy(off)}; }
+      return false;
+    }
+    return now - flowDelayS < c + within + frameS + 0.05;
+  });
+  D.voiced = D.voiced.filter(v=>v > now - flowDelayS - 0.5);
+}
+// On animation frames: the voicing (the detector, autoCorrelate, on Flow's voicing reader, flowVAn: the beat has no pitch,
+// and with the kick filtered out a syllable sung on a kick still reads as voiced), each voiced frame at the middle of the detector's window less the speaker delay; and the stage (the
+// current target ringed)
+let flowVoiceBuf = null;
+function flowDraw(){
+  if(!flowActive) return;
+  if(!flowVoiceBuf || flowVoiceBuf.length!==flowVAn.fftSize) flowVoiceBuf = new Float32Array(flowVAn.fftSize);
+  flowVAn.getFloatTimeDomainData(flowVoiceBuf);
+  const now = audioCtx.currentTime;
+  if(autoCorrelate(flowVoiceBuf, audioCtx.sampleRate) > 0) flowDet.voiced.push(now - flowAn.fftSize/2/audioCtx.sampleRate - flowDelayS);
+  let idx = flowTargets.findIndex(ts=>now < ts + flowWin);
+  if(idx<0) idx = flowTargets.length-1;
+  vcFeed(flowL, ()=>renderFlowDots(now < flowTargets[0] - flowWin ? -1 : idx));
+  flowRaf = requestAnimationFrame(flowDraw);
+}
+// The chart for n targets: each at its place in the bars; offset up (late) / down (early) to ± half the smallest spacing;
+// a missed target an ink-3 ring on the row under it
+function drawFlowChart(box){
+  const span = Math.max(1e-3, flowTargets[flowTargets.length-1] - flowTargets[0]), half = flowWin*1000;
+  const x = i=>(6 + (flowTargets[i]-flowTargets[0])/span*88).toFixed(2), y = off=>(50 - Math.max(-1, Math.min(1, off/half))*44).toFixed(2);
+  const n = Math.round(half).toLocaleString(localeForLang());
+  box.innerHTML = '<div class="rhythm-plot"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><line class="rhythm-zero" x1="0" x2="100" y1="50" y2="50"/>'
+    + '<line class="rhythm-edge" x1="0" x2="100" y1="6" y2="6"/><line class="rhythm-edge" x1="0" x2="100" y1="94" y2="94"/></svg>'
+    + flowResults.map((r,i)=>r.claimed ? `<i class="rhythm-dot" style="--x:${x(i)};--y:${y(r.offsetMs)}"></i>` : '').join('') + '</div>'
+    + `<div class="rhythm-axis-col" aria-hidden="true"><span class="rhythm-axis">${t('rhythm_ms_late').replace('{n}', n)}</span><span class="rhythm-axis">${t('rhythm_ms_on')}</span><span class="rhythm-axis">${t('rhythm_ms_early').replace('{n}', n)}</span></div>`
+    + `<span class="rhythm-axis rhythm-miss-label">${t('rhythm_missed')}</span><div class="rhythm-missrow">`
+    + flowResults.map((r,i)=>r.claimed ? '' : `<i class="rhythm-miss" style="--x:${x(i)}"></i>`).join('') + '</div>'
+    + `<div class="rhythm-beats" aria-hidden="true">${flowResults.map((r,i)=>`<span style="--x:${x(i)}">${i+1}</span>`).join('')}</div>`;
+  box.setAttribute('aria-label', t('flow_chart_label'));
+}
+function finishFlow(){
+  flowActive = false;
+  cancelAnimationFrame(flowRaf);
+  if(flowStopTicker){ flowStopTicker(); flowStopTicker = null; }
+  flowSilence(); flowReaderOff();
+  document.getElementById('rhythmStartBtn').disabled = false;
+  document.getElementById('rhythmStartLabel').textContent = t('action_start');
+  document.getElementById('rhythmLiveStatus').textContent = '';
+  renderFlowDots(-1);
+  const hit = flowResults.filter(r=>r.claimed), N = flowResults.length;
+  const avg = hit.length ? Math.round(hit.reduce((a,b)=>a+b.accuracy,0)/hit.length) : 0;
+  document.getElementById('rhythmResultCard').style.display='block';
+  vcResultNum(document.getElementById('rhythmResultAvg'), hit.length ? avg+'%' : null);
+  document.getElementById('rhythmCoach').textContent = hit.length ? accuracyFeedback(avg, true) : t('flow_none');
+  document.getElementById('flowHit').textContent = `${hit.length} ${t('word_of')} ${N}`;
+  drawFlowChart(document.getElementById('rhythmChart'));
+  const ms = n=>t(n>0 ? 'rhythm_ms_late' : n<0 ? 'rhythm_ms_early' : 'rhythm_ms_on').replace('{n}', Math.abs(n));
+  document.getElementById('rhythmResultRows').innerHTML = flowResults.map((r,i)=>
+    `<div class="vc-dim"><span>${t('flow_target_label')} ${i+1}</span><span${!r.claimed ? ' class="vc-not-heard"' : ''}>${r.claimed ? ms(r.offsetMs)+' · '+r.accuracy+'%' : t('rhythm_missed')}</span></div>`
+  ).join('');
+  window.__lastFlow = {hit:hit.length, N, avg, results:flowResults.map(r=>({...r})), win:Math.round(flowWin*1000)}; // for the checks (scripts/release-o/flow.js)
+  if(hit.length){ recordSkillScore('agility', avg); }
+  registerExerciseCompletion();
+}
 
 /* ---------------- Mirror Mode (AI phrase -> real echo -> real contour comparison) ---------------- */
 let mirrorPhrase = [];

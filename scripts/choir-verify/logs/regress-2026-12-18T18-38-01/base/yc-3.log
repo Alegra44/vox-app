@@ -1,0 +1,261 @@
+[localBackend] slow, shuffled answers: 200–1500 ms, swaps; VOX_SLOW_SEED=195863662 (VOX_SLOW=0: off)
+signed up voxcoach-yc-1797639670218@example.com
+== Real-mic take: Record Alto through the one stream
+MICTAKE {"levelDb":-16.3,"p5Db":-16.7,"p95Db":-15.8,"gaps":0,"longestGapMs":0,"windows":1333,"spanS":26.67,"song":26.67,"peakDb":-6.4,"mime":"audio/webm;codecs=opus","status":"Alto saved.","gum":[{"echoCancellation":true,"noiseSuppression":false,"autoGainControl":false}],"micLive":true,"storedClipped":0,"storedSamples":1468800,"outClipped":0,"outSamples":2582528,"outPeakDb":-9.51,"playDb":-19.4,"playP5Db":-19.5,"playGaps":0,"playWindows":253,"trim":0.363}
+BALANCE {"whileRecordingBass":{"Alto":-19.4,"Bass":-6.4},"synthChoir":{"Soprano":-7.7,"Lead":-5.3,"Alto":-7,"Tenor":-7,"Bass":-6.4},"faders":{"Soprano":0.65,"Lead":0.85,"Alto":0.7,"Tenor":0.7,"Bass":0.75}}
+STUDIO {"clipped":0,"samples":720000,"peakDb":-6.27,"durS":15,"note":"Take 1 saved on this device."}
+== Record Alto (amp 0.5)
+  while recording Alto: chord 2 trim 1 | Soprano g0.65 rms 0 — | Lead g0.85 rms 0 — | Alto g0.7 rms 0.4461 B4✓ | Tenor g0.7 rms 0 — | Bass g0.75 rms 0 —
+Recorded Alto: status ["Recording Alto — count-in…","Recording Alto — chord 2/8"] → Alto saved. | take {"lead":3.4133,"peak":0.594,"dur":27.19,"mime":"audio/webm;codecs=opus","kb":146,"bufDur":30.6,"onset1VsDownbeatMs":73.7,"onset2VsChord2Ms":74.3}
+== Record Bass (amp 0.5) — the Alto take should play back underneath
+  while recording Bass: chord 2 trim 0.871 | Soprano g0.65 rms 0 — | Lead g0.85 rms 0 — | Alto g0.7 rms 0.2495 B4✓ | Tenor g0.7 rms 0 — | Bass g0.75 rms 0.4752 G2✓
+Recorded Bass: status ["Recording Bass — count-in…","Recording Bass — chord 2/8"] → Bass saved. | take {"lead":3.4133,"peak":0.658,"dur":27.19,"mime":"audio/webm;codecs=opus","kb":146,"bufDur":30.6,"onset1VsDownbeatMs":70.7,"onset2VsChord2Ms":72.3}
+rows: [
+  '● Soprano · not recorded — silent in playback ● Record',
+  '● Lead · not recorded — silent in playback ● Record',
+  '● Alto · recorded Dec 19, 5:54 AM · 27 s ● Re-record Delete',
+  '● Tenor · not recorded — silent in playback ● Record',
+  '● Bass · recorded Dec 19, 5:54 AM · 27 s ● Re-record Delete'
+]
+== Stacked playback: Alto + Bass, default faders (Alto 0.70, Bass 0.75)
+  chord 1 trim 1 | Soprano g0.65 rms 0 — | Lead g0.85 rms 0 — | Alto g0.7 rms 0.2449 G4✓ | Tenor g0.7 rms 0 — | Bass g0.75 rms 0.265 C3✓
+  chord 2 trim 1 | Soprano g0.65 rms 0 — | Lead g0.85 rms 0 — | Alto g0.7 rms 0.2495 B4✓ | Tenor g0.7 rms 0 — | Bass g0.75 rms 0.2659 G2✓
+  chord 4 trim 1 | Soprano g0.65 rms 0 — | Lead g0.85 rms 0 — | Alto g0.7 rms 0.2565 A4✓ | Tenor g0.7 rms 0 — | Bass g0.75 rms 0.2658 F2✓
+  chord 8 trim 1 | Soprano g0.65 rms 0 — | Lead g0.85 rms 0 — | Alto g0.7 rms 0.2463 G4✓ | Tenor g0.7 rms 0 — | Bass g0.75 rms 0.2665 C3✓
+  VU meters at 25 s: {"Soprano":"0%","Lead":"0%","Alto":"38%","Tenor":"0%","Bass":"39%"} | stacked output {"peak":0.799,"peakDbfs":-1.95,"pctOver":0}
+== Stacked playback: Alto fader 1.00, Bass fader 0.30
+  chord 1 trim 1 | Soprano g0.65 rms 0 — | Lead g0.85 rms 0 — | Alto g1 rms 0.3492 G4✓ | Tenor g0.7 rms 0 — | Bass g0.3 rms 0.1065 C3✓
+  chord 2 trim 1 | Soprano g0.65 rms 0 — | Lead g0.85 rms 0 — | Alto g1 rms 0.3563 B4✓ | Tenor g0.7 rms 0 — | Bass g0.3 rms 0.1049 G2✓
+  chord 4 trim 1 | Soprano g0.65 rms 0 — | Lead g0.85 rms 0 — | Alto g1 rms 0.3652 A4✓ | Tenor g0.7 rms 0 — | Bass g0.3 rms 0.1067 F2✓
+  chord 8 trim 1 | Soprano g0.65 rms 0 — | Lead g0.85 rms 0 — | Alto g1 rms 0.3509 G4✓ | Tenor g0.7 rms 0 — | Bass g0.3 rms 0.1062 C3✓
+  VU meters at 25 s: {"Soprano":"0%","Lead":"0%","Alto":"54%","Tenor":"0%","Bass":"15%"} | stacked output {"peak":0.691,"peakDbfs":-3.21,"pctOver":0}
+RMS ratio (run 2 / run 1) at each sample — Alto expected 1.429, Bass expected 0.400: [{"Alto":1.426,"Bass":0.402},{"Alto":1.428,"Bass":0.395},{"Alto":1.424,"Bass":0.401},{"Alto":1.425,"Bass":0.398}]
+== Stacked playback: Bass muted via the workspace mute state
+  chord 1 trim 1 | Soprano g0.65 rms 0 — | Lead g0.85 rms 0 — | Alto g0.7 rms 0.2449 G4✓ | Tenor g0.7 rms 0 — | Bass g0 rms 0 —
+  chord 2 trim 1 | Soprano g0.65 rms 0 — | Lead g0.85 rms 0 — | Alto g0.7 rms 0.2498 B4✓ | Tenor g0.7 rms 0 — | Bass g0 rms 0 —
+  chord 4 trim 1 | Soprano g0.65 rms 0 — | Lead g0.85 rms 0 — | Alto g0.7 rms 0.2562 A4✓ | Tenor g0.7 rms 0 — | Bass g0 rms 0 —
+  chord 8 trim 1 | Soprano g0.65 rms 0 — | Lead g0.85 rms 0 — | Alto g0.7 rms 0.2467 G4✓ | Tenor g0.7 rms 0 — | Bass g0 rms 0 —
+  VU meters at 25 s: {"Soprano":"0%","Lead":"0%","Alto":"36%","Tenor":"0%","Bass":"0%"} | stacked output {"peak":0.416,"peakDbfs":-7.62,"pctOver":0}
+== Record Soprano, Lead, Tenor near full scale (amp 0.95) for a 5-part stacked peak test
+Recorded Soprano: status ["Recording Soprano — count-in…","Recording Soprano — chord 2/8"] → Soprano saved. | take {"lead":3.4133,"peak":1.54,"dur":27.19,"mime":"audio/webm;codecs=opus","kb":141,"bufDur":30.6,"onset1VsDownbeatMs":64.7,"onset2VsChord2Ms":64.3}
+Recorded Lead: status ["Recording Lead — count-in…","Recording Lead — chord 2/8"] → Lead saved. | take {"lead":3.4133,"peak":1.201,"dur":27.25,"mime":"audio/webm;codecs=opus","kb":146,"bufDur":30.66,"onset1VsDownbeatMs":72.7,"onset2VsChord2Ms":73.3}
+Recorded Tenor: status ["Recording Tenor — count-in…","Recording Tenor — chord 2/8"] → Tenor saved. | take {"lead":3.4133,"peak":1.199,"dur":27.19,"mime":"audio/webm;codecs=opus","kb":146,"bufDur":30.6,"onset1VsDownbeatMs":65.7,"onset2VsChord2Ms":65.3}
+== Stacked playback: all 5 parts, default faders
+  chord 1 trim 0.252 | Soprano g0.65 rms 0.4365 C6✓ | Lead g0.85 rms 0.5957 C5✓ | Alto g0.7 rms 0.247 G4✓ | Tenor g0.7 rms 0.4654 E4✓ | Bass g0.75 rms 0.2636 C3✓
+  chord 2 trim 0.252 | Soprano g0.65 rms 0.5534 D6✓ | Lead g0.85 rms 0.5681 D5✓ | Alto g0.7 rms 0.2498 B4✓ | Tenor g0.7 rms 0.4706 G4✓ | Bass g0.75 rms 0.266 G2✓
+  chord 4 trim 0.252 | Soprano g0.65 rms 0.4397 C6✓ | Lead g0.85 rms 0.5981 C5✓ | Alto g0.7 rms 0.2552 A4✓ | Tenor g0.7 rms 0.4615 F4✓ | Bass g0.75 rms 0.2649 F2✓
+  chord 8 trim 0.252 | Soprano g0.65 rms 0.4431 C6✓ | Lead g0.85 rms 0.5968 C5✓ | Alto g0.7 rms 0.2441 G4✓ | Tenor g0.7 rms 0.4768 E4✓ | Bass g0.75 rms 0.2676 C3✓
+  VU meters at 25 s: {"Soprano":"66%","Lead":"91%","Alto":"39%","Tenor":"70%","Bass":"36%"} | stacked output {"peak":0.708,"peakDbfs":-3,"pctOver":0}
+== Delete Bass, then play
+status: Bass deleted. | stored parts: [ 'Alto', 'Soprano', 'Lead', 'Tenor' ]
+== fr {
+ "title": "Votre chorale",
+ "summary": "4 voix sur 5 enregistrées pour Demo Hymn (C Major).",
+ "desc": "Enregistrez-vous en chantant chaque voix, une à la fois, puis écoutez toutes vos prises en…",
+ "rows": [
+  "● Soprano · enregistrée le 19 déc., 5:56 · 27 s ● Réenregistrer Supprimer",
+  "● Voix principale · enregistrée le 19 déc., 5:57 · 27 s ● Réenregistrer Supprimer",
+  "● Alto · enregistrée le 19 déc., 5:54 · 27 s ● Réenregistrer Supprimer",
+  "● Ténor · enregistrée le 19 déc., 5:57 · 27 s ● Réenregistrer Supprimer",
+  "● Basse · non enregistrée — muette à la lecture ● Enregistrer"
+ ],
+ "play": "Écouter ma chorale",
+ "stop": "Arrêter",
+ "note": "Vos enregistrements sont conservés uniquement sur cet appareil."
+}
+== es {
+ "title": "Tu coro",
+ "summary": "4 de 5 voces grabadas para Demo Hymn (C Major).",
+ "desc": "Grábate cantando cada voz, una por una, y luego escucha todas tus tomas juntas como un cor…",
+ "rows": [
+  "● Soprano · grabada el 19 dic, 5:56 · 27 s ● Volver a grabar Borrar",
+  "● Voz principal · grabada el 19 dic, 5:57 · 27 s ● Volver a grabar Borrar",
+  "● Contralto · grabada el 19 dic, 5:54 · 27 s ● Volver a grabar Borrar",
+  "● Tenor · grabada el 19 dic, 5:57 · 27 s ● Volver a grabar Borrar",
+  "● Bajo · sin grabar — en silencio al reproducir ● Grabar"
+ ],
+ "play": "Escuchar mi coro",
+ "stop": "Detener",
+ "note": "Tus grabaciones se guardan solo en este dispositivo."
+}
+== tr {
+ "title": "Senin Koron",
+ "summary": "Demo Hymn (C Major) için 5 partiden 4 tanesi kaydedildi.",
+ "desc": "Her partiyi tek tek kendiniz söyleyerek kaydedin, ardından tüm kayıtlarınızı tam bir koro …",
+ "rows": [
+  "● Soprano · 19 Ara 5:56 tarihinde kaydedildi · 27 sn ● Yeniden kaydet Sil",
+  "● Ana ses · 19 Ara 5:57 tarihinde kaydedildi · 27 sn ● Yeniden kaydet Sil",
+  "● Alto · 19 Ara 5:54 tarihinde kaydedildi · 27 sn ● Yeniden kaydet Sil",
+  "● Tenor · 19 Ara 5:57 tarihinde kaydedildi · 27 sn ● Yeniden kaydet Sil",
+  "● Bas · kaydedilmedi — çalarken sessiz ● Kaydet"
+ ],
+ "play": "Koromu çal",
+ "stop": "Durdur",
+ "note": "Kayıtlarınız yalnızca bu cihazda saklanır."
+}
+== en {
+ "title": "Your Choir",
+ "summary": "4 of 5 parts recorded for Demo Hymn (C Major).",
+ "desc": "Record yourself singing each part, one at a time, then hear all your takes together as a f…",
+ "rows": [
+  "● Soprano · recorded Dec 19, 5:56 AM · 27 s ● Re-record Delete",
+  "● Lead · recorded Dec 19, 5:57 AM · 27 s ● Re-record Delete",
+  "● Alto · recorded Dec 19, 5:54 AM · 27 s ● Re-record Delete",
+  "● Tenor · recorded Dec 19, 5:57 AM · 27 s ● Re-record Delete",
+  "● Bass · not recorded — silent in playback ● Record"
+ ],
+ "play": "Play my choir",
+ "stop": "Stop",
+ "note": "Your recordings are saved on this device only."
+}
+page errors: [
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'progress load error Error: Request failed: 503\n' +
+    '    at apiFetch (http://localhost:8766/:7022:15)\n' +
+    '    at async loadProgress (http://localhost:8766/:14413:19)\n' +
+    '    at async Promise.all (index 1)\n' +
+    '    at async onSignedIn (http://localhost:8766/:14984:3)\n' +
+    '    at async HTMLButtonElement.<anonymous> (http://localhost:8766/:15036:5)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'profile load error Error: Request failed: 503\n' +
+    '    at apiFetch (http://localhost:8766/:7022:15)\n' +
+    '    at async loadProfile (http://localhost:8766/:14370:17)\n' +
+    '    at async Promise.all (index 0)\n' +
+    '    at async onSignedIn (http://localhost:8766/:14984:3)\n' +
+    '    at async HTMLButtonElement.<anonymous> (http://localhost:8766/:15036:5)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'vocal load state error Error: Request failed: 503\n' +
+    '    at apiFetch (http://localhost:8766/:7022:15)\n' +
+    '    at async vlFetchDayOnce (http://localhost:8766/:15555:14)\n' +
+    '    at async vlFetchDay (http://localhost:8766/:15542:16)\n' +
+    '    at async loadVocalLoadToday (http://localhost:8766/:15587:16)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'vocal load state error Error: Request failed: 503\n' +
+    '    at apiFetch (http://localhost:8766/:7022:15)\n' +
+    '    at async vlFetchDayOnce (http://localhost:8766/:15555:14)\n' +
+    '    at async vlFetchDay (http://localhost:8766/:15542:16)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'account load retry error Error: Request failed: 503\n' +
+    '    at apiFetch (http://localhost:8766/:7022:15)\n' +
+    '    at async http://localhost:8766/:14475:21',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'account load retry error Error: Request failed: 503\n' +
+    '    at apiFetch (http://localhost:8766/:7022:15)\n' +
+    '    at async http://localhost:8766/:14475:21',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'account load retry error Error: Request failed: 503\n' +
+    '    at apiFetch (http://localhost:8766/:7022:15)\n' +
+    '    at async http://localhost:8766/:14475:21',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'account load retry error Error: Request failed: 503\n' +
+    '    at apiFetch (http://localhost:8766/:7022:15)\n' +
+    '    at async http://localhost:8766/:14475:21',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'vocal load state error Error: Request failed: 503\n' +
+    '    at apiFetch (http://localhost:8766/:7022:15)\n' +
+    '    at async vlFetchDayOnce (http://localhost:8766/:15555:14)\n' +
+    '    at async vlFetchDay (http://localhost:8766/:15542:16)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'vocal load state error Error: Request failed: 503\n' +
+    '    at apiFetch (http://localhost:8766/:7022:15)\n' +
+    '    at async vlFetchDayOnce (http://localhost:8766/:15555:14)\n' +
+    '    at async vlFetchDay (http://localhost:8766/:15542:16)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'account load retry error Error: Request failed: 503\n' +
+    '    at apiFetch (http://localhost:8766/:7022:15)\n' +
+    '    at async http://localhost:8766/:14475:21',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'vocal load state error Error: Request failed: 503\n' +
+    '    at apiFetch (http://localhost:8766/:7022:15)\n' +
+    '    at async vlFetchDayOnce (http://localhost:8766/:15555:14)\n' +
+    '    at async vlFetchDay (http://localhost:8766/:15542:16)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'vocal load state error Error: Request failed: 503\n' +
+    '    at apiFetch (http://localhost:8766/:7022:15)\n' +
+    '    at async vlFetchDayOnce (http://localhost:8766/:15555:14)\n' +
+    '    at async vlFetchDay (http://localhost:8766/:15542:16)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'account load retry error Error: Request failed: 503\n' +
+    '    at apiFetch (http://localhost:8766/:7022:15)\n' +
+    '    at async http://localhost:8766/:14475:21',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'account load retry error Error: Request failed: 503\n' +
+    '    at apiFetch (http://localhost:8766/:7022:15)\n' +
+    '    at async http://localhost:8766/:14475:21',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'vocal load state error Error: Request failed: 503\n' +
+    '    at apiFetch (http://localhost:8766/:7022:15)\n' +
+    '    at async vlFetchDayOnce (http://localhost:8766/:15555:14)\n' +
+    '    at async vlFetchDay (http://localhost:8766/:15542:16)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  ... 82 more items
+]
+
+[cleanup] deleted 1 test account(s) this run created; 0 left of voxcoach-yc-1797639670218@example.com
