@@ -1,7 +1,8 @@
 #!/bin/bash
 # Releases N+O on production (design/content/RELEASE_O.md, deploy plan), against https://deploy-alegra1122.vercel.app/
 # (N+O, master's merge e0608ee) and the production backend (api v12, unchanged). From release M's prodM.sh, plus:
-#   runs, flow  O's own checks against the site (the stand-in singer and the loop rig, silent; flow without --real)
+#   runs, flow  O's own checks: the live page, its backend calls sent to the LOCAL stack (localBackend.js; the scripts
+#               refuse production's backend), the stand-in singer and the loop rig, silent; flow without --real
 #   yc          ycprobe.js --cases against the live page (its holds are in the page)
 #   mprobe      mprobe.js all-cases (the probes, the ten tools, Breath's leave cases; its holds are in the page)
 #   stopcheck   3 times, 10 min apart (must be 3/3)
@@ -37,8 +38,8 @@ for step in $STEPS; do case $step in
                one stopcheck-$i 38 "env DV_URL=$P node scripts/design-verify/stopcheck.js"; done ;;
   core)      one core 0 "env PROD_SITE=$P PREV_SITE=$L SCORES_BASE=$BASE bash scripts/design-verify/prod.sh $OUT/shots" ;;
   batch3c)   one batch3c 12 "node scripts/vocal-load-verify/batch3c.js $P" ;;
-  runs)      one runs 60 "env DV_URL=$P node scripts/release-o/runs.js --out $OUT/runs.json" ;;
-  flow)      one flow 60 "env DV_URL=$P node scripts/release-o/flow.js --out $OUT/flow.json" ;;
+  runs)      one runs 60 "env VOX_BACKEND=local NODE_OPTIONS=\"--require $PWD/scripts/localBackend.js\" DV_URL=$P node scripts/release-o/runs.js --out $OUT/runs.json" ;;
+  flow)      one flow 60 "env VOX_BACKEND=local NODE_OPTIONS=\"--require $PWD/scripts/localBackend.js\" DV_URL=$P node scripts/release-o/flow.js --out $OUT/flow.json" ;;
   *) echo "unknown step $step" >> "$OUT/progress.txt" ;;
 esac; done
 echo "$(date -u +%T) ALL DONE" >> "$OUT/progress.txt"

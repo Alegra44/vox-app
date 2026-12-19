@@ -38,7 +38,16 @@ its worktree removed).
 
 **The House Lights redesign is complete (phases 1–10, HOUSE_LIGHTS.md v3.0).**
 
-Production: https://deploy-alegra1122.vercel.app (Vercel project `deploy`, scope `alegra1122`). Live since 2026-12-04:
+Production: https://deploy-alegra1122.vercel.app (Vercel project `deploy`, scope `alegra1122`). Live since 2026-12-19:
+releases N+O, **dpl_C6WmUXHwet7G5343kQ6bbqJDNrtX** (master's merge e0608ee; deploy-1x0630r7f-alegra1122.vercel.app; Vercel
+also added the alias deploy-nine-rouge-32.vercel.app, same page), app only, the api still **version 12**, **the app's
+rollback target from now on** (design/content/RELEASE_N.md, RELEASE_O.md: genres in 4 languages, Velvet Hour, chord
+labels with flats; Runs mode in Scale Run, capped at 6 notes a second; Flow mode in Rhythm). Choir gate before the merge:
+21/21 scripts 3/3 on both sides, the 2 moved numbers Chaos Mode's random plan (OK'd by the user). Production checks
+(review/o-prod, scripts/release-o/logs/prodO-2026-12-19T10-17-49): ycprobe, mprobe, stopcheck 3/3, core all 25 pass
+(scores4b and live included), batch3c; runs.js 45/0 and flow.js 46/0 on the live page with the local backend. Production
+data counts unchanged after the checks (table below). Rollback: the app to M (dpl_5dG1JbPdQL6G9GjenbZcWUmpCL1C).
+Follow-up (test only): seed Chaos Mode's plan in the choir gate so p5/live5 can't move by chance. Before N+O, from 2026-12-04:
 release M, **dpl_5dG1JbPdQL6G9GjenbZcWUmpCL1C** (master's merge c7a19e6; deploy-pd5wb86lf-alegra1122.vercel.app), app only,
 the api still **version 12**, **the app's rollback target from now on** (design/reliability/RELEASE_M.md: one start per
 tap for the ten tools, the damaged-take message, the switch-day reads in parallel, Breath ends when you leave). Production
@@ -997,6 +1006,7 @@ Counts only. Take them before any test account is made; test accounts are delete
 | Date (UTC) | auth.users | users | user_progress | feedback | voice_clips | vocal_load_sessions | vocal_load_daily | teacher_* (3 tables) |
 |---|---|---|---|---|---|---|---|---|
 | 2026-12-18 17:43 | 12 | 12 | 12 | 1 | 0 | 0 | 0 | 0 / 0 / 0 |
+| 2026-12-19 20:30 (after N+O's checks) | 12 | 12 | 12 | 1 | 0 | 0 | 0 | — |
 
 ## Keep-alive (ops/keepalive, 2026-12-13): a stopgap against the free plan's pause
 
