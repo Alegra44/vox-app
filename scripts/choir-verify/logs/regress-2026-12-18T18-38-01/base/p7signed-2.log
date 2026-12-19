@@ -1,0 +1,216 @@
+[localBackend] slow, shuffled answers: 200–1500 ms, swaps; VOX_SLOW_SEED=185375180 (VOX_SLOW=0: off)
+signed up voxcoach-p7-1797629182300@example.com | user_id b3d2e158-d3eb-45f9-94e7-c4ba9d8345f2
+loaded choir_readiness before any run: {"parts":{},"log":[],"runs":[],"ycTakes":0}
+
+== Harmony Memory stage 1, all in tune
+run: {"score":100,"passed":true}
+== Boss 1 (Drowner), all in tune
+run: {"score":100,"passed":true}
+== Boss 2 (Drifter), silent from chord 2
+run: {"score":13,"passed":false}
+
+== PATCH /me/progress calls: 0
+
+client final choir_readiness:
+{
+ "parts": {
+  "hymn": {
+   "Alto": {
+    "levels": [],
+    "hm": [
+     100,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "bosses": [
+     100,
+     13,
+     null,
+     null,
+     null,
+     null
+    ],
+    "hmPassed": 1,
+    "bossesBeaten": 1,
+    "wins": 1,
+    "losses": 1,
+    "status": "developing",
+    "updated": "2026-12-18T21:27:51.460Z",
+    "snap": {
+     "ts": null,
+     "status": "learning",
+     "levels": 0,
+     "hm": 0,
+     "bosses": 0
+    }
+   }
+  }
+ },
+ "log": [
+  {
+   "ts": 1797629221440,
+   "song": "hymn",
+   "part": "Alto",
+   "from": "learning",
+   "status": "developing"
+  }
+ ],
+ "runs": [
+  {
+   "ts": 1797629221440,
+   "kind": "hm",
+   "song": "hymn",
+   "part": "Alto",
+   "slot": 0,
+   "score": 100,
+   "passed": true,
+   "held": 8,
+   "n": 8,
+   "pitch": 99,
+   "timing": 100
+  },
+  {
+   "ts": 1797629253381,
+   "kind": "boss",
+   "song": "hymn",
+   "part": "Alto",
+   "slot": 0,
+   "score": 100,
+   "passed": true,
+   "held": 8,
+   "n": 8,
+   "pitch": 99,
+   "timing": 100
+  },
+  {
+   "ts": 1797629271460,
+   "kind": "boss",
+   "song": "hymn",
+   "part": "Alto",
+   "slot": 1,
+   "score": 13,
+   "passed": false,
+   "held": 1,
+   "n": 8,
+   "pitch": 99,
+   "timing": 100
+  }
+ ],
+ "ycTakes": 0,
+ "firsts": {
+  "hmPass": {
+   "ts": 1797629221441,
+   "song": "hymn",
+   "part": "Alto",
+   "stage": 0,
+   "score": 100
+  },
+  "bossWin": {
+   "ts": 1797629253381,
+   "song": "hymn",
+   "part": "Alto",
+   "slot": 0
+  }
+ }
+}
+readiness card: 
+
+== Second device: new context, empty localStorage, sign in to the same account
+localStorage on device 2: [null,null,null]
+loaded == device 1 final: false | keys sorted: false
+rdInputs(hymn, Alto) on device 2: {"levels":[],"hm":[null,null,null,null,null,null],"bosses":[null,null,null,null,null,null],"hmPassed":0,"bossesBeaten":0,"wins":0,"losses":0} → learning
+device 2 readiness card: 
+DB row == device 1 final: false | keys sorted: false | {}
+
+USER_ID b3d2e158-d3eb-45f9-94e7-c4ba9d8345f2
+page errors: [
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'profile load error Error: Request failed: 503\n' +
+    '    at apiFetch (http://localhost:8766/:7022:15)\n' +
+    '    at async loadProfile (http://localhost:8766/:14370:17)\n' +
+    '    at async Promise.all (index 0)\n' +
+    '    at async onSignedIn (http://localhost:8766/:14984:3)\n' +
+    '    at async HTMLButtonElement.<anonymous> (http://localhost:8766/:15036:5)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'progress load error Error: Request failed: 503\n' +
+    '    at apiFetch (http://localhost:8766/:7022:15)\n' +
+    '    at async loadProgress (http://localhost:8766/:14413:19)\n' +
+    '    at async Promise.all (index 1)\n' +
+    '    at async onSignedIn (http://localhost:8766/:14984:3)\n' +
+    '    at async HTMLButtonElement.<anonymous> (http://localhost:8766/:15036:5)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'vocal load state error Error: Request failed: 503\n' +
+    '    at apiFetch (http://localhost:8766/:7022:15)\n' +
+    '    at async vlFetchDayOnce (http://localhost:8766/:15555:14)\n' +
+    '    at async vlFetchDay (http://localhost:8766/:15542:16)\n' +
+    '    at async loadVocalLoadToday (http://localhost:8766/:15587:16)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'vocal load state error Error: Request failed: 503\n' +
+    '    at apiFetch (http://localhost:8766/:7022:15)\n' +
+    '    at async vlFetchDayOnce (http://localhost:8766/:15555:14)\n' +
+    '    at async vlFetchDay (http://localhost:8766/:15542:16)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'account load retry error Error: Request failed: 503\n' +
+    '    at apiFetch (http://localhost:8766/:7022:15)\n' +
+    '    at async http://localhost:8766/:14475:21',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'account load retry error Error: Request failed: 503\n' +
+    '    at apiFetch (http://localhost:8766/:7022:15)\n' +
+    '    at async http://localhost:8766/:14475:21',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'account load retry error Error: Request failed: 503\n' +
+    '    at apiFetch (http://localhost:8766/:7022:15)\n' +
+    '    at async http://localhost:8766/:14475:21',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'vocal load state error Error: Request failed: 503\n' +
+    '    at apiFetch (http://localhost:8766/:7022:15)\n' +
+    '    at async vlFetchDayOnce (http://localhost:8766/:15555:14)\n' +
+    '    at async vlFetchDay (http://localhost:8766/:15542:16)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'account load retry error Error: Request failed: 503\n' +
+    '    at apiFetch (http://localhost:8766/:7022:15)\n' +
+    '    at async http://localhost:8766/:14475:21',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'vocal load state error Error: Request failed: 503\n' +
+    '    at apiFetch (http://localhost:8766/:7022:15)\n' +
+    '    at async vlFetchDayOnce (http://localhost:8766/:15555:14)\n' +
+    '    at async vlFetchDay (http://localhost:8766/:15542:16)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'profile load error Error: Request failed: 503\n' +
+    '    at apiFetch (http://localhost:8766/:7022:15)\n' +
+    '    at async loadProfile (http://localhost:8766/:14370:17)\n' +
+    '    at async Promise.all (index 0)\n' +
+    '    at async onSignedIn (http://localhost:8766/:14984:3)\n' +
+    '    at async HTMLButtonElement.<anonymous> (http://localhost:8766/:15036:5)',
+  'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+  'progress load error Error: Request failed: 503\n' +
+    '    at apiFetch (http://localhost:8766/:7022:15)\n' +
+    '    at async loadProgress (http://localhost:8766/:14413:19)\n' +
+    '    at async Promise.all (index 1)\n' +
+    '    at async onSignedIn (http://localhost:8766/:14984:3)\n' +
+    '    at async HTMLButtonElement.<anonymous> (http://localhost:8766/:15036:5)'
+]
+
+[cleanup] deleted 1 test account(s) this run created; 0 left of voxcoach-p7-1797629182300@example.com
