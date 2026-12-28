@@ -1031,6 +1031,28 @@ database activity. The real fix is a paid plan (the user's call); until then:
   first; re-enable in the Actions tab); the schedule can run late at busy times. Neither matters for a pause that comes
   after days of inactivity.
 
+## Site check (ops/sitecheck, 2026-12-28)
+
+On 2026-12-28 every VoxCoach address on Vercel, release M's (the rollback) included, answered `402 Payment required /
+DEPLOYMENT_DISABLED` (first seen 19:38 UTC; it was up on 2026-12-19; when it went down and why aren't known until the user
+reads the notice in Vercel). The backend stayed up and the keep-alive kept passing: it only reads the database.
+
+- **What**: a second step in the daily keep-alive job, `scripts/sitecheck.sh`: one GET of the production page. Anything
+  but a 200 fails, and so does a 200 whose body isn't the whole of VoxCoach's page (title, the backend's address,
+  `</html>`), so a host's error page can't pass. No answer or a 5xx is tried 3 times, 20 s apart. It runs even if the
+  database read fails. A failed run emails the owner. `node scripts/sitecheck-test.js` plays the cases.
+- **The address is in one place**: the file `PROD_URL` at the repo root. Every production script reads it
+  (`$(cat PROD_URL)`, or `require('../prodUrl')` in node); the pinned addresses of old deployments (rollback targets, A/B
+  sides) stay written out. A host move is that one line. Scripts on unmerged review/ and survey/ branches still have
+  the old address written out.
+- **Merge only once the site answers again** (user, 2026-12-28), or it emails a failure every day. Before merging:
+  `bash scripts/sitecheck.sh` must say OK; after: run the job once by hand (`gh workflow run keep-alive`).
+
+## Time zone (user, 2026-12-28)
+
+The user is now on UTC+2 (Africa/Lubumbashi). The 09:00–21:00 window for loud tests (the guard voice session and any other
+that plays out loud) is **their local time**: go by the Mac's clock. Times marked IST in older notes are UTC+5:30.
+
 ## Waiting on the user (don't start without a go-ahead)
 
 - **Stripe / billing:** payments are still simulated. Billing columns and `trial_start_date` are server-only

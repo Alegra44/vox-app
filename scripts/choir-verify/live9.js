@@ -8,7 +8,7 @@ require('../warmup-verify/noWarmup'); // the pre-session warm-up is skipped for 
 const fs = require('fs'), path = require('path');
 const { track, db } = require('./testAccounts');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const URL = process.argv[2] || 'https://deploy-alegra1122.vercel.app/';
+const URL = process.argv[2] || require('../prodUrl');
 const email = track(`voxcoach-live9-${Date.now()}@example.com`), password = 'L9-' + Math.random().toString(36).slice(2) + '!x9';
 
 (async () => {

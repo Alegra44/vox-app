@@ -8,7 +8,7 @@ cd "$(dirname "$0")/../.."
 [ -z "$VOXCOACH_RUN_LOCK" ] && exec node scripts/runguard.js run --name "stopcheck ab $*" --limit-min 0 -- bash "$PWD/scripts/stopcheck/ab.sh" "$@"
 unset VOX_BACKEND NODE_OPTIONS
 N=${1:-10}
-SITES=${SITES:-"K=https://deploy-alegra1122.vercel.app/ J=https://deploy-dbil9qftj-alegra1122.vercel.app/"}
+SITES=${SITES:-"K=$(cat PROD_URL) J=https://deploy-dbil9qftj-alegra1122.vercel.app/"}
 STAMP=$(date -u +%Y-%m-%dT%H-%M-%S); OUT=scripts/stopcheck/logs/${TAG:-ab}-$STAMP; mkdir -p "$OUT"
 for i in $(seq 1 "$N"); do
   for s in $SITES; do

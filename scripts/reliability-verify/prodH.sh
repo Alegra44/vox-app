@@ -1,6 +1,6 @@
 #!/bin/bash
 # Release H on production (design/reliability/RELEASE_H.md, "Review and deploy", step 3), against
-# https://deploy-alegra1122.vercel.app/ and the production backend (H is app-only: no migration, no Edge Function):
+# production (PROD_URL) and the production backend (H is app-only: no migration, no Edge Function):
 #   core          prod.sh's core run (bootcheck, house, warmup-tracking, levelup, youstates, scores and the rest;
 #                 SCORES_BASE = master before H's merge, release F's build, served locally)
 #   outoforder    the out-of-order answers check, on the deployed page
@@ -12,7 +12,7 @@
 cd "$(dirname "$0")/../.."
 [ -z "$VOXCOACH_RUN_LOCK" ] && exec node scripts/runguard.js run --name "prodH $*" --limit-min 0 -- bash "$PWD/scripts/reliability-verify/prodH.sh" "$@"
 unset VOX_BACKEND NODE_OPTIONS
-P=https://deploy-alegra1122.vercel.app/
+P=$(cat PROD_URL)
 MERGE=${MERGE:-$(git log --merges -1 --format=%H master)}
 BASE=$(git log -1 --format=%P "$MERGE" | cut -d' ' -f1)
 STAMP=$(date -u +%Y-%m-%dT%H-%M-%S); OUT=scripts/reliability-verify/logs/prodH-$STAMP; mkdir -p "$OUT"

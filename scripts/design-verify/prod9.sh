@@ -5,7 +5,7 @@
 # Then prod.sh WITH_CHOIR=1 (its own log dir). Logs: scripts/design-verify/logs/prod9-<stamp>/.
 # Usage: [ONLY="feedback moments9"] [NO_PROD=1] bash scripts/design-verify/prod9.sh
 cd "$(dirname "$0")/../.."
-P=https://deploy-alegra1122.vercel.app/
+P=$(cat PROD_URL)
 BASE=${BASE:-27eab03}
 STAMP=$(date -u +%Y-%m-%dT%H-%M-%S); OUT=scripts/design-verify/logs/prod9-$STAMP; mkdir -p "$OUT"
 cmd(){ case $1 in

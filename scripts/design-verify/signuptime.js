@@ -6,7 +6,7 @@
 const fs = require('fs'), path = require('path');
 const C = require('./common');
 const arg = k => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null; };
-const BASE = arg('--base') || 'bf9cf5d', SITE = arg('--site') || 'https://deploy-alegra1122.vercel.app/';
+const BASE = arg('--base') || 'bf9cf5d', SITE = arg('--site') || require('../prodUrl');
 const N = +(arg('--n') || 10), GAP = +(arg('--gap') || 15) * 1000;
 const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
 const OUT = path.join(__dirname, 'logs', `signuptime-${stamp}.json`);

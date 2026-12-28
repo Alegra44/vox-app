@@ -9,7 +9,7 @@ require('../warmup-verify/noWarmup'); // the pre-session warm-up is skipped for 
 const { execFileSync } = require('child_process');
 const path = require('path'), os = require('os'), fs = require('fs');
 const { track } = require('../choir-verify/testAccounts');
-const url = process.argv[2] || 'https://deploy-alegra1122.vercel.app/';
+const url = process.argv[2] || require('../prodUrl');
 const TMP = TESTDATA; fs.mkdirSync(TMP, { recursive: true });
 const A = { email: track(`voxcoach-vq-${Date.now()}@example.com`), password: 'VQ-' + Math.random().toString(36).slice(2) + '!x9' };
 const sleep = ms => new Promise(r => setTimeout(r, ms));

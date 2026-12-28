@@ -8,7 +8,7 @@
 # Usage: bash scripts/scoring-verify/prodB.sh [step …]   (no steps: all)
 cd "$(dirname "$0")/../.."
 [ -z "$VOXCOACH_RUN_LOCK" ] && exec node scripts/runguard.js run --name "prodB $*" --limit-min 0 -- bash "$PWD/scripts/scoring-verify/prodB.sh" "$@"
-P=https://deploy-alegra1122.vercel.app/
+P=$(cat PROD_URL)
 STAMP=$(date -u +%Y-%m-%dT%H-%M-%S); OUT=scripts/scoring-verify/logs/prodB-$STAMP; mkdir -p "$OUT"
 STEPS=(
   "device|30|env DV_URL=$P node scripts/scoring-verify/device.js --out $OUT/device.json"

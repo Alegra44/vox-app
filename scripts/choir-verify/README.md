@@ -5,7 +5,7 @@ values, recorded audio, and a stand-in "singer" oscillator fed into the pitch an
 when the Claude-in-Chrome extension isn't connected.
 
 Serve the client first: `cd deploy && python -m http.server 8765`, then run from the repo root (or pass the live URL,
-`https://deploy-alegra1122.vercel.app/`, as `[url]`):
+production (`PROD_URL`), as `[url]`):
 
 | Script | Checks |
 |---|---|

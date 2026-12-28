@@ -1,6 +1,6 @@
 #!/bin/bash
 # Release J on production (design/reliability/RELEASE_J.md, "Review and deploy", step 3), against
-# https://deploy-alegra1122.vercel.app/ and the production backend (0012 and J's api, deployed in steps a and b):
+# production (PROD_URL) and the production backend (0012 and J's api, deployed in steps a and b):
 #   core          prod.sh's core run (bootcheck, house, warmup-tracking, levelup, youstates, scores and the rest;
 #                 SCORES_BASE = master before J's merge, release H2's build, served locally)
 #   stale         Survey J's five repro cases          lostanswer  the retry case (+7 once; +107)
@@ -16,7 +16,7 @@
 cd "$(dirname "$0")/../.."
 [ -z "$VOXCOACH_RUN_LOCK" ] && exec node scripts/runguard.js run --name "prodJ $*" --limit-min 0 -- bash "$PWD/scripts/release-j/prodJ.sh" "$@"
 unset VOX_BACKEND NODE_OPTIONS
-P=${SITE:-https://deploy-alegra1122.vercel.app/}
+P=${SITE:-$(cat PROD_URL)}
 H2=https://deploy-d6ivu1hun-alegra1122.vercel.app/
 MERGE=${MERGE:-$(git log --merges -1 --format=%H master)}
 BASE=$(git log -1 --format=%P "$MERGE" | cut -d' ' -f1)

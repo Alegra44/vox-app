@@ -5,7 +5,7 @@
 cd "$(dirname "$0")/../.."
 [ -z "$VOXCOACH_RUN_LOCK" ] && exec node scripts/runguard.js run --name "rerunJ-prod" --limit-min 0 -- bash "$PWD/scripts/release-j/rerunJ-prod.sh" "$@"
 unset VOX_BACKEND NODE_OPTIONS
-J=https://deploy-alegra1122.vercel.app/
+J=$(cat PROD_URL)
 H2=https://deploy-d6ivu1hun-alegra1122.vercel.app/
 BASE=$(git log -1 --format=%P "$(git log --merges -1 --format=%H master)" | cut -d' ' -f1)
 STAMP=$(date -u +%Y-%m-%dT%H-%M-%S); OUT=scripts/release-j/logs/prodJ-rerun-$STAMP; mkdir -p "$OUT"
