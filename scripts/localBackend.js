@@ -4,7 +4,7 @@
 // (scripts/day-verify/checksC.sh does this for every step). It:
 //   1. reads the local stack's URL and publishable key from `supabase status` (and refuses to run if the stack is down,
 //      so a script never falls back to production silently);
-//   2. patches playwright's chromium.launch so every browser context sends the production project's requests
+//   2. patches playwright's launch (all three engines) so every browser context sends the production project's requests
 //      (https://<ref>.supabase.co/…: auth, REST, the api Edge Function) to the local stack, with the production
 //      publishable key swapped for the local one; any other *.supabase.co request is aborted;
 //   3. patches Node's fetch the same way (scripts that call the api directly: live.js, protected-columns.js);
@@ -125,11 +125,12 @@ if (process.env.VOX_BACKEND === 'local' && !global.__voxLocalBackend) {
     target.route = (url, handler, opts) => route(url, (r, req) => { patchRoute(r); return handler(r, req); }, opts);
   };
   const pw = require(require.resolve('playwright', { paths: [ROOT] }));
-  if (!pw.chromium.__voxLocal) {
-    const launch = pw.chromium.launch.bind(pw.chromium);
-    pw.chromium.launch = async (opts = {}, ...rest) => {
+  for (const engine of [pw.chromium, pw.webkit, pw.firefox]) { // WebKit and Firefox (modecheck.js): layers a and b; c is Chromium's own flag
+    if (engine.__voxLocal) continue;
+    const launch = engine.launch.bind(engine);
+    engine.launch = async (opts = {}, ...rest) => {
       const host = new URL(PROD).host;
-      const b = await launch({ ...opts, args: [...(opts.args || []), `--host-resolver-rules=MAP ${host} 127.0.0.1:9`] }, ...rest);
+      const b = await launch(engine === pw.chromium ? { ...opts, args: [...(opts.args || []), `--host-resolver-rules=MAP ${host} 127.0.0.1:9`] } : opts, ...rest);
       const newContext = b.newContext.bind(b);
       b.newContext = async (...o) => {
         const c = await newContext(...o);
@@ -151,7 +152,7 @@ if (process.env.VOX_BACKEND === 'local' && !global.__voxLocalBackend) {
       b.newPage = async (...o) => { const c = await b.newContext(...o); const p = await c.newPage(); p.on('close', () => c.close().catch(() => {})); return p; };
       return b;
     };
-    pw.chromium.__voxLocal = true;
+    engine.__voxLocal = true;
   }
 
   // 3. Node's fetch

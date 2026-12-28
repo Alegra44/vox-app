@@ -106,7 +106,7 @@ for s in "${SUITES[@]}"; do
   if [ -f "$OUT/.timedout-$name" ]; then rm -f "$OUT/.timedout-$name"; res="timed out after $limit min"; else res="exit $rc"; fi
   echo "$(date -u +%H:%M:%S) done  $name $res ($(( ($(date +%s)-t0)/60 )) min)" >> "$OUT/progress.txt"
   case $name in scores4b|live) [ "$res" = "exit 0" ] || ABFAIL="$ABFAIL $name";; esac # advisory: the A/B decides
-  sleep 60
+  sleep "${PAUSE_S:-60}" # PAUSE_S=0: a local server (scripts/cloudflare/localcheck.sh)
 done
 if [ -n "$ABFAIL" ] && [ -z "$AB_INNER" ]; then # the paired A/B (scores4b, live): new vs previous deployment, 3 each
   ABFAIL=${ABFAIL# }
