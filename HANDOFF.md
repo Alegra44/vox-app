@@ -1056,7 +1056,8 @@ that plays out loud) is **their local time**: go by the Mac's clock. Times marke
 ## Moving the front end to Cloudflare Pages: CHOSEN, NOT DEPLOYED YET (ops/cloudflare, spec 2026-12-28)
 
 **Status: the user chose Cloudflare Pages (2026-12-29)**, on the free pages.dev address (no custom domain for now), with
-Wrangler 4.175.0 (no `cf` CLI). Nothing has been created at Cloudflare yet: this Mac isn't logged in there. The user's rules:
+Wrangler 4.175.0 (no `cf` CLI). The project exists since 2026-12-29:
+`voxcoach`, address **https://voxcoach.pages.dev/**; nothing uploaded yet. The user's rules:
 
 - "deploy to Cloudflare", typed by the user, approves two things only: the Pages upload, and the api deploy that adds the new
   address to its allowed origins. **The user runs the upload** as a `!` line; Claude never does.
@@ -1130,8 +1131,9 @@ Old Pages deployments are kept: the 100 newest, always.
 1. The user creates a free account at https://dash.cloudflare.com/sign-up and confirms the email. No card, no domain.
 2. The user logs this Mac in (a browser opens: Allow): `! npx --yes wrangler@4.175.0 login`
 3. Then:
-   a. Claude: `npx --yes wrangler@4.175.0 pages project create voxcoach --production-branch master` (or the nearest free name);
-      it prints the real address;
+   a. Claude: `npx --yes wrangler@4.175.0 pages project create voxcoach --production-branch master` (DONE
+      2026-12-29, with `--force`: run by an AI agent, Wrangler otherwise turns a NEW Pages project into a Workers one; an
+      existing project is left alone, so uploads need no `--force`);
    b. **the user** types "deploy to Cloudflare" and runs the upload line (master's deploy/):
       `! bash /Users/alegramusenge/Documents/voxcoach-cloudflare/scripts/cloudflare/deploy.sh go`
       (another project name: `PROJECT=<name>` before `bash`);
