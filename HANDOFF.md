@@ -1140,7 +1140,20 @@ Old Pages deployments are kept: the 100 newest, always.
 **If it's Vercel Pro instead:** this branch isn't merged; ops/sitecheck is, once the site answers.
 
 **The files:** `scripts/cloudflare/stage.sh` (the clean folder), `deploy.sh` (dry run unless `go`), `localcheck.sh` (the check
-below). **Check** (local, 2026-12-28): see "Results" under this section once run.
+below). **Check** (local, 2026-12-28): Results below.
+
+**Results** (master 7c89f90's deploy/ served by `wrangler pages dev`, wrangler 4.175.0, the local Supabase stack behind it;
+logs, not in git: `scripts/cloudflare/logs/2026-12-28T19-50-01/`)
+
+- `localcheck.sh http`: 13/13. The page and its two scripts are byte for byte git's, with the right types and revalidated on
+  every load; `.env.local`, `.vercel` and `.gitignore` aren't served; sitecheck.sh passes on it.
+- `localcheck.sh core`: **24 of 25 suites pass** (bootcheck and modecheck in Chromium, WebKit and Firefox included; none
+  needed a second run). **scores4b failed, and its A/B says NOISE**: 4 values, all in Emotion Mode's steady take
+  (dynamic range and pitch stability, a few points). Same files on a plain server, alternating, 3 runs each: Wrangler
+  failed 2 of 3, the plain server 1 of 3, on different values each time; 266 values compared, 0 moved the same way in
+  every run.
+- 5 h in all (19:50–00:49 UTC), 2 h 17 min of it the A/B.
+- Not covered: Cloudflare's real network (its bot challenge, its HTTPS, the real address). Step 3d checks that after a deploy.
 
 ## Waiting on the user (don't start without a go-ahead)
 
