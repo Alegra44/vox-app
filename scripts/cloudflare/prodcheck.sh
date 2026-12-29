@@ -3,14 +3,17 @@
 # three side by side (one that fails there runs again alone, and that result counts); the suites that sing, listen or time
 # run alone, one after the other. bootcheck goes first: if it fails, nothing else runs. The first Pages deployment has no
 # previous one, so the scores4b/live A/B compares with the same commit's files on a plain server on this Mac (:8789).
-# Waits up to 3 h for AC power before starting. Silent, under the run lock. Logs: scripts/cloudflare/logs/prod-<stamp>/.
+# Waits for AC power before starting: 3 h, or until WAIT_UNTIL=HH:MM (today, this Mac's time). Silent, under the run lock. Logs: scripts/cloudflare/logs/prod-<stamp>/.
 # Usage: bash scripts/cloudflare/prodcheck.sh      (REF=<the uploaded commit>, default master; PREV_SITE=<url>)
 cd "$(dirname "$0")/../.."
+if [ -z "$VOXCOACH_RUN_LOCK" ]; then # the wait: no lock held, the Mac free to sleep
+  END=$(( $(date +%s) + 10800 )); [ -n "$WAIT_UNTIL" ] && END=$(date -j -f '%Y-%m-%d %H:%M:%S' "$(date +%Y-%m-%d) $WAIT_UNTIL:00" +%s)
+  until pmset -g batt | grep -q "'AC Power'"; do
+    [ $(date +%s) -ge $END ] && { echo "$(date +%T) STOPPED: no mains power by $(date -r $END +%H:%M); nothing was run"; exit 2; }; sleep 30; done
+fi
 [ -z "$VOXCOACH_RUN_LOCK" ] && exec caffeinate -dimsu node scripts/runguard.js run --name "cloudflare prodcheck" --limit-min 0 -- bash "$PWD/scripts/cloudflare/prodcheck.sh" "$@"
 REF=$(git rev-parse "${REF:-master}"); S=$(cat PROD_URL); OUT=$PWD/scripts/cloudflare/logs/prod-$(date -u +%Y-%m-%dT%H-%M-%S); mkdir -p "$OUT"
 say() { echo "$(date -u +%T) $*" | tee -a "$OUT/progress.txt"; }
-for i in $(seq 0 180); do pmset -g batt | grep -q "'AC Power'" && break
-  [ $i = 0 ] && say "waiting for AC power"; [ $i = 180 ] && { say "STOPPED: still on battery after 3 h"; exit 2; }; sleep 60; done
 TMP=$(mktemp -d); trap 'kill $SRV 2>/dev/null; rm -rf "$TMP"' EXIT
 bash scripts/cloudflare/stage.sh "$REF" "$TMP/site" > /dev/null || { say "STOPPED: stage.sh"; exit 1; }
 if [ -z "$PREV_SITE" ]; then
