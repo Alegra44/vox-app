@@ -1053,7 +1053,18 @@ reads the notice in Vercel). The backend stayed up and the keep-alive kept passi
 The user is now on UTC+2 (Africa/Lubumbashi). The 09:00–21:00 window for loud tests (the guard voice session and any other
 that plays out loud) is **their local time**: go by the Mac's clock. Times marked IST in older notes are UTC+5:30.
 
-## Moving the front end to Cloudflare Pages: CHOSEN, NOT DEPLOYED YET (ops/cloudflare, spec 2026-12-28)
+## Moving the front end to Cloudflare Pages: UPLOADED, FULL CHECK NOT FINISHED (ops/cloudflare, spec 2026-12-28)
+
+**Status, 2026-12-29 16:47 local. Resume here.** The site is live at https://voxcoach.pages.dev/ (Pages project `voxcoach`,
+deployment bbcb0f4b, master 7c89f90, uploaded by the user with `scripts/cloudflare/deploy.sh go`). The api needed no deploy. Quick
+checks passed. The full run (`scripts/cloudflare/logs/prod-2026-12-29T12-37-47/`) had no failure so far: all the silent suites
+are done, the `heard` suite was at stopcheck. Left to do, in order:
+1. Read that run's result (a `scores4b` failure needs its A/B verdict). If it was cut short, rerun `scripts/cloudflare/prodcheck.sh`
+   on mains power. A real failure: fix forward, and tell the user before anything beyond that.
+2. If it passes: finish this section, the "Production:" line above and BACKEND.md's deploy paragraph (host, address, deploy line, what
+   stayed behind on the old address); merge `ops/sitecheck` and `ops/cloudflare` into master; secret check; push.
+3. Run the keep-alive job once by hand and check it; confirm 0 test accounts left; try the old Vercel address; report.
+4. The user confirms Supabase Auth: Site URL `https://voxcoach.pages.dev`, Redirect URLs `https://voxcoach.pages.dev/**`.
 
 **Status: the user chose Cloudflare Pages (2026-12-29)**, on the free pages.dev address (no custom domain for now), with
 Wrangler 4.175.0 (no `cf` CLI). The project exists since 2026-12-29:
