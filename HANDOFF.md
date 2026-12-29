@@ -1053,10 +1053,21 @@ reads the notice in Vercel). The backend stayed up and the keep-alive kept passi
 The user is now on UTC+2 (Africa/Lubumbashi). The 09:00–21:00 window for loud tests (the guard voice session and any other
 that plays out loud) is **their local time**: go by the Mac's clock. Times marked IST in older notes are UTC+5:30.
 
-## Moving the front end to Cloudflare Pages: PREPARED, NOT DEPLOYED (ops/cloudflare, spec 2026-12-28)
+## Moving the front end to Cloudflare Pages: CHOSEN, NOT DEPLOYED YET (ops/cloudflare, spec 2026-12-28)
 
-**Status: waiting on the user's choice** between this and Vercel Pro, after reading Vercel's notice. Nothing has been
-created at Cloudflare. The user's spec (2026-12-28), as given: deploy/ uploaded as-is with `wrangler pages deploy` (no build
+**Status: the user chose Cloudflare Pages (2026-12-29)**, on the free pages.dev address (no custom domain for now), with
+Wrangler 4.175.0 (no `cf` CLI). Nothing has been created at Cloudflare yet: this Mac isn't logged in there. The user's rules:
+
+- "deploy to Cloudflare", typed by the user, approves two things only: the Pages upload, and the api deploy that adds the new
+  address to its allowed origins. **The user runs the upload** as a `!` line; Claude never does.
+- If the real address fails a check, there is nothing to roll back to (Vercel is down): fix forward on Cloudflare, and tell
+  the user before trying anything beyond that.
+- If the old Vercel address ever answers again: tell the user, and propose a one-file page there that sends visitors to the
+  new address (and mind the recordings still in browsers under the old one, below).
+- The api deploy turned out to have nothing in it: checked 2026-12-29, the live api answers
+  `Access-Control-Allow-Origin: *` to voxcoach.pages.dev, the Vercel address and any other. Not deployed unless the user
+  asks for a real list.
+ The user's spec (2026-12-28), as given: deploy/ uploaded as-is with `wrangler pages deploy` (no build
 step); anything in vercel.json ported to `_headers`/`_redirects`; PROD_URL switched; the new address added to the api's
 allowed origins and to Supabase Auth's Site URL and redirect URLs; list what users will see and anything else tied to
 the old address; the user's steps as `!` lines; checked locally with `wrangler pages dev` (bootcheck and the core suite,
@@ -1114,19 +1125,22 @@ commit's files, or use the previous Pages deployment's own address); scripts on 
 prod.sh's 60 s pauses were for Vercel's bot challenge (whether Cloudflare challenges headless runs isn't known yet).
 Old Pages deployments are kept: the 100 newest, always.
 
-**The user's steps, if it's Cloudflare**
+**The steps, in order**
 
-1. Create a free account at https://dash.cloudflare.com/sign-up and confirm the email. No card, no domain.
-2. In Claude Code, log this Mac in (a browser opens: Allow), then check it:
-   `! npx --yes wrangler@4.175.0 login`
-   `! npx --yes wrangler@4.175.0 whoami`
-3. Say "deploy to Cloudflare". Then, in order:
-   a. `npx --yes wrangler@4.175.0 pages project create voxcoach --production-branch master` prints the real address;
-   b. `bash scripts/cloudflare/deploy.sh go` uploads master's deploy/;
-   c. PROD_URL changed to that address on this branch (not before: until the project exists, that name may be somebody
-      else's site, and the production scripts sign accounts up on it), and the deploy lines in BACKEND.md and here;
-   d. `bash scripts/sitecheck.sh`, bootcheck, then the core suite on the new address (production backend);
-   e. merge ops/sitecheck and this branch, push, run the keep-alive job once by hand.
+1. The user creates a free account at https://dash.cloudflare.com/sign-up and confirms the email. No card, no domain.
+2. The user logs this Mac in (a browser opens: Allow): `! npx --yes wrangler@4.175.0 login`
+3. Then:
+   a. Claude: `npx --yes wrangler@4.175.0 pages project create voxcoach --production-branch master` (or the nearest free name);
+      it prints the real address;
+   b. **the user** types "deploy to Cloudflare" and runs the upload line (master's deploy/):
+      `! bash /Users/alegramusenge/Documents/voxcoach-cloudflare/scripts/cloudflare/deploy.sh go`
+      (another project name: `PROJECT=<name>` before `bash`);
+   c. the user sets the Supabase fields (step 4), with the real address;
+   d. PROD_URL changed to that address on this branch (not before: until the project exists, that name may be somebody
+      else's site, and the production scripts sign accounts up on it);
+   e. the production checks on the real address: sitecheck.sh, bootcheck, the core suite (production backend);
+   f. the host, address and deploy line updated here and in BACKEND.md, with what stayed behind on the old address; merge
+      ops/sitecheck and this branch, push, run the keep-alive job once by hand.
 4. In the Supabase dashboard, project `ccharikhpeqtzpobarxi`: **Authentication → URL Configuration**
    (https://supabase.com/dashboard/project/ccharikhpeqtzpobarxi/auth/url-configuration):
 
@@ -1136,8 +1150,6 @@ Old Pages deployments are kept: the 100 newest, always.
    | Redirect URLs (Add URL) | `https://voxcoach.pages.dev/**` |
 
    Leave any old Vercel entry in Redirect URLs until the old address is given up. Not `*.pages.dev`: that is everybody's.
-
-**If it's Vercel Pro instead:** this branch isn't merged; ops/sitecheck is, once the site answers.
 
 **The files:** `scripts/cloudflare/stage.sh` (the clean folder), `deploy.sh` (dry run unless `go`), `localcheck.sh` (the check
 below). **Check** (local, 2026-12-28): Results below.
@@ -1153,7 +1165,7 @@ logs, not in git: `scripts/cloudflare/logs/2026-12-28T19-50-01/`)
   failed 2 of 3, the plain server 1 of 3, on different values each time; 266 values compared, 0 moved the same way in
   every run.
 - 5 h in all (19:50–00:49 UTC), 2 h 17 min of it the A/B.
-- Not covered: Cloudflare's real network (its bot challenge, its HTTPS, the real address). Step 3d checks that after a deploy.
+- Not covered: Cloudflare's real network (its bot challenge, its HTTPS, the real address). Step 3e checks that after the upload.
 
 ## Waiting on the user (don't start without a go-ahead)
 

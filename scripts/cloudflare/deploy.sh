@@ -1,5 +1,5 @@
 #!/bin/bash
-# Uploads master's deploy/ to Cloudflare Pages (production). A deploy needs the user's go-ahead every time: without "go"
+# Uploads master's deploy/ to Cloudflare Pages (production). The USER runs it, as a ! line. A deploy needs the user's go-ahead every time: without "go"
 # this only shows what would be uploaded. Needs `wrangler login` (HANDOFF.md, "Moving the front end to Cloudflare Pages").
 # Usage: bash scripts/cloudflare/deploy.sh [go]      (REF=<commit>, default master; PROJECT, default voxcoach)
 set -euo pipefail
