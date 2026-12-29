@@ -1,5 +1,7 @@
 # Stripe: survey and spec (no code yet)
 
+**Superseded by PADDLE.md (user, 2026-12-29: payments go through Paddle, not Stripe).** Kept for the survey (§1–§2).
+
 Branch `spec/stripe` from master 5e9ab5b (release M live). Survey and spec only; billing gets the user's review before any
 code. The step (user, 2026-12-05), verbatim:
 
