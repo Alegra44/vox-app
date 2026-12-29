@@ -1087,8 +1087,8 @@ local stack). Reason: Vercel's Hobby plan is non-commercial only, and VoxCoach i
    difference, left as it is: an address that doesn't exist (`/abc`) shows the app instead of a 404 (a `404.html` would
    change that).
 3. **No api deploy**: the api answers any origin (`Access-Control-Allow-Origin: *`, `_shared/cors.ts`): there is no list of
-   allowed origins. The api only names the site in `APP_URL` (billing.ts), for Stripe's return pages: when Stripe is
-   built, set the secret to the new address (STRIPE.md).
+   allowed origins. The api only names the site in `APP_URL` (billing.ts), for the payment pages: when billing is
+   built, set the secret to the new address (PADDLE.md).
 4. **Auth sends no links today**: production confirms sign-ups by itself (`mailer_autoconfirm: true`, no email), only email and
    password are on, and the app has no reset-password page. So sign-in works at the new address whatever the dashboard
    says; the fields below matter for emails sent from the dashboard (recovery, invites) and for later features.
@@ -1171,10 +1171,16 @@ logs, not in git: `scripts/cloudflare/logs/2026-12-28T19-50-01/`)
 
 ## Waiting on the user (don't start without a go-ahead)
 
-- **Stripe / billing:** payments are still simulated. Billing columns and `trial_start_date` are server-only
-  (migrations 0006 and 0007, live). When Stripe is wired, `billing.ts` must save `stripe_customer_id` with
-  `serviceClient()` (the user client is rejected by the trigger). On hold until the user says the Stripe dashboard
-  (price IDs, secret key) is ready. `email`/`created_at` are still user-writable (logged, non-blocking).
+- **Billing: decided by the user, 2026-12-29.**
+  - **Payments: Paddle (Paddle Billing)**, paid out to the user's Indian bank account. Not Stripe. Paddle doesn't support the DR
+    Congo, for sellers or buyers.
+  - **Supabase Pro** when plans go on sale; the keep-alive until then.
+  - **Day 21: unchanged.** After the 21 days only subscribers use the paid tools, with the "not on sale yet" message until
+    payments open.
+  - The spec is `design/billing/PADDLE.md` on `spec/paddle` (it replaces STRIPE.md); drafts of the Terms, Privacy and Refund pages
+    and the pricing page's list are in `design/legal/` on `docs/legal`. **No billing code until the user has reviewed the spec.**
+  - Payments are still simulated. Billing columns and `trial_start_date` are server-only (migrations 0006 and 0007, live), so
+    `billing.ts` must write them with `serviceClient()`. `email`/`created_at` are still user-writable (logged, non-blocking).
 - **Register Coach follow-ups:** Bridge lane jitter at ±100 ct vibrato (11% of frames), and Safari/mobile testing of
   the unprocessed mic. That path has only been verified on desktop Chrome.
 - **`recordActivity()` race:** it checks `profile` but not `progress`, so an exercise started during sign-in can
