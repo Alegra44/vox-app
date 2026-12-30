@@ -3,7 +3,7 @@
 // Three sides, each signed in as its own throwaway account (testAccounts.js, deleted at exit):
 //   before  deploy/index.html at RS_BEFORE (default b37cd57, no gate), served locally
 //   after   the working tree (with the gate), served locally
-//   prod    RS_URL (default https://deploy-alegra1122.vercel.app)
+//   prod    RS_URL (default production (PROD_URL))
 // The page is driven exactly as noisegate.js drives it up to RTF (Pitch Match Listen ×2 → Register Drills → RTF), so the
 // shared mic and the register input are in the same state; only RTF is measured (% of 50 ms samples voiced / in tune) over
 // one whole loop of the stimulus (RS_RTF_MS, default 40 s; it was 6 s, which read whatever stretch of the loop the page had
@@ -17,7 +17,7 @@ const path = require('path'), os = require('os'), fs = require('fs');
 const { track } = require('../choir-verify/testAccounts');
 const ROOT = path.resolve(__dirname, '../..'), DIR = path.join(TESTDATA, 'gate');
 const LOGDIR = path.join(__dirname, 'logs'); fs.mkdirSync(LOGDIR, { recursive: true });
-const PROD = process.env.RS_URL || 'https://deploy-alegra1122.vercel.app', BEFORE_REF = process.env.RS_BEFORE || 'b37cd57';
+const PROD = process.env.RS_URL || require('../prodUrl').replace(/\/$/, ''), BEFORE_REF = process.env.RS_BEFORE || 'b37cd57';
 const REPS = +(process.env.RS_REPS || 3), PACE = +(process.env.RS_PACE_MS ?? 45000), TARGET = 57, RTF_MS = +(process.env.RS_RTF_MS || 40000);
 const STIMS = (process.argv[2] || 'sing-pp-92,sing-pp-646,sing-breathy-5,sing-breathy-3002').split(',');
 const SIDES = ['before', 'after', 'prod'];

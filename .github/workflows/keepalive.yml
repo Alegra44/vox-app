@@ -1,6 +1,8 @@
 # Keep-alive (HANDOFF.md, "Keep-alive"): one small database read a day, so the free plan doesn't pause the project.
 # The URL and the anon (publishable) key are read from deploy/index.html at run time: no key is stored in the repo.
 # Nothing from the answer is printed (public repo, public logs): only the HTTP status. Rows back (RLS broken): exit 3, silent.
+# Then the site check (HANDOFF.md, "Site check"): one GET of the production page (the address in PROD_URL) must answer 200
+# with VoxCoach's page. It runs even if the database read failed, and the other way round; either failing fails the run.
 name: keep-alive
 on:
   schedule:
@@ -15,7 +17,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          sparse-checkout: deploy/index.html
+          sparse-checkout: |
+            /PROD_URL
+            /deploy/index.html
+            /scripts/sitecheck.sh
           sparse-checkout-cone-mode: false
       - name: One read through PostgREST
         run: |
@@ -32,3 +37,6 @@ jobs:
           if [ "$CODE" = 200 ] && [ "$EMPTY" != yes ]; then exit 3; fi
           echo "HTTP $CODE"
           [ "$CODE" = 200 ]
+      - name: The production page answers
+        if: ${{ !cancelled() }}
+        run: bash scripts/sitecheck.sh

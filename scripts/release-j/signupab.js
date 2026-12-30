@@ -4,7 +4,7 @@
 // until profile and progress are loaded, and every /api/me… answer's status. Accounts deleted at exit.
 // Usage: node scripts/release-j/signupab.js [rounds]   (default 10 a side)
 require('../runguard').auto();
-const J = 'https://deploy-alegra1122.vercel.app/', H2 = 'https://deploy-d6ivu1hun-alegra1122.vercel.app/';
+const J = require('../prodUrl'), H2 = 'https://deploy-d6ivu1hun-alegra1122.vercel.app/';
 const C = require('../design-verify/common');
 const N = Number(process.argv[2]) || 10;
 const res = { J: [], H2: [] };

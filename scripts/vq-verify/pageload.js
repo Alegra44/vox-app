@@ -11,7 +11,7 @@ require('../warmup-verify/noWarmup'); // the pre-session warm-up is skipped for 
 const path = require('path'), fs = require('fs');
 const { track } = require('../choir-verify/testAccounts');
 const BUILDS = (process.env.PL_BUILDS || '').split(',').filter(Boolean), LOCAL = 'http://localhost:8765/';
-const URL_ = BUILDS.length ? LOCAL : process.env.PL_URL || 'https://deploy-alegra1122.vercel.app', LOADS = +(process.env.PL_LOADS || 20);
+const URL_ = BUILDS.length ? LOCAL : process.env.PL_URL || require('../prodUrl').replace(/\/$/, ''), LOADS = +(process.env.PL_LOADS || 20);
 const ROOT = path.resolve(__dirname, '../..'), { execFileSync } = require('child_process'), os = require('os');
 const DIRS = Object.fromEntries(BUILDS.map(ref => {
   if (ref === 'branch') return [ref, path.join(ROOT, 'deploy')];

@@ -9,7 +9,7 @@ const H = require('./harness'); // time limits, closes the browser and deletes t
 require('../warmup-verify/noWarmup'); // the pre-session warm-up is skipped for this script (see that file)
 const fs = require('fs'), path = require('path');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const URL = process.argv[2] || 'https://deploy-alegra1122.vercel.app/';
+const URL = process.argv[2] || require('../prodUrl');
 const { track, db } = require('./testAccounts'); // deletes the account this run creates when it exits
 const email = track(`voxcoach-live7-${Date.now()}@example.com`), password = 'L7-' + Math.random().toString(36).slice(2) + '!x9';
 const PLAN = [

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Releases N+O on production (design/content/RELEASE_O.md, deploy plan), against https://deploy-alegra1122.vercel.app/
+# Releases N+O on production (design/content/RELEASE_O.md, deploy plan), against production (PROD_URL)
 # (N+O, master's merge e0608ee) and the production backend (api v12, unchanged). From release M's prodM.sh, plus:
 #   runs, flow  O's own checks: the live page, its backend calls sent to the LOCAL stack (localBackend.js; the scripts
 #               refuse production's backend), the stand-in singer and the loop rig, silent; flow without --real
@@ -15,7 +15,7 @@
 cd "$(dirname "$0")/../.."
 [ -z "$VOXCOACH_RUN_LOCK" ] && exec caffeinate -dimsu node scripts/runguard.js run --name "prodO $*" --limit-min 0 -- bash "$PWD/scripts/release-o/prodO.sh" "$@"
 unset VOX_BACKEND NODE_OPTIONS
-P=${SITE:-https://deploy-alegra1122.vercel.app/}
+P=${SITE:-$(cat PROD_URL)}
 L=https://deploy-pd5wb86lf-alegra1122.vercel.app/ # M, dpl_5dG1JbPdQL6G9GjenbZcWUmpCL1C
 MERGE=${MERGE:-$(git log --merges -1 --format=%H master)}
 BASE=$(git log -1 --format=%P "$MERGE" | cut -d' ' -f1)

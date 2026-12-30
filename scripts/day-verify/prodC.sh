@@ -1,7 +1,7 @@
 #!/bin/bash
 # Release C on production (design/day/DAY.md, "Deploy, and release D", PRODUCTION CHECKS): day.js (three zones and the
 # switch), pilot (the page-leave save), the vocal-load suite with the outbox, allowlist, progresssave, erasecheck, home,
-# youstates, warmup-entries, warmup-tracking, bootcheck, house, against https://deploy-alegra1122.vercel.app/ and the
+# youstates, warmup-entries, warmup-tracking, bootcheck, house, against production (PROD_URL) and the
 # production backend. One at a time under the run lock, each under its own limit (checksC.sh's), on AC power only.
 # Every script signs up its own throwaway accounts and deletes them (and their vocal-load rows, by cascade) at exit.
 # youstates: master before the merge (the merge's first parent) served locally vs the site.
@@ -9,7 +9,7 @@
 cd "$(dirname "$0")/../.."
 [ -z "$VOXCOACH_RUN_LOCK" ] && exec node scripts/runguard.js run --name "prodC $*" --limit-min 0 -- bash "$PWD/scripts/day-verify/prodC.sh" "$@"
 unset VOX_BACKEND NODE_OPTIONS
-P=https://deploy-alegra1122.vercel.app/
+P=$(cat PROD_URL)
 BASE=$(git log --merges -1 --format=%P 511eeb5 | cut -d' ' -f1)
 STAMP=$(date -u +%Y-%m-%dT%H-%M-%S); OUT=scripts/day-verify/logs/prodC-$STAMP; mkdir -p "$OUT"
 STEPS=(

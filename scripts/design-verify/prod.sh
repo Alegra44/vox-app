@@ -28,7 +28,7 @@
 #   REAL → "AB VERDICT REAL" in progress.txt and exit 3 (stop and report); anything else → "AB VERDICT NOISE" (exit 0).
 #   No PREV_SITE when the A/B is needed → "AB NEEDED" and exit 4.
 cd "$(dirname "$0")/../.."
-P=${PROD_SITE:-https://deploy-alegra1122.vercel.app/} # PROD_SITE: another deployment (the rollback rule, same-run comparison)
+P=${PROD_SITE:-$(cat PROD_URL)} # PROD_SITE: another deployment (the rollback rule, same-run comparison)
 STAMP=$(date -u +%Y-%m-%dT%H-%M-%S); OUT=${PROD_OUT:-scripts/design-verify/logs/prod-$STAMP}; mkdir -p "$OUT" # PROD_OUT: the A/B's nested runs
 SHOTS=${1:-${TMPDIR:-/tmp}/voxcoach-shots-prod}
 SB=https://ccharikhpeqtzpobarxi.supabase.co
@@ -46,7 +46,7 @@ SUITES=(
   "listenwin|2|env LW_URL=$P node scripts/vq-verify/listenwin.js"
   "picker|2|env PK_URL=$P node scripts/vq-verify/picker.js"
   "glider-courses|5|node scripts/glider-verify/courses.js $P"
-  "pageload|5|env PL_LOADS=10 node scripts/vq-verify/pageload.js"
+  "pageload|5|env PL_LOADS=10 PL_URL=$P node scripts/vq-verify/pageload.js"
   "states-shots|3|env DV_URL=$P node scripts/design-verify/shots.js --states-only --sizes 390 --out $SHOTS-states"
   "home-shots|2|env DV_URL=$P node scripts/design-verify/shots.js --home-only --sizes 390 --out $SHOTS-home"
   "shots|10|env DV_URL=$P node scripts/design-verify/shots.js --panels home,train-hub,songs-hub,arcade,you-hub --sizes 390 --no-extras --out $SHOTS"
@@ -106,7 +106,7 @@ for s in "${SUITES[@]}"; do
   if [ -f "$OUT/.timedout-$name" ]; then rm -f "$OUT/.timedout-$name"; res="timed out after $limit min"; else res="exit $rc"; fi
   echo "$(date -u +%H:%M:%S) done  $name $res ($(( ($(date +%s)-t0)/60 )) min)" >> "$OUT/progress.txt"
   case $name in scores4b|live) [ "$res" = "exit 0" ] || ABFAIL="$ABFAIL $name";; esac # advisory: the A/B decides
-  sleep 60
+  sleep "${PAUSE_S:-60}" # PAUSE_S=0: a local server (scripts/cloudflare/localcheck.sh)
 done
 if [ -n "$ABFAIL" ] && [ -z "$AB_INNER" ]; then # the paired A/B (scores4b, live): new vs previous deployment, 3 each
   ABFAIL=${ABFAIL# }

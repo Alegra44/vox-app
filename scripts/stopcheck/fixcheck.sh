@@ -4,7 +4,7 @@
 #            Choir at 2600 ms): its "starts again" session's GET /me/vocal-load?day held 6 s (--hold-read 6000
 #            --hold-case 2); the next case is Stay in Key at 800 ms, as in K's production failure.
 #   local10  the full stopcheck ×10 on the local stack through the slow proxy
-#   prod3    the full stopcheck ×3 on production K (deploy-alegra1122.vercel.app), 10 min apart; each run deletes its
+#   prod3    the full stopcheck ×3 on production K (PROD_URL), 10 min apart; each run deletes its
 #            test account (common.js cleanup), and the count left is checked after each
 # Under the run lock and caffeinate, on AC power only, each run under its own limit. Logs: scripts/stopcheck/logs/<step>-<stamp>/.
 # Usage: bash scripts/stopcheck/fixcheck.sh <step> [tag]
@@ -25,7 +25,7 @@ case $STEP in
   local10) for i in $(seq 1 10); do one local-$i 25 "${LOCALENV[@]}" node scripts/design-verify/stopcheck.js; done ;;
   prod3)   for i in 1 2 3; do
              [ $i -gt 1 ] && sleep 600
-             one prod-$i 25 env -u VOX_BACKEND -u NODE_OPTIONS DV_URL=https://deploy-alegra1122.vercel.app/ node scripts/design-verify/stopcheck.js
+             one prod-$i 25 env -u VOX_BACKEND -u NODE_OPTIONS DV_URL=$(cat PROD_URL) node scripts/design-verify/stopcheck.js
              echo "$(date -u +%T) test accounts left: $(env -u VOX_BACKEND -u NODE_OPTIONS node -e "console.log(require('./scripts/choir-verify/testAccounts').db(\"select count(*)::int n from auth.users where email like 'voxcoach-%@example.com'\")[0].n)")" >> "$OUT/progress.txt"
            done ;;
   *) echo "unknown step $STEP"; exit 2 ;;

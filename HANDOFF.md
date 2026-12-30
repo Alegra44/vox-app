@@ -38,7 +38,13 @@ its worktree removed).
 
 **The House Lights redesign is complete (phases 1–10, HOUSE_LIGHTS.md v3.0).**
 
-Production: https://deploy-alegra1122.vercel.app (Vercel project `deploy`, scope `alegra1122`). Live since 2026-12-19:
+**Production since 2026-12-29: https://voxcoach.pages.dev/** (Cloudflare Pages, project `voxcoach`, free plan; deployment bbcb0f4b =
+master 7c89f90, releases N+O; the api still **version 12**; the address is in `PROD_URL`). **Deploy line, run by the user:**
+`! bash scripts/cloudflare/deploy.sh go` (master's `deploy/`; without `go` it only lists the files). **Rollback:** bbcb0f4b is the first
+deployment and the target from now on: `! REF=7c89f90 bash scripts/cloudflare/deploy.sh go`, or Rollback in the Pages dashboard. Details:
+"Moving the front end to Cloudflare Pages". The Vercel lines below are history: Vercel has answered 402 since 2026-12-28.
+
+Before that: https://deploy-alegra1122.vercel.app (Vercel project `deploy`, scope `alegra1122`). Live since 2026-12-19:
 releases N+O, **dpl_C6WmUXHwet7G5343kQ6bbqJDNrtX** (master's merge e0608ee; deploy-1x0630r7f-alegra1122.vercel.app; Vercel
 also added the alias deploy-nine-rouge-32.vercel.app, same page), app only, the api still **version 12**, **the app's
 rollback target from now on** (design/content/RELEASE_N.md, RELEASE_O.md: genres in 4 languages, Velvet Hour, chord
@@ -84,12 +90,9 @@ the allow-list are live with B; a rollback of the app leaves both.
   "Scope" means report only, with no app changes.
 - **Write every approved spec into the repo (`CHOIR_WORLD_ROADMAP.md` and this file) before building it** (user,
   2026-10-05: the spec for (a) lived only in chat and was lost).
-- Production deploys need the user's explicit approval. Run from `deploy/`:
-  `npx vercel@62.2.0 deploy --prod --yes --scope alegra1122` (without `--scope` the CLI answers "Not authorized").
-  The CLI is pinned to 62.2.0 (deployed fine 2026-10-06/07). "Not authorized" while logged in (`whoami` fine) has come
-  from 62.4.0 and, once, from 62.2.0 too (2026-10-07): it's intermittent on Vercel's side, and the same command again
-  deployed. Retry once before suspecting the login; try newer CLI versions later.
-  The user often runs this themselves.
+- Production deploys need the user's explicit approval, every time. The front end goes to Cloudflare Pages: **the user runs**
+  `! bash scripts/cloudflare/deploy.sh go` (Wrangler 4.175.0, no `cf` CLI); it uploads only the files git tracks in `deploy/` at master.
+  Never upload the folder itself (untracked `.env.local`, `.vercel/`). Then `bash scripts/cloudflare/prodcheck.sh`, on mains power.
 - Verification means real measurements (AudioParam values, per-frame pitch through the app's own code), never claims.
 - Every verify script that creates accounts wraps each address in `track()` from `scripts/choir-verify/testAccounts.js`.
   The script then deletes those accounts on exit. Report the `[cleanup]` line.
@@ -1031,12 +1034,177 @@ database activity. The real fix is a paid plan (the user's call); until then:
   first; re-enable in the Actions tab); the schedule can run late at busy times. Neither matters for a pause that comes
   after days of inactivity.
 
+## Site check (ops/sitecheck, 2026-12-28)
+
+On 2026-12-28 every VoxCoach address on Vercel, release M's (the rollback) included, answered `402 Payment required /
+DEPLOYMENT_DISABLED` (first seen 19:38 UTC; it was up on 2026-12-19; when it went down and why aren't known until the user
+reads the notice in Vercel). The backend stayed up and the keep-alive kept passing: it only reads the database.
+
+- **What**: a second step in the daily keep-alive job, `scripts/sitecheck.sh`: one GET of the production page. Anything
+  but a 200 fails, and so does a 200 whose body isn't the whole of VoxCoach's page (title, the backend's address,
+  `</html>`), so a host's error page can't pass. No answer or a 5xx is tried 3 times, 20 s apart. It runs even if the
+  database read fails. A failed run emails the owner. `node scripts/sitecheck-test.js` plays the cases.
+- **The address is in one place**: the file `PROD_URL` at the repo root. Every production script reads it
+  (`$(cat PROD_URL)`, or `require('../prodUrl')` in node); the pinned addresses of old deployments (rollback targets, A/B
+  sides) stay written out. A host move is that one line. Scripts on unmerged review/ and survey/ branches still have
+  the old address written out.
+- Merged 2026-12-30, with the site answering at its new address (`bash scripts/sitecheck.sh` said OK). To run the job by hand:
+  `gh workflow run keep-alive`.
+
+## Time zone (user, 2026-12-28)
+
+The user is now on UTC+2 (Africa/Lubumbashi). The 09:00–21:00 window for loud tests (the guard voice session and any other
+that plays out loud) is **their local time**: go by the Mac's clock. Times marked IST in older notes are UTC+5:30.
+
+## Moving the front end to Cloudflare Pages: DONE, live since 2026-12-29 (ops/cloudflare, spec 2026-12-28)
+
+**Status: live and checked, 2026-12-30.** https://voxcoach.pages.dev/, the three files byte-identical to master 7c89f90. The api needed no
+deploy (it answers any origin).
+
+**Production checks** (`scripts/cloudflare/logs/`, all 25 core suites, over two runs because this Mac lost its connection in both):
+- 2026-12-29 (`prod-2026-12-29T12-37-47`): 20 pass. batch1 and batch3c stopped when a database query of the test tools passed its 15 s
+  limit twice (queries took 11-15 s; the limit is now 40 s); scores4b, live and livevq didn't run.
+- 2026-12-30 (`prod-2026-12-30T11-47-54`): bootcheck, batch1, batch3c and livevq pass. scores4b (2 values) and live (3) were over their gates and
+  are **noise by the A/B's rule**: of 266 values none moved the same way in both finished runs on the new address, which rules out
+  REAL whatever more rounds would show. Rounds 2 and 3 were lost to the connection. The script had said NOISE without noticing;
+  settle.js now refuses a verdict when a run cut short leaves a value open.
+  live's comparison side (the same files on this Mac, `livebase.sh`) was tried twice and lost to the connection both times (33% packet loss
+  on 2026-12-30, 22:13), so it has no complete run; the rule didn't need it.
+- Also accountcheck (sign up, save, sign in from a second browser, read back).
+- **Slow starts:** about 1 load in 20 from the user's connection pauses ~3 s while the page downloads (the splash then clears after 5-7 s,
+  not 3; one bootcheck case failed on it, 9/9 on the rerun). Seen from this one connection only; not known if Vercel had it too.
+
+**What stayed behind on the old address:** whatever browsers kept under it: Studio and Your Choir takes, Choir Boss progress, settings, the
+signed-in session (people sign in again). Accounts, scores and progress are on the server and carry over. Links to the old address are dead.
+
+**Still for the user:** Supabase Auth: Site URL `https://voxcoach.pages.dev`, Redirect URLs `https://voxcoach.pages.dev/**`.
+
+**Status: the user chose Cloudflare Pages (2026-12-29)**, on the free pages.dev address (no custom domain for now), with
+Wrangler 4.175.0 (no `cf` CLI). The project exists since 2026-12-29:
+`voxcoach`, address **https://voxcoach.pages.dev/**. The user's rules:
+
+- "deploy to Cloudflare", typed by the user, approves two things only: the Pages upload, and the api deploy that adds the new
+  address to its allowed origins. **The user runs the upload** as a `!` line; Claude never does.
+- If the real address fails a check, there is nothing to roll back to (Vercel is down): fix forward on Cloudflare, and tell
+  the user before trying anything beyond that.
+- If the old Vercel address ever answers again: tell the user, and propose a one-file page there that sends visitors to the
+  new address (and mind the recordings still in browsers under the old one, below).
+- The api deploy turned out to have nothing in it: checked 2026-12-29, the live api answers
+  `Access-Control-Allow-Origin: *` to voxcoach.pages.dev, the Vercel address and any other. Not deployed unless the user
+  asks for a real list.
+ The user's spec (2026-12-28), as given: deploy/ uploaded as-is with `wrangler pages deploy` (no build
+step); anything in vercel.json ported to `_headers`/`_redirects`; PROD_URL switched; the new address added to the api's
+allowed origins and to Supabase Auth's Site URL and redirect URLs; list what users will see and anything else tied to
+the old address; the user's steps as `!` lines; checked locally with `wrangler pages dev` (bootcheck and the core suite,
+local stack). Reason: Vercel's Hobby plan is non-commercial only, and VoxCoach is meant to charge.
+
+**What the repo and the services showed (this changes the spec in four places):**
+
+1. **deploy/ must not be uploaded as the folder on this Mac.** It holds two untracked things: `.env.local` (a
+   VERCEL_OIDC_TOKEN, written by the Vercel CLI) and `.vercel/`. Vercel's CLI leaves them out; **Wrangler doesn't** (4.175.0
+   skips only `_worker.js _redirects _headers _routes.json functions .DS_Store node_modules .git .wrangler`), so they'd be
+   public. `scripts/cloudflare/deploy.sh` uploads the files **git tracks** in deploy/ at a commit, from a clean temporary
+   folder, unchanged, and refuses if any name isn't on its list.
+2. **No vercel.json, so nothing to port**: no `_headers`, no `_redirects`. Pages' defaults match what the app relied on:
+   HTTPS (the mic needs it), `Cache-Control: public, max-age=0, must-revalidate` with an ETag (a deploy is seen on the next
+   load). Pages adds `X-Content-Type-Options: nosniff` and `Referrer-Policy: strict-origin-when-cross-origin`. One
+   difference, left as it is: an address that doesn't exist (`/abc`) shows the app instead of a 404 (a `404.html` would
+   change that).
+3. **No api deploy**: the api answers any origin (`Access-Control-Allow-Origin: *`, `_shared/cors.ts`): there is no list of
+   allowed origins. The api only names the site in `APP_URL` (billing.ts), for the payment pages: when billing is
+   built, set the secret to the new address (PADDLE.md).
+4. **Auth sends no links today**: production confirms sign-ups by itself (`mailer_autoconfirm: true`, no email), only email and
+   password are on, and the app has no reset-password page. So sign-in works at the new address whatever the dashboard
+   says; the fields below matter for emails sent from the dashboard (recovery, invites) and for later features.
+
+**Also know:** Cloudflare's own docs now recommend Workers Static Assets over Pages for *new* static sites. Pages is still
+supported, and its requests for static files are free and unlimited; the switch later would be another address unless there
+is a custom domain by then. A Direct Upload project can't be changed to Git deploys later. Limits (25 MiB a file, 20,000
+files) are far off: 3 files, 2 MB.
+
+**What users will see**
+
+- A new address: `https://voxcoach.pages.dev/` if the name is free; otherwise Cloudflare adds a few characters. Bookmarks
+  and home-screen icons keep the old one, which can't send people on while Vercel has it disabled.
+- They sign in again, and allow the microphone again.
+- **Recordings and other things kept only in the browser don't come along** (storage is per address). The account's data
+  (scores, progress, streak, readiness) is on the server and is unaffected. Left behind at the old address:
+
+  | Storage key | What it is | Lost? |
+  |---|---|---|
+  | `studioTakes:<user>` | Studio's takes (up to 3) | **yes** |
+  | `yourChoirTakes` | Your Choir recordings | **yes** |
+  | `harmonyMemoryBest`, `choirChallengeBest`, `rehearsalPasses` | Harmony Memory stages; Boss, Chaos, Ladder; play-throughs | stage and boss progress **yes**; the readiness built from it is in the account |
+  | the vocal-load outbox | sessions sung but not yet sent (dropped after 35 h anyway) | only if unsent at the time |
+  | `vcSpeakerDelay` | the measured speaker delay | measured again |
+  | `warmup:<user>:<day>`, the vocal-load break notes | today's warm-up done, dismissed notes | asked again that day |
+  | `theme`, `language`, `playbackVolume`, `cwHearMe` | settings | set again |
+
+  While the old address answers 402, nobody can get at these. If it comes back (even briefly), they are still in each
+  browser: tell users to save what they want first. A copy-over page would be its own piece of work: not built.
+
+**Tied to the old address, elsewhere:** `PROD_URL` (one line); BACKEND.md's deploy paragraph and this file's deploy line
+(update at the move); the rollback targets (N+O dpl_C6WmUXHwet7G5343kQ6bbqJDNrtX and M are Vercel deployments: at Cloudflare
+rollback starts from zero, so the first upload has none but Vercel's); PREV_SITE in prod.sh's A/B (serve the previous
+commit's files, or use the previous Pages deployment's own address); scripts on unmerged review/ and survey/ branches;
+prod.sh's 60 s pauses were for Vercel's bot challenge (whether Cloudflare challenges headless runs isn't known yet).
+Old Pages deployments are kept: the 100 newest, always.
+
+**The steps, in order**
+
+1. The user creates a free account at https://dash.cloudflare.com/sign-up and confirms the email. No card, no domain.
+2. The user logs this Mac in (a browser opens: Allow): `! npx --yes wrangler@4.175.0 login`
+3. Then:
+   a. Claude: `npx --yes wrangler@4.175.0 pages project create voxcoach --production-branch master` (DONE
+      2026-12-29, with `--force`: run by an AI agent, Wrangler otherwise turns a NEW Pages project into a Workers one; an
+      existing project is left alone, so uploads need no `--force`);
+   b. **the user** types "deploy to Cloudflare" and runs the upload line (master's deploy/):
+      `! bash /Users/alegramusenge/Documents/voxcoach-cloudflare/scripts/cloudflare/deploy.sh go`
+      (another project name: `PROJECT=<name>` before `bash`);
+   c. the user sets the Supabase fields (step 4), with the real address;
+   d. PROD_URL changed to that address on this branch (not before: until the project exists, that name may be somebody
+      else's site, and the production scripts sign accounts up on it);
+   e. the production checks on the real address: sitecheck.sh, bootcheck, the core suite (production backend);
+   f. the host, address and deploy line updated here and in BACKEND.md, with what stayed behind on the old address; merge
+      ops/sitecheck and this branch, push, run the keep-alive job once by hand.
+4. In the Supabase dashboard, project `ccharikhpeqtzpobarxi`: **Authentication → URL Configuration**
+   (https://supabase.com/dashboard/project/ccharikhpeqtzpobarxi/auth/url-configuration):
+
+   | Field | Value (with the real address from step 3a) |
+   |---|---|
+   | Site URL | `https://voxcoach.pages.dev` |
+   | Redirect URLs (Add URL) | `https://voxcoach.pages.dev/**` |
+
+   Leave any old Vercel entry in Redirect URLs until the old address is given up. Not `*.pages.dev`: that is everybody's.
+
+**The files:** `scripts/cloudflare/stage.sh` (the clean folder), `deploy.sh` (dry run unless `go`), `localcheck.sh` (the check
+below). **Check** (local, 2026-12-28): Results below.
+
+**Results** (master 7c89f90's deploy/ served by `wrangler pages dev`, wrangler 4.175.0, the local Supabase stack behind it;
+logs, not in git: `scripts/cloudflare/logs/2026-12-28T19-50-01/`)
+
+- `localcheck.sh http`: 13/13. The page and its two scripts are byte for byte git's, with the right types and revalidated on
+  every load; `.env.local`, `.vercel` and `.gitignore` aren't served; sitecheck.sh passes on it.
+- `localcheck.sh core`: **24 of 25 suites pass** (bootcheck and modecheck in Chromium, WebKit and Firefox included; none
+  needed a second run). **scores4b failed, and its A/B says NOISE**: 4 values, all in Emotion Mode's steady take
+  (dynamic range and pitch stability, a few points). Same files on a plain server, alternating, 3 runs each: Wrangler
+  failed 2 of 3, the plain server 1 of 3, on different values each time; 266 values compared, 0 moved the same way in
+  every run.
+- 5 h in all (19:50–00:49 UTC), 2 h 17 min of it the A/B.
+- Not covered: Cloudflare's real network (its bot challenge, its HTTPS, the real address). Step 3e checks that after the upload.
+
 ## Waiting on the user (don't start without a go-ahead)
 
-- **Stripe / billing:** payments are still simulated. Billing columns and `trial_start_date` are server-only
-  (migrations 0006 and 0007, live). When Stripe is wired, `billing.ts` must save `stripe_customer_id` with
-  `serviceClient()` (the user client is rejected by the trigger). On hold until the user says the Stripe dashboard
-  (price IDs, secret key) is ready. `email`/`created_at` are still user-writable (logged, non-blocking).
+- **Billing: decided by the user, 2026-12-29.**
+  - **Payments: Paddle (Paddle Billing)**, paid out to the user's Indian bank account. Not Stripe. Paddle doesn't support the DR
+    Congo, for sellers or buyers.
+  - **Supabase Pro** when plans go on sale; the keep-alive until then.
+  - **Day 21: unchanged.** After the 21 days only subscribers use the paid tools, with the "not on sale yet" message until
+    payments open.
+  - The spec is `design/billing/PADDLE.md` on `spec/paddle` (it replaces STRIPE.md); drafts of the Terms, Privacy and Refund pages
+    and the pricing page's list are in `design/legal/` on `docs/legal`. **No billing code until the user has reviewed the spec.**
+  - Payments are still simulated. Billing columns and `trial_start_date` are server-only (migrations 0006 and 0007, live), so
+    `billing.ts` must write them with `serviceClient()`. `email`/`created_at` are still user-writable (logged, non-blocking).
 - **Register Coach follow-ups:** Bridge lane jitter at ±100 ct vibrato (11% of frames), and Safari/mobile testing of
   the unprocessed mic. That path has only been verified on desktop Chrome.
 - **`recordActivity()` race:** it checks `profile` but not `progress`, so an exercise started during sign-in can
@@ -1077,8 +1245,7 @@ billing columns server-only · vibrato tolerance in pitch graders.
    (it asks for the database password, which lives in the Supabase dashboard). This writes `supabase/.temp/`, which
    is gitignored.
 
-5. **Vercel link.** `cd deploy && npx vercel login && npx vercel link --scope alegra1122`, then pick the existing
-   project `deploy`. This writes `deploy/.vercel/`, which is gitignored.
+5. **Cloudflare login (for deploys).** `npx --yes wrangler@4.175.0 login`. The Pages project is `voxcoach`.
 
 6. **Edge-function env (only for local `supabase functions serve`).** Copy `supabase/functions/.env.example` to
    `supabase/functions/.env` and fill it in. Real secrets live in Supabase (`npx supabase secrets list`). Stripe

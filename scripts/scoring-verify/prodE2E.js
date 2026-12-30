@@ -5,7 +5,7 @@
 //      → nothing on the server, the session waiting in this device's outbox, the gauge counting it
 //   3. the PUT unblocked, the page reloaded → the outbox sends it on sign-in: one ended row on the server, the outbox
 //      empty, and GET /me/vocal-load (through the app's own apiFetch) has today's dayLoad = that row's load
-// Usage: node scripts/scoring-verify/prodE2E.js [url]   (default https://deploy-alegra1122.vercel.app/)
+// Usage: node scripts/scoring-verify/prodE2E.js [url]   (default production (PROD_URL))
 require('../runguard').auto();
 const { chromium } = require('playwright');
 const { TESTDATA } = require('../testdata');
@@ -14,7 +14,7 @@ const { execFileSync } = require('child_process');
 const path = require('path'), fs = require('fs');
 const { track, db, cleanup } = require('../choir-verify/testAccounts');
 const G = require('../runguard');
-const URL_ = process.argv[2] || 'https://deploy-alegra1122.vercel.app/';
+const URL_ = process.argv[2] || require('../prodUrl');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 let pass = 0, fail = 0;
 const check = (name, ok, detail) => { console.log(`  ${ok ? '✓' : '✗'} ${name}${detail ? ` — ${detail}` : ''}`); ok ? pass++ : fail++; };

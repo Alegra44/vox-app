@@ -8,7 +8,7 @@
 # Logs: scripts/design-verify/logs/prod10-<stamp>/. Usage: [ONLY="names focus"] [NO_PROD=1] [BASE=<ref>] bash prod10.sh
 cd "$(dirname "$0")/../.."
 [ -z "$VOXCOACH_RUN_LOCK" ] && exec node scripts/runguard.js run --name "prod10 $*${ONLY:+ ONLY=$ONLY}" --limit-min 0 -- bash "$PWD/scripts/design-verify/prod10.sh" "$@"
-P=https://deploy-alegra1122.vercel.app/
+P=$(cat PROD_URL)
 BASE=${BASE:-$(git rev-parse --short HEAD^1)}
 STAMP=$(date -u +%Y-%m-%dT%H-%M-%S); OUT=scripts/design-verify/logs/prod10-$STAMP; mkdir -p "$OUT"
 cmd(){ case $1 in
