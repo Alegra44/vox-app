@@ -12,10 +12,9 @@ what's actually been confirmed vs. just wired.
 ## Which client file is the real one
 
 **`deploy/index.html` is the one real source file for the client.** It's the
-file Vercel actually serves at `deploy-alegra1122.vercel.app` (deployed via
-`npx vercel@62.2.0 deploy --prod --yes --scope alegra1122` from inside `deploy/`, CLI pinned: see HANDOFF.md; linked to the Vercel
-project via `deploy/.vercel/project.json`) — edit it directly for any client
-fix, then redeploy from `deploy/`.
+file served at `https://voxcoach.pages.dev/` (Cloudflare Pages since 2026-12-29;
+deployed by the user with `bash scripts/cloudflare/deploy.sh go`, see HANDOFF.md) — edit it directly for any client
+fix, merge to master, then deploy. Never upload the `deploy/` folder itself: it holds untracked private files.
 
 `deploy/index.html` is the only client. The old root mirror `voxcoach-prototype.html` was deleted on
 2026-10-02: nothing read it at runtime, and it had drifted again (it lacked everything since `00249ec`). Any
