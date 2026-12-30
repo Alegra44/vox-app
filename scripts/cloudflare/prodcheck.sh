@@ -4,7 +4,8 @@
 # run alone, one after the other. bootcheck goes first: if it fails, nothing else runs. The first Pages deployment has no
 # previous one, so the scores4b/live A/B compares with the same commit's files on a plain server on this Mac (:8789).
 # Waits for AC power before starting: 3 h, or until WAIT_UNTIL=HH:MM (today, this Mac's time). Silent, under the run lock. Logs: scripts/cloudflare/logs/prod-<stamp>/.
-# Usage: bash scripts/cloudflare/prodcheck.sh      (REF=<the uploaded commit>, default master; PREV_SITE=<url>)
+# Usage: bash scripts/cloudflare/prodcheck.sh      (REF=<the uploaded commit>, default master; PREV_SITE=<url>;
+#        ONLY="batch1 live" = bootcheck and these suites only)
 cd "$(dirname "$0")/../.."
 if [ -z "$VOXCOACH_RUN_LOCK" ]; then # the wait: no lock held, the Mac free to sleep
   END=$(( $(date +%s) + 10800 )); [ -n "$WAIT_UNTIL" ] && END=$(date -j -f '%Y-%m-%d %H:%M:%S' "$(date +%Y-%m-%d) $WAIT_UNTIL:00" +%s)
@@ -28,10 +29,11 @@ res() { grep 'done ' "$OUT/$1/progress.txt" | grep $2 'exit 0' | awk '{print $3}
 run boot bootcheck; [ -n "$(res boot -v)" ] && { say "✗ bootcheck failed: nothing else ran"; exit 1; }
 SEEN="house|contrast navcheck|states-shots home-shots shots tools-shots system youstates levelup"
 HEARD="batch1 batch3c warmup-entries warmup-tracking listenwin picker glider-courses pageload modecheck scores stopcheck scores4b live livevq"
+[ -n "$ONLY" ] && { SEEN=""; HEARD=$ONLY; } # finishing a run that was cut short: these suites only, one after the other
 n=0; all=(boot); pids=(); IFS='|' read -ra L <<< "$SEEN"
 for l in "${L[@]}"; do n=$((n+1)); run "seen$n" "$l" & pids+=($!); all+=("seen$n"); done
 for p in "${pids[@]}"; do wait "$p"; done
-again=$(for l in seen1 seen2 seen3; do res $l -v; done | tr '\n' ' '); again=${again% }
+again=$(for l in seen1 seen2 seen3; do [ -d "$OUT/$l" ] && res $l -v; done | tr '\n' ' '); again=${again% }
 [ -n "$again" ] && { say "failed side by side, again alone: $again"; run again "$again"; all+=(again); }
 run heard "$HEARD"; rc=$?; all+=(heard)
 say "passed: $(for l in "${all[@]}"; do res "$l" -e; done | sort -u | wc -l | tr -d ' ') of $(echo "bootcheck ${SEEN//|/ } $HEARD" | wc -w | tr -d ' ')"

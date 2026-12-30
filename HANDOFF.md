@@ -1055,11 +1055,13 @@ that plays out loud) is **their local time**: go by the Mac's clock. Times marke
 
 ## Moving the front end to Cloudflare Pages: UPLOADED, FULL CHECK NOT FINISHED (ops/cloudflare, spec 2026-12-28)
 
-**Status, 2026-12-29 16:47 local. Resume here.** The site is live at https://voxcoach.pages.dev/ (Pages project `voxcoach`,
+**Status, 2026-12-30. Resume here.** The site is live at https://voxcoach.pages.dev/ (Pages project `voxcoach`,
 deployment bbcb0f4b, master 7c89f90, uploaded by the user with `scripts/cloudflare/deploy.sh go`). The api needed no deploy. Quick
-checks passed. The full run (`scripts/cloudflare/logs/prod-2026-12-29T12-37-47/`) had no failure so far: all the silent suites
-are done, the `heard` suite was at stopcheck. Left to do, in order:
-1. Read that run's result (a `scores4b` failure needs its A/B verdict). If it was cut short, rerun `scripts/cloudflare/prodcheck.sh`
+checks passed. The full run of 2026-12-29 (`scripts/cloudflare/logs/prod-2026-12-29T12-37-47/`): 20 of 25 suites passed. batch1 and
+batch3c failed because a `supabase db query` of the test tools passed its 15 s limit twice (no check of the app failed before that);
+then this Mac lost its connection, so scores4b, live and livevq never ran. The limit is now 40 s; those five are rerun with
+`ONLY="batch1 batch3c scores4b live livevq" bash scripts/cloudflare/prodcheck.sh`. Left to do, in order:
+1. Read the rerun's result (a `scores4b` failure needs its A/B verdict). If it was cut short, rerun `scripts/cloudflare/prodcheck.sh`
    on mains power. A real failure: fix forward, and tell the user before anything beyond that.
 2. If it passes: finish this section, the "Production:" line above and BACKEND.md's deploy paragraph (host, address, deploy line, what
    stayed behind on the old address); merge `ops/sitecheck` and `ops/cloudflare` into master; secret check; push.
